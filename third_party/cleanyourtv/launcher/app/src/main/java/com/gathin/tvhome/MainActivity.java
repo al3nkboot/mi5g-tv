@@ -280,6 +280,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                     && intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)) return;
             reloadApps(false);
             if (appLibrary != null) appLibrary.refresh();
+            RecentApps.refresh(MainActivity.this, findViewById(R.id.recentAppsRow));   // Mi5G 2.5 (issue 48)
         }
     };
     // Right after boot the clock is often wrong until network time arrives; don't wait a minute to catch up.
@@ -731,6 +732,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         updateInputsButton();
         seedDeviceStates();   // Mi5G 2.0.2
         ContinueWatching.refresh(this, findViewById(R.id.continueRow));
+        RecentApps.refresh(this, findViewById(R.id.recentAppsRow));   // Mi5G 2.5 (issue 48)
         if (showStats) startStats();
         sky.update();
         if (!safeMode) wallpaperPlayer.start();   // 2.4 M2: no wallpaper video in safe mode

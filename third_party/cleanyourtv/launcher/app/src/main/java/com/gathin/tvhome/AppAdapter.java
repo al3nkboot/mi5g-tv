@@ -49,14 +49,14 @@ import java.util.Set;
 public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     interface TileListener {
-        void onTileFocused(int position, View card);
+        default void onTileFocused(int position, View card) { }
 
         /** Called for a D-pad direction key on a tile. Return true when handled (focus stays put). */
-        boolean onTileVerticalKey(int position, int keyCode);
+        default boolean onTileVerticalKey(int position, int keyCode) { return false; }
 
-        void onLibraryRequested();
-        void onLibraryFocused();
-        void onLibraryUp();
+        default void onLibraryRequested() { }
+        default void onLibraryFocused() { }
+        default void onLibraryUp() { }
 
         /** Hold OK on an app tile; true when the menu opened. */
         default boolean onTileMenu(String pkg, String name) { return false; }
@@ -374,6 +374,42 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         notifyDataSetChanged();
     }
 
+    /** Mi5G 2.5 (issue 48): tiles for the recently used apps row, in the given (newest first) order. */
+    void reloadRecent(java.util.List<String> packages) {
+        PackageManager pm = ctx.getPackageManager();
+        items.clear();
+        leanbackPackages = new java.util.HashSet<>();
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (String pkg : packages) {
+            if (pkg == null || pkg.equals(ctx.getPackageName()) || seen.contains(pkg)) continue;
+            if (pkg.toLowerCase().contains("settings")) continue;
+            android.content.pm.ApplicationInfo ai;
+            try { ai = pm.getApplicationInfo(pkg, 0); } catch (android.content.pm.PackageManager.NameNotFoundException e) { continue; }
+            if (!ai.enabled) continue;
+            android.content.Intent leanback = pm.getLeanbackLaunchIntentForPackage(pkg);
+            android.content.Intent launch = leanback != null ? leanback : pm.getLaunchIntentForPackage(pkg);
+            if (launch == null) continue;
+            android.content.pm.ResolveInfo ri = null;
+            try { ri = pm.resolveActivity(new android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_LEANBACK_LAUNCHER).setPackage(pkg), 0); } catch (RuntimeException ignored) { }
+            if (ri == null) try { ri = pm.resolveActivity(new android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_LAUNCHER).setPackage(pkg), 0); } catch (RuntimeException ignored) { }
+            String label;
+            try { label = String.valueOf(pm.getApplicationLabel(ai)); } catch (RuntimeException e) { label = pkg; }
+            label = Cards.cleanLabel(label, pkg);
+            Drawable banner = null;
+            if (ri != null) {
+                try { banner = loadBanner(pm, ri); } catch (RuntimeException ignored) { }
+            }
+            Drawable icon = null;
+            try { icon = pm.getApplicationIcon(pkg); } catch (android.content.pm.PackageManager.NameNotFoundException ignored) { }
+            String activity = (ri != null && ri.activityInfo != null) ? ri.activityInfo.name : (launch.getComponent() != null ? launch.getComponent().getClassName() : pkg + ".Main");
+            Entry entry = new Entry(label, new ComponentName(pkg, activity), banner, icon);
+            if (leanback != null) leanbackPackages.add(pkg);
+            seen.add(pkg);
+            items.add(entry);
+        }
+        notifyDataSetChanged();
+    }
+
     /** Lets go of every tile and its artwork (Home is in the background and memory is short). Mi5G 2.5 (CYT 4ed3bacc idea). */
     void clear() {
         items.clear();
@@ -617,7 +653,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         }
         try {
             ctx.startActivity(i);
-            LastOpened.record(ctx, e.pkg);   // 2.4 M4: also feeds Control Center → Recent apps
+            LastOpened.record(ctx, e.pkg);   // Mi5G 2.5 (issue 48): also feeds the Home recent apps row
             if (advancedEffects && ctx instanceof Activity) {
                 ((Activity) ctx).overridePendingTransition(R.anim.app_open_enter, R.anim.app_open_exit);
             }
