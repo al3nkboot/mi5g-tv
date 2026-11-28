@@ -26,6 +26,8 @@ class RenderRefused(val op: Op, val reason: String) : Exception(reason)
 object Protected { fun isProtected(pkg: PackageName, state: PackageState?, profile: Profile?): String? {   // reason or null
     // Body by W3: the data is in Denylist; the order is static names, the wizard rule, live
     // facts of the package, then the profile's own never_disable list.
+    // Mi5G 2.5 (UrTV idea): TV-core names and the profile's Live TV fail closed without state.
+    Denylist.tvCoreReason(pkg, profile)?.let { return it }
     Denylist.staticReason(pkg.value)?.let { return it }
     if (pkg.value in Denylist.setupWizards && !Denylist.isWizardAllowed(pkg, profile)) return Denylist.REASON_SETUP_WIZARD
     if (state?.persistent == true) return Denylist.REASON_PERSISTENT

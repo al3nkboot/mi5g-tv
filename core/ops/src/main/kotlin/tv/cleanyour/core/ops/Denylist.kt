@@ -17,18 +17,28 @@ object Denylist {
     // the renderer refuse it whether or not the value class ever admits it (RFC-W1-2 ruling).
     const val FRAMEWORK = "android"
 
+    // Mi5G 2.5 (UrTV idea): Settings, Live TV and input setup are core to using the TV. These
+    // names fail closed before package facts are consulted, so an unreadable dump is never a pass.
+    const val REASON_TV_CORE = "it is the TV's Settings, Live TV or input setup"
+
     val exact: Map<String, String> = linkedMapOf(
         "com.tcl.exhibit" to "it is TCL art mode and must remain available",
         FRAMEWORK to "it is the Android framework itself",
         "com.android.systemui" to "it draws the TV's status bar, dialogs and system UI",
         "com.android.settings" to "it is the TV's Settings app",
-        "com.android.tv.settings" to "it is the TV's Settings app",
+        "com.android.tv.settings" to REASON_TV_CORE,
+        "com.android.tvsettings" to REASON_TV_CORE,
+        "com.mediatek.wwtv.tvcenter" to REASON_TV_CORE,
+        // Already kept by curated MediaTek profiles: channel scanning and remote/input setup.
+        "com.mediatek.wwtv.setupwizard" to REASON_TV_CORE,
+        "com.android.tv" to REASON_TV_CORE,
+        "com.google.android.tv" to REASON_TV_CORE,
         "com.android.packageinstaller" to "it installs and removes apps",
         "com.google.android.packageinstaller" to "it installs and removes apps",
         "com.android.permissioncontroller" to "it manages app permissions",
         "com.google.android.permissioncontroller" to "it manages app permissions",
         "com.android.providers.settings" to "it stores the TV's settings",
-        "com.android.providers.tv" to "it stores the TV's channels and inputs",
+        "com.android.providers.tv" to REASON_TV_CORE,
         "com.android.providers.media" to "it manages the TV's storage",
         "com.android.providers.media.module" to "it manages the TV's storage",
         "com.google.android.providers.media.module" to "it manages the TV's storage",
@@ -41,7 +51,7 @@ object Denylist {
         "com.google.android.tv.btservices" to "it pairs and talks to the remote",
         "com.droidlogic.ble" to "it pairs and talks to the remote",
         "com.droidlogic" to "it is a core service of this TV's chipset",
-        "com.droidlogic.tvinput" to "it provides the TV's inputs",
+        "com.droidlogic.tvinput" to REASON_TV_CORE,
         "com.droidlogic.tv.settings" to "it is the TV's Settings app",
         "com.droidlogic.overlay" to "it is a core service of this TV's chipset",
         "com.google.android.gms" to "it is Google Play services",
@@ -64,6 +74,10 @@ object Denylist {
         "com.android.networkstack" to "it keeps the TV's network running",
         "com.android.wifi." to "it keeps the TV's Wi-Fi running",
         "com.android.providers.media." to "it manages the TV's storage",
+        "com.android.tv.settings." to REASON_TV_CORE,
+        "com.google.android.tvsettings" to REASON_TV_CORE,
+        "com.mediatek.wwtv.tvcenter." to REASON_TV_CORE,
+        "com.android.tv.inputsetup" to REASON_TV_CORE,
     )
 
     // The first-run wizard: protected unless the profile names it with the takeover quirk, and
@@ -115,6 +129,12 @@ object Denylist {
         for ((prefix, reason) in prefixes) if (pkg.startsWith(prefix)) return reason
         return null
     }
+
+    // The planner and executor call this at the last moment before building/sending a disable.
+    // It deliberately does not need PackageState: a TV-core name or the profile's Live TV stays
+    // protected when the package state is missing or the live dump cannot be read.
+    fun tvCoreReason(pkg: PackageName, profile: Profile?): String? =
+        if (staticReason(pkg.value) == REASON_TV_CORE || profile?.liveTv == pkg) REASON_TV_CORE else null
 
     // The full check for a caller with a snapshot: the frozen check plus the keyboard and the
     // screensaver read from the TV.
