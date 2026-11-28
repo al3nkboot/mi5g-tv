@@ -374,6 +374,12 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         notifyDataSetChanged();
     }
 
+    /** Lets go of every tile and its artwork (Home is in the background and memory is short). Mi5G 2.5 (CYT 4ed3bacc idea). */
+    void clear() {
+        items.clear();
+        notifyDataSetChanged();
+    }
+
     private String arabicOr(String pkg, ResolveInfo ri, PackageManager pm) {
         String ar = ArabicNames.of(ctx, pkg);
         return ar != null ? ar : String.valueOf(ri.loadLabel(pm));

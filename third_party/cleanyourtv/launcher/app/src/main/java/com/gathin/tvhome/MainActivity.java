@@ -11,6 +11,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -688,6 +689,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     protected void onResume() {
         super.onResume();
         isResumedNow = true;
+        inFront = true;   // Mi5G 2.5 (CYT 7b3c5465)
         // Mi5G 2.3: Home coming back after standby puts the key helpers back (and cycles one the TV left at 0),
         // and listens for HDMI-CEC One Touch Play while the owner has it on.
         Revival.restore(this);
@@ -716,6 +718,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             return;
         }
         promptsPaused = false;
+        if (grid != null && grid.getAdapter() == null && adapter != null) grid.setAdapter(adapter);   // Mi5G 2.5 (CYT 4ed3bacc idea)
         if (rebuildOnResume) {
             tilesReady = false;
             reloadApps(true);
@@ -829,6 +832,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     protected void onPause() {
         super.onPause();
         isResumedNow = false;   // Mi5G 2.0.1
+        inFront = false;   // Mi5G 2.5 (CYT 7b3c5465)
         endReorder();   // Home or another app while reordering keeps the order so far
         wallpaperPlayer.stop();
         mediaPill.stop();
@@ -850,9 +854,18 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     @Override
     protected void onStop() {
         super.onStop();
+        if (handedOver) return;
         unregisterReceiver(packageReceiver);
         unregisterReceiver(timeReceiver);
         handler.removeCallbacks(clockCheck);
+        // Mi5G 2.5 (CYT 4ed3bacc idea): drop heavy tile/icon bitmaps while Home is in the background.
+        if (adapter != null) adapter.clear();
+        if (grid != null) {
+            grid.setAdapter(null);
+            grid.getRecycledViewPool().clear();
+        }
+        heroArtCache.clear();
+        heroArtKey = null;
         rebuildOnResume = true;
     }
 
@@ -1192,6 +1205,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     /** Mi5G 2.0.1: set from the HomeLayout listener; read on the main thread only. */
     private boolean isResumedNow, layoutChanged;
+    /** Some Home between onResume and onPause, for FastHomeService's second look after a stock home redirect. Mi5G 2.5 (CYT 7b3c5465). */
+    static volatile boolean inFront;
     private Dialog folderDialog;
 
     /** Mi5G 2.0.1: clock size (s/m/l) and corner (start = left on this LTR layout, end = right) from the phone. */
@@ -2295,13 +2310,46 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         return i;
     }
 
+    /**
+     * TV settings entry. Standard action first; on firmware where it does not resolve (or resolves to a
+     * stub that opens nothing, e.g. Fire OS's CTS handler) fall through the vendor settings apps in
+     * order, skipping any whose activity is missing or disabled (Mi5G 2.5 (CYT b75313da),
+     * (CYT e6bb7c9d), (CYT 7ddebff0)).
+     */
     private Intent systemIntent(String standardAction) {
-        Intent i = new Intent(standardAction);
-        if (i.resolveActivity(getPackageManager()) != null) return i;
-        i = new Intent().setComponent(new ComponentName(
-                "com.xiaomi.mitv.settings", "com.xiaomi.mitv.settings.entry.MainActivity"));
-        if (i.resolveActivity(getPackageManager()) != null) return i;
-        return new Intent(standardAction);   // nothing found: let open() show the can't-open toast
+        PackageManager pm = getPackageManager();
+        Intent standard = new Intent(standardAction);
+        android.content.pm.ResolveInfo resolved = pm.resolveActivity(standard, PackageManager.MATCH_DEFAULT_ONLY);
+        if (resolved != null && (resolved.activityInfo == null || !resolved.activityInfo.name.contains("CTSDummy"))) {
+            return standard;
+        }
+        // Vendor fallbacks: skip a component whose activity is missing/disabled/non-exported.
+        String[] fallbacks = new String[] {
+                "com.xiaomi.mitv.settings/com.xiaomi.mitv.settings.entry.MainActivity",
+                "com.tcl.settings/com.tcl.settings.ui.MainActivity",
+                "com.tcl.settings/com.tcl.settings.MainActivity",
+                "com.amazon.tv.launcher/com.amazon.tv.launcher.ui.MainSettingsActivity"
+        };
+        for (String value : fallbacks) {
+            ComponentName component = ComponentName.unflattenFromString(value);
+            if (component == null) continue;
+            try {
+                android.content.pm.ActivityInfo info = pm.getActivityInfo(component, 0);
+                if (!info.exported) continue;
+            } catch (PackageManager.NameNotFoundException e) {
+                continue;
+            }
+            return new Intent().setComponent(component);
+        }
+        // Some firmware ships the AOSP TV settings app with no filter for the standard actions.
+        ComponentName aosp = new ComponentName("com.android.tv.settings", "com.android.tv.settings.MainSettings");
+        try {
+            pm.getPackageInfo(aosp.getPackageName(), 0);
+            return new Intent().setComponent(aosp);
+        } catch (PackageManager.NameNotFoundException e) {
+            // nothing found: let open() show the can't-open toast
+        }
+        return new Intent(standardAction);
     }
 
     /** Hides the Inputs pill when it would have nothing to list: streaming boxes have no HDMI-in, AV or tuner. */
