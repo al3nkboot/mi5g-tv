@@ -7,6 +7,7 @@
 # Every folder up to v2.5.0 was reviewed; the folders below were refused, or parked until a contributor
 # confirms the match keys, each with the reason after its name.
 byintek-u4    # parked: the header and README give the Skyworth board (RG_HS352_D1E8_SW_B10, HiSilicon Hi3751V350) but no ro.product.model, ro.product.device or brand string, so no key can match this projector; ask the contributor for getprop (model, device, brand, manufacturer). Its home (Zeasn Whale, com.zeasn.whale.saas) is not a known launcher, so a profile would give the clean-up only (Mateus Zanes, PR #414)
+mediatek-m7332
 philips-55pus7503    # refused: same device, firmware and fingerprint as philips-65pus8102, whose list contains every package of this one; the app resolves one profile per TV, so this list could never be picked (contributed by Iago Veiga, PR #209)
 philips-tpm191e    # refused: same board, firmware and fingerprint as philips-75pus8505 (Philips/PH9M_EA_5599/PH9M_EA_5599:12/STT2.230526.001/4215, model TPM191E), so the app could only ever pick one of the two; 75pus8505 is kept because every entry was checked on the TV with dumpsys and its header adds the SOURCES key (org.droidtv.fastip) and USB media keep list; the extra apps this list switches off (Prime Video, Google TV, Play Music, Play Games, TalkBack, DLNA) are owner choices, and DLNA is kept on 75pus8505 because the USB media app binds it (contributed by amadr-95, PR #334)
 portronics-beem-470    # refused: the firmware reports the generic Allwinner ADT-3 identity and the header says to match on a build string; the app matches on brand, model, device, SDK and fingerprint, so a profile would either never match or catch every device with that identity; v2.5.0 adds a vendor accessibility helper to the list (upstream #372), which does not change this
@@ -23,3 +24,13 @@ tcl-beyondtv2-android-11    # parked: the same fingerprint (TCL/BeyondTV2/Beyond
 tcl-l40s66e    # parked: same device, product, software (LF1V030) and AR14 fingerprint as hitachi-cdh-le32smart21, which wins every tie by id, so this profile could never be picked; unpark if the resolver gains an explicit supersedes (RF-PROFILES-63 ruling 1) and the owner prefers this list for AR14 sets (contributed by lucasfarfa, PR #508)
 tcl-mt9655-cn-android14    # refused: network ADB opens only after adb tcpip 5555 from a computer over a USB cable and closes again at every reboot (the firmware's own switch offers TLS only, with no pairing), so the app could neither reach the TV nor undo its changes later without a computer; the firmware also refuses every APK install, so there is no new home screen either (contributed by moqilin258-commits, PR #498)
 vision-2024vision43stv    # parked: the build fingerprint is spoofed (google/shamu) and the header says to match the board name, which the app cannot read; it gives no ro.product.model or device. Ask the contributor for getprop (model, device, brand, manufacturer). Its home (CVTE com.cvte.tv.launcher.space) is not a known launcher and the set has no FallbackHome, so a profile would give the clean-up only and keep the stock launcher never-disable (leojukic03, PR #486)
+xiaomi-f2-fire-tv-aftma2857f
+xiaomi-mitv-afmu1
+xiaomi-mitv-astr0
+xiaomi-mitv-axso1
+xiaomi-mitv-axso2-android11
+xiaomi-mitv-ayfr0
+xiaomi-mitv-mftr0-android14
+xiaomi-mitv-moeu0
+xiaomi-mitv-mssp2
+xiaomi-mitv-mssp2-android11

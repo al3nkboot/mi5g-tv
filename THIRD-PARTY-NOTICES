@@ -30,6 +30,11 @@ work. The full licence texts are linked or included below.
    rule (f8cb15f4, #5539), the run ledger's home switch failure, and Customise on empty plans with Kept
    off in one tap (797279c2, 85bf95df, #1222).
 
+   Mi5G TV 2.5.0 data refresh: hand-ported upstream examples changes for the MediaTek, Xiaomi, Redmi and
+   MiTV folders (names containing mediatek, xiaomi, redmi, mitv, mibox) from Clean Your TV tag v3.6.0
+   (commit f63a1ebcdcd63aae1ec1b6f62aa4d2a6858c116b) into third_party/cleanyourtv/examples: mediatek-m7332, redmi-mitv-antl0, xiaomi-f2-fire-tv-aftma2857f, xiaomi-mi-box-s-2nd-gen, xiaomi-mi-tv-4a, xiaomi-mitv-aesp0, xiaomi-mitv-afmu0, xiaomi-mitv-afmu1, xiaomi-mitv-astr0, xiaomi-mitv-axso1, xiaomi-mitv-axso2, xiaomi-mitv-axso2-android11, xiaomi-mitv-ayfr0, xiaomi-mitv-mftr0-android14, xiaomi-mitv-moeu0, xiaomi-mitv-mooq0, xiaomi-mitv-moor2, xiaomi-mitv-mssp2, xiaomi-mitv-mssp2-android11. The
+   pinned upstream commit stays 294d3d5 (partial refresh; the vendored set is not the full upstream tree).
+
      MIT License
 
      Copyright (c) 2026 Gathin
