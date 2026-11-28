@@ -320,9 +320,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                     finish();
                     return;
                 } catch (RuntimeException ignored) {
-                    // no stock home to open: start in safe mode below
+                    // no stock home to open: fall through to SafeHomeActivity
                 }
             }
+            // Mi5G 2.5 (UrTV idea): no usable stock home, show a small safe page instead of falling into a crash loop.
+            try { startActivity(new Intent(this, SafeHomeActivity.class)); } catch (RuntimeException ignored) { }
+            handedOver = true;
+            finish();
+            return;
         }
         safeMode = SafeMode.active(this);
         calm = safeMode || LauncherSwitches.minimal(this);
@@ -2304,13 +2309,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      * On firmware with a standard settings handler the behaviour is unchanged.
      */
     /** TV Settings; optionally clears the Settings task so Back returns Home (Mi5G 2.2). */
-    private Intent settingsIntent() {
-        Intent i = systemIntent(Settings.ACTION_SETTINGS);
-        if (LauncherSwitches.settingsKeyClearTask(this)) {
+    public static Intent settingsIntent(Context ctx) {
+        Intent i = systemIntent(ctx, Settings.ACTION_SETTINGS);
+        if (LauncherSwitches.settingsKeyClearTask(ctx)) {
             i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK);
         }
         return i;
     }
+    private Intent settingsIntent() { return settingsIntent(this); }
 
     /**
      * TV settings entry. Standard action first; on firmware where it does not resolve (or resolves to a
@@ -2318,8 +2324,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      * order, skipping any whose activity is missing or disabled (Mi5G 2.5 (CYT b75313da),
      * (CYT e6bb7c9d), (CYT 7ddebff0)).
      */
-    private Intent systemIntent(String standardAction) {
-        PackageManager pm = getPackageManager();
+    public static Intent systemIntent(Context ctx, String standardAction) {
+        PackageManager pm = ctx.getPackageManager();
         Intent standard = new Intent(standardAction);
         android.content.pm.ResolveInfo resolved = pm.resolveActivity(standard, PackageManager.MATCH_DEFAULT_ONLY);
         if (resolved != null && (resolved.activityInfo == null || !resolved.activityInfo.name.contains("CTSDummy"))) {
@@ -2353,6 +2359,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
         return new Intent(standardAction);
     }
+    private Intent systemIntent(String standardAction) { return systemIntent(this, standardAction); }
 
     /** Hides the Inputs pill when it would have nothing to list: streaming boxes have no HDMI-in, AV or tuner. */
     private void updateInputsButton() {

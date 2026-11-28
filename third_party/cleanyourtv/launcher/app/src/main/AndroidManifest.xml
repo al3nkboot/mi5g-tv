@@ -84,6 +84,8 @@
             </intent-filter>
         </activity>
 
+        <!-- Mi5G 2.5 (UrTV idea): safe home page, reachable only from MainActivity. -->
+        <activity android:name=".SafeHomeActivity" android:exported="false" android:excludeFromRecents="true" android:screenOrientation="landscape" />
         <!-- Mi5G 2.0 -->
         <activity
             android:name=".ControlCenterActivity"

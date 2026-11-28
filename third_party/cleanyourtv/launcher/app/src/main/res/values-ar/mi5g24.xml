@@ -105,4 +105,10 @@
     <string name="mi5g_recently_used">تابع المشاهدة</string>
     <string name="mi5g_recent_apps_row">تابع المشاهدة</string>
     <string name="mi5g_continue_watching_apps">تابع المشاهدة</string>
+    <!-- Mi5G 2.5 (UrTV idea): safe home page shown when the stock home cannot be opened. -->
+    <string name="mi5g_safe_home_title">الشاشة الرئيسية تتوقف</string>
+    <string name="mi5g_safe_home_text">توقفت الشاشة الرئيسية عدة مرات. افتح إعدادات التلفاز، أو تصفح كل التطبيقات، أو حاول الشاشة الرئيسية مرة أخرى.</string>
+    <string name="mi5g_safe_home_settings">فتح إعدادات التلفاز</string>
+    <string name="mi5g_safe_home_all_apps">عرض كل التطبيقات</string>
+    <string name="mi5g_safe_home_try">محاولة الشاشة الرئيسية مرة أخرى</string>
 </resources>
