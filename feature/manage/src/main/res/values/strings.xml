@@ -251,6 +251,13 @@
     <string name="tvtools_apk_installing">Sending and installing {name} ({percent}%)...</string>
     <string name="tvtools_apk_installed">{name} was installed on the TV.</string>
     <string name="tvtools_apk_failed">Could not install {name} on the TV.</string>
+    <!-- M7: Open Shelf (external optional app store), downloaded only on tap. -->
+    <string name="tvtools_openshelf_label">Open Shelf – open-source app store</string>
+    <string name="tvtools_openshelf_caption">Optional external app. Downloaded from its own GitHub release only when you tap Install; nothing is bundled.</string>
+    <string name="tvtools_openshelf_credit">Credit: Open Shelf (GPL-3.0) — https://github.com/wingedpanther/openshelf</string>
+    <string name="tvtools_openshelf_install">Install Open Shelf</string>
+    <string name="tvtools_openshelf_open">Open project page</string>
+    <string name="tvtools_openshelf_downloading">Downloading {name} ({percent}%)...</string>
     <!-- v1.3.0: Speed boost, Quick Cast, and TV App Manager -->
     <string name="tvtools_perf_section">Speed boost and memory cleaner</string>
     <string name="tvtools_ram_status">RAM: {used} of {total} GB used</string>

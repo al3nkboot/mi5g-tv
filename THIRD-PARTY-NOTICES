@@ -206,3 +206,10 @@ The MIT License text for the four MIT projects above:
   NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
   WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
   SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Open Shelf (external optional app, not bundled)
+   https://github.com/wingedpanther/openshelf (GPL-3.0)
+   Mi5G TV does not include Open Shelf's code or APK. It is an optional external app that is
+   downloaded from its own GitHub releases (https://github.com/wingedpanther/openshelf/releases/latest/download/OpenShelf.apk)
+   only when the user taps Install in TV tools. "Open Shelf (GPL-3.0, wingedpanther) is an external optional app,
+   downloaded from its own GitHub releases only when you ask for it; Mi5G TV does not include its code".

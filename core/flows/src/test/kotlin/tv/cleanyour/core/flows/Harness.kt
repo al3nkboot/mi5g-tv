@@ -24,6 +24,7 @@ import tv.cleanyour.core.spec.LauncherConfigDoc
 import tv.cleanyour.testing.fixtures.FakeCredentialGate
 import tv.cleanyour.testing.fixtures.FakeDiscovery
 import tv.cleanyour.testing.fixtures.FakeEngine
+import tv.cleanyour.testing.fixtures.FakeHttp
 import tv.cleanyour.testing.fixtures.FakeLauncherPin
 import tv.cleanyour.testing.fixtures.FakePlanner
 import tv.cleanyour.testing.fixtures.FakeProber
@@ -137,6 +138,7 @@ class Harness(val clock: FakeClock = FakeClock(Samples.NOW_MS)) {
     fun setup(scope: CoroutineScope, start: SetupStart = SetupStart.Fresh, store: StoreRules = StoreRules.FULL) = SetupMachine(setupDeps(store = store), scope, start)
 
     val registry = tv.cleanyour.testing.fixtures.FakeRegistry()
+    val http = FakeHttp()
     val fetcher = tv.cleanyour.testing.fixtures.FakeArtifactFetcher(blobs)
     var inspector: tv.cleanyour.core.trust.ApkInspector = tv.cleanyour.testing.fixtures.FakeApkInspector()
     val bundleWriter = tv.cleanyour.testing.fixtures.FakeRestoreBundleWriter()
@@ -157,7 +159,7 @@ class Harness(val clock: FakeClock = FakeClock(Samples.NOW_MS)) {
         tvs = tvs, sessions = sessions, discovery = discovery, access = access, gate = gate, runner = runner, engine = engine,
         ledger = ledger, prober = prober, profiles = profiles, facts = facts, snapshots = snapshots, documents = documents,
         blobs = blobs, themes = themes, launcherPin = launcherPin, configTransport = configTransport,
-        restorePoint = restorePoint, bundleWriter = bundleWriter, registry = registry, fetcher = fetcherSources, inspector = inspector,
+        restorePoint = restorePoint, bundleWriter = bundleWriter, registry = registry, fetcher = fetcherSources, http = http, inspector = inspector,
         cardDetector = CardAnswerDetector { _, _ -> cardAnswer }, sessionEnd = sessionEnd, homePrefs = HomePrefs(documents),
         appPrefs = AppPrefs(documents), keyInfo = keyInfo, updates = updates, diagnostics = diagnostics,
         clock = clock, copy = KeyCopy, encoder = encoder, store = store,

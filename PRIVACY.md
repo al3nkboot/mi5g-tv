@@ -27,7 +27,8 @@ apps on the TV when you tell it to.
 download from GitHub or F-Droid has three features that contact GitHub, and only when you use
 them: "Check for updates" makes one request for the latest release, opening Cards and modules
 fetches the signed list of add-ons, and an optional add-on downloads from its GitHub release when
-you add it. GitHub sees the usual details of any web request (your IP
+you add it. Tapping Install for Open Shelf (an external optional app) makes the phone download
+that APK from github.com. GitHub sees the usual details of any web request (your IP
 address, for example) under [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 The app sends no identifier of its own. The home screen launcher and the TV progress screen are
 inside the app, so a normal clean-up makes no internet request at all.

@@ -244,6 +244,13 @@
     <string name="tvtools_apk_installing">جاري الإرسال والتثبيت ({percent}%)...</string>
     <string name="tvtools_apk_installed">تم تثبيت {name} بنجاح على التلفاز.</string>
     <string name="tvtools_apk_failed">تعذّر تثبيت {name} على التلفاز.</string>
+    <!-- M7: Open Shelf (external optional app store), downloaded only on tap. -->
+    <string name="tvtools_openshelf_label">Open Shelf – متجر تطبيقات مفتوحة المصدر</string>
+    <string name="tvtools_openshelf_caption">تطبيق خارجي اختياري. يُنزَّل من إصدار GitHub الخاص به فقط عند النقر على تثبيت؛ لا شيء مضمّن.</string>
+    <string name="tvtools_openshelf_credit">الفضل: Open Shelf (GPL-3.0) — https://github.com/wingedpanther/openshelf</string>
+    <string name="tvtools_openshelf_install">تثبيت Open Shelf</string>
+    <string name="tvtools_openshelf_open">فتح صفحة المشروع</string>
+    <string name="tvtools_openshelf_downloading">جاري تنزيل {name} ({percent}%)...</string>
     <!-- v1.3.0: Speed boost, Quick Cast, and TV App Manager -->
     <string name="tvtools_perf_section">تسريع التلفاز وتنظيف الرام والكاش</string>
     <string name="tvtools_ram_status">الذاكرة العشوائية (RAM): مستخدم {used} من {total} جيجابايت</string>

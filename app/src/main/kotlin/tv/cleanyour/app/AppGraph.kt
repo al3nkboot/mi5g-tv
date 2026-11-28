@@ -208,7 +208,7 @@ class AppGraph(context: Context, val appVersion: String = versionOf(context), va
         ledger = ledger, prober = prober, profiles = profiles, facts = facts, snapshots = snapshots,
         documents = documents, blobs = blobs, themes = themes, launcherPin = launcherPin,
         configTransport = configTransport, restorePoint = restorePoint, bundleWriter = bundleWriter,
-        registry = registry, fetcher = fetcher, inspector = inspector, cardDetector = CardAnswerDetector.Unknown,
+        registry = registry, fetcher = fetcher, http = http, inspector = inspector, cardDetector = CardAnswerDetector.Unknown,
         sessionEnd = sessionEnd, homePrefs = homePrefs, appPrefs = appPrefs, keyInfo = keyInfo, updates = updates,
         diagnostics = diagnostics, clock = clock, copy = copy, encoder = ConfigEncoder.Codec, appVersion = appVersion,
         openWrites = openWrites,

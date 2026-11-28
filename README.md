@@ -123,6 +123,8 @@
 
 وأفكار وأجزاء مقتبسة مع الإشعارات الكاملة في [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES): **tvOS-Launcher** (Apache-2.0)، **OmarchyTV** (MIT)، **talkies** من TechPP (MIT)، **tv-vibehack** من Gathin (MIT)، **Aerial TV** من pengchujin (MIT)، ومكتبة **ZXing** (Apache-2.0)، ومكتبة **adhan-java** وبيانات **GeoNames** والخطوط.
 
+**Open Shelf (GPL-3.0, wingedpanther)** is an external optional app, downloaded from its own GitHub releases only when you ask for it; Mi5G TV does not include its code.
+
 </div>
 
 ---
@@ -143,6 +145,7 @@
 - **New in 2.1:** everything prepared since v1.6.0, including the new phone remote and Wireless Debugging pairing, arrange-Home from the phone via QR, HDMI device-on cards, city screensaver, Mawaqiti (including Shafi/Hanafi Asr) and Mi5G Score on the TV, optional Continue Watching, QR file transfer, and clearer GAORUI and update checks.
 - **Download:** [Mi5G-TV-v2.4.0.apk](https://github.com/al3nkboot/mi5g-tv/releases/download/v2.4.0/Mi5G-TV-v2.4.0.apk), or the permanent latest link [Mi5G-TV.apk](https://github.com/al3nkboot/mi5g-tv/releases/latest/download/Mi5G-TV.apk). Downloader code `2592729`. Signer SHA-256 `c1f317965f154fe5e79fe7483abd5dd5dec7df57d87f3a645a5fd12f39a5480c`.
 - **Credits:** Clean Your TV (udhaykumarbala, Gathin), tvOS-Launcher (Apache-2.0), OmarchyTV, talkies (TechPP), tv-vibehack (Gathin), Aerial TV (pengchujin), ZXing, adhan-java, GeoNames and the fonts.
+- **Open Shelf (GPL-3.0, wingedpanther)** is an external optional app, downloaded from its own GitHub releases only when you ask for it; Mi5G TV does not include its code.
 
 - **Support Development:** [PayPal (@Midroid5G)](https://paypal.me/Midroid5G) · [@midroid5G on X](https://x.com/midroid5G)
 
