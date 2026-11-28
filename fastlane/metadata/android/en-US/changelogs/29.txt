@@ -1,0 +1,1 @@
+2.5.0: Xiaomi/MediaTek/Redmi lists from Clean Your TV 3.6; Home fixes (re-check, memory, TCL settings); "Continue watching" row; safe page; cleanup keeps TV Settings/Live TV/input setup; "Update home screen" banner; optional Open Shelf; occasions counter off by default.
