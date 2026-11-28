@@ -190,6 +190,8 @@
     <!-- 0.3.2 B1: an unlisted TV on Manage -->
     <string name="manage_help_add_tv_banner">We haven\'t met this exact TV before, so we were careful with it. A short report from you helps us add it.</string>
     <string name="manage_help_add_tv">Help add this TV</string>
+    <string name="manage_launcher_update_banner">Update home screen</string>
+    <string name="manage_launcher_update_action">Reinstall home screen</string>
 
     <!-- 0.3.2 B1 and B2: the report preview -->
     <string name="report_tv_title">Help add this TV</string>

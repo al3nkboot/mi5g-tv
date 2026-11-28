@@ -89,6 +89,7 @@ import tv.cleanyour.core.flows.TvInstalledApp
 import tv.cleanyour.core.flows.TvSettingsState
 import tv.cleanyour.core.flows.TvToolsIntent
 import tv.cleanyour.core.flows.TvToolsState
+import tv.cleanyour.core.flows.shouldShowLauncherUpdateBanner
 import tv.cleanyour.core.model.TvAnimationScale
 import tv.cleanyour.core.model.TvKeyEvent
 import tv.cleanyour.ui.design.component.AppTile
@@ -195,6 +196,12 @@ fun ManageScreen(state: ManageState, onIntent: (ManageIntent) -> Unit, modifier:
             if (tv.helpAddTv) {
                 Banner(stringResource(R.string.manage_help_add_tv_banner), BannerTone.INFO, Modifier.padding(top = 16.dp),
                     actionLabel = stringResource(R.string.manage_help_add_tv), onAction = { onIntent(ManageIntent.HelpAddTv) })
+            }
+            // M5: the TV's installed home screen is older than the bundled one, while the phone is connected.
+            if (tv.online && shouldShowLauncherUpdateBanner(tv.launcherVersionCode, tv.pinnedLauncherVersionCode)) {
+                Banner(stringResource(R.string.manage_launcher_update_banner), BannerTone.INFO, Modifier.padding(top = 16.dp),
+                    actionLabel = stringResource(R.string.manage_launcher_update_action),
+                    onAction = { onIntent(ManageIntent.UpdateHomeScreen) })
             }
             // M4 item 35: the two one-tap maintenance actions (each still shows what it will do and asks).
             ListGroup(Modifier.padding(top = 16.dp)) {

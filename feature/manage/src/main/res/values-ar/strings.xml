@@ -184,6 +184,8 @@
     <!-- 0.3.2 B1: an unlisted TV on Manage -->
     <string name="manage_help_add_tv_banner">لم نتعامل مع هذا الطراز بالتحديد من قبل، لذلك كنا حذرين معه. إرسال تقرير قصير منك يساعدنا على إضافته.</string>
     <string name="manage_help_add_tv">المساعدة في إضافة هذا التلفاز</string>
+    <string name="manage_launcher_update_banner">تحديث الشاشة الرئيسية</string>
+    <string name="manage_launcher_update_action">إعادة تثبيت الشاشة الرئيسية</string>
 
     <!-- 0.3.2 B1 and B2: the report preview -->
     <string name="report_tv_title">المساعدة في إضافة هذا التلفاز</string>

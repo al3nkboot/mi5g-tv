@@ -4,12 +4,15 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import tv.cleanyour.core.engine.RunState
+import tv.cleanyour.core.engine.RunStatus
 import tv.cleanyour.core.model.DebugState
 import tv.cleanyour.core.model.Level
 import tv.cleanyour.core.model.TvAnimationScale
 import tv.cleanyour.core.model.TvId
 import tv.cleanyour.core.ops.ShellRenderer
+import tv.cleanyour.core.planner.PlanRequest
 import tv.cleanyour.core.probe.TvShellRunner
+import tv.cleanyour.core.trust.PinnedLauncher
 
 // M1, the app's home once a TV exists (UX 4.11 case A).
 data class TvCard(
@@ -30,6 +33,10 @@ data class TvCard(
     // 0.3.3 D2: the new home screen is not on this TV (HomeScreenMachine says why), so the Home
     // screen row says the TV keeps its own instead of naming a dock.
     val ownHome: Boolean = false,
+    // M5: the versionCode of com.gathin.tvhome installed on this TV, if the last snapshot read it;
+    // null when the TV is not connected or the package is not there. Compared to the pinned build.
+    val launcherVersionCode: Long? = null,
+    val pinnedLauncherVersionCode: Long = PinnedLauncher.VERSION_CODE,
     // 1.6: this TV's own evening mode, DNS mode and live stats (each paired TV keeps its own).
     val platform: TvPlatform = TvPlatform.ANDROID,
     val evening: Boolean = false,
@@ -71,6 +78,8 @@ sealed interface ManageIntent {
     data object CleanAgain : ManageIntent
     data object AppSettings : ManageIntent
     data object HelpAddTv : ManageIntent
+    // M5: (re)install the bundled launcher on the TV when its installed build is older.
+    data object UpdateHomeScreen : ManageIntent
     // 1.6
     data object ToggleEvening : ManageIntent
     data object ApplyDns : ManageIntent
@@ -104,6 +113,8 @@ class ManageMachine(
                     val home = d.homePrefs.load(tv.id)
                     val latest = d.snapshots.latest(tv.id)
                     val p16 = d.prefs16.load(tv.id)
+                    val installedLauncherVersion = latest?.packages?.get(Launcher.pkg)?.versionCode?.takeIf { it > 0 }
+                    val pinnedLauncherVersion = runCatching { d.launcherPin.bundled().versionCode }.getOrNull() ?: PinnedLauncher.VERSION_CODE
                     TvCard(
                         id = tv.id, name = tv.nickname, room = tv.room, clean = off > 0, checkedAtMs = tv.lastSeenAt, level = tv.level,
                         chip = chipFor(states[tv.id]?.takeIf { d.access.live(tv.id) != null }, run, tv.debugging),
@@ -112,6 +123,8 @@ class ManageMachine(
                         restorePointAtMs = latest?.takenAtMs, debugging = tv.debugging,
                         helpAddTv = tv.profileId == null && latest != null,
                         ownHome = tv.launcher == null && latest != null && Launcher.pkg !in latest.packages,
+                        launcherVersionCode = installedLauncherVersion,
+                        pinnedLauncherVersionCode = pinnedLauncherVersion,
                         evening = p16.evening, dns = p16.dns,
                         online = d.access.live(tv.id) != null,
                     )
@@ -158,6 +171,7 @@ class ManageMachine(
             ManageIntent.CleanAgain -> id?.let { effect(ManageEffect.Navigate("setup/${it.value}")) }
             ManageIntent.AppSettings -> effect(ManageEffect.Navigate("appsettings"))
             ManageIntent.HelpAddTv -> id?.let { effect(ManageEffect.Navigate("report/tv/${it.value}")) }
+            ManageIntent.UpdateHomeScreen -> id?.let { scope.launch { updateHomeScreen(it) } }
             ManageIntent.CheckPort853 -> scope.launch { send(Port(d.dotProbe.check())) }
             ManageIntent.ToggleEvening -> if (id != null && !before.busy16) scope.launch { toggleEvening(id) }
             ManageIntent.ApplyDns -> if (id != null && !before.busy16) scope.launch { applyDns(id) }
@@ -227,4 +241,22 @@ class ManageMachine(
 
     // For the TV card: true while a run is open on this TV (the chip says "Working").
     fun running(tvId: TvId): Boolean = d.engine.runState(tvId).value.let { it !is RunState.Idle && it !is RunState.Finished }
+
+    // M5: (re)install the bundled launcher in place when the TV's build is older (reuses PlanRequest.UpdateLauncher).
+    private suspend fun updateHomeScreen(tvId: TvId) {
+        val pin = attempt { d.launcherPin.bundled() }.getOrNull()
+            ?: return effect(ManageEffect.Snackbar(SnackKind.FAILED, "", false))
+        val r = TvWriter(d).write(tvId, PlanRequest.UpdateLauncher(pin), fresh = true) {}
+        when {
+            r is WriteResult.Done && r.finished.status == RunStatus.COMPLETED -> {
+                d.tv(tvId)?.let { t ->
+                    t.launcher?.let { l -> d.tvs.upsert(t.copy(launcher = l.copy(versionCode = pin.versionCode, signer = pin.signer))) }
+                        ?: d.tvs.upsert(t.copy(launcher = tv.cleanyour.core.model.LauncherState(pin.versionCode, pin.signer, null, null)))
+                }
+                effect(ManageEffect.Snackbar(SnackKind.HOME_UPDATED, pin.versionName, false))
+            }
+            r is WriteResult.GateCancelled || r is WriteResult.NoTv || r is WriteResult.Paused -> {}
+            else -> effect(ManageEffect.Snackbar(SnackKind.FAILED, "", false))
+        }
+    }
 }
