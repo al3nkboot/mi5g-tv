@@ -170,8 +170,13 @@ class DefaultPlanner(
         // keepUpdatesOn: a software updater by its name (D22) or by its profile group.
         fun keptUpdater(pkg: PackageName, groups: List<PackageGroup>): Boolean = keepUpdatesOn && ProfileCategory.isUpdater(pkg, groups)
 
-        fun disable(pkg: PackageName, group: String?, policy: FailurePolicy = FailurePolicy.SKIP_IF_REFUSED, narration: String = "Switching off ${name(pkg)}") =
-            step(Op.Disable(pkg), Prior(packageState = state(pkg)?.enabled), group, narration, policy)
+        // Mi5G 2.5 (UrTV idea): the final gate before any Disable step, including the home switch.
+        // TV-core names and the profile's Live TV do not become eligible when state is unknown.
+        fun disable(pkg: PackageName, group: String?, profile: Profile?, policy: FailurePolicy = FailurePolicy.SKIP_IF_REFUSED, narration: String = "Switching off ${name(pkg)}") =
+            Denylist.tvCoreReason(pkg, profile)?.let { reason ->
+                refuse("${name(pkg)} cannot be switched off: $reason")
+                -1
+            } ?: step(Op.Disable(pkg), Prior(packageState = state(pkg)?.enabled), group, narration, policy)
 
         fun enable(pkg: PackageName, group: String?, narration: String = "Switching ${name(pkg)} back on", policy: FailurePolicy = FailurePolicy.STOP_AND_ROLLBACK) =
             step(Op.Enable(pkg), Prior(packageState = state(pkg)?.enabled), group, narration, policy)
@@ -213,7 +218,7 @@ class DefaultPlanner(
                     if ((why == null || why == REASON_UPDATES) && isOff(pkg)) continue
                     val off = why == null && wanted
                     rows += RowSummary(pkg, name(pkg), description(pkg), off, why != null, why)
-                    if (off) { disable(pkg, group.id); disabled++ }
+                    if (off) { disable(pkg, group.id, profile); disabled++ }
                 }
                 groups += GroupSummary(group.id, group.title, rows.count { it.off }, rows.size, rows)
             }
@@ -226,7 +231,7 @@ class DefaultPlanner(
                 if (why != null) { refuse("${name(pkg)} cannot be switched off: $why"); continue }
                 if (isOff(pkg)) continue
                 custom += RowSummary(pkg, name(pkg), description(pkg), off = true, protected = false, whyProtected = null)
-                disable(pkg, GROUP_CUSTOM); disabled++
+                disable(pkg, GROUP_CUSTOM, profile); disabled++
             }
             if (custom.isNotEmpty()) groups += GroupSummary(GROUP_CUSTOM, "Also switched off", custom.size, custom.size, custom)
             keepNames = choices.kept.filter { installed(it) }.map { name(it) }.sorted()
@@ -484,8 +489,8 @@ class DefaultPlanner(
             step(Op.StartActivity(launcher, wait = true), null, GROUP_HOME, "Starting the new home screen", FailurePolicy.CONTINUE)
             step(Op.Mkdir(RemoteDir.TMP), null, GROUP_HOME, "Preparing the safety timer", FailurePolicy.CONTINUE)
             val from = step(Op.ArmHomeWatchdog(stock, watchdogSeconds, token), null, GROUP_HOME, "Arming the safety timer", FailurePolicy.STOP_AND_ROLLBACK)
-            if (!keepStockEnabled) disable(stock.pkg, GROUP_HOME, FailurePolicy.STOP_AND_ROLLBACK, "Switching off the TV's own home screen")
-            if (wizard != null) disable(wizard, GROUP_HOME, FailurePolicy.STOP_AND_ROLLBACK, NARRATION_WIZARD)
+            if (!keepStockEnabled) disable(stock.pkg, GROUP_HOME, profile, FailurePolicy.STOP_AND_ROLLBACK, "Switching off the TV's own home screen")
+            if (wizard != null) disable(wizard, GROUP_HOME, profile, FailurePolicy.STOP_AND_ROLLBACK, NARRATION_WIZARD)
             step(Op.SetHome(launcher), Prior(home = snapshot.home.resolved), GROUP_HOME, "Making the new home screen the default", FailurePolicy.STOP_AND_ROLLBACK)
             val to = step(Op.VerifyHome(launcher), null, GROUP_HOME, "Checking the home screen", FailurePolicy.STOP_AND_ROLLBACK)
             step(Op.ConfirmHome(token), null, GROUP_HOME, "Confirming the new home screen", FailurePolicy.CONTINUE)
@@ -543,7 +548,7 @@ class DefaultPlanner(
                 val why = protectedReason(pkg, managedProfile, managedStockLaunchers)   // R1 R-3: never_disable and the wizard quirk
                 if (why != null) { refuse("${name(pkg)} cannot be switched off: $why"); continue }
                 rows += RowSummary(pkg, name(pkg), description(pkg), off = true, protected = false, whyProtected = null)
-                if (!isOff(pkg)) disable(pkg, GROUP_SWITCH_OFF)
+                if (!isOff(pkg)) disable(pkg, GROUP_SWITCH_OFF, managedProfile)
             }
             if (rows.isNotEmpty()) groups += GroupSummary(GROUP_SWITCH_OFF, "Switched off", rows.size, rows.size, rows)
         }
@@ -557,7 +562,7 @@ class DefaultPlanner(
                 // that is now a home screen is never switched off outside the home screen switch.
                 val why = protectedReason(pkg, managedProfile, managedStockLaunchers)   // R1 R-3: never_disable and the wizard quirk
                 if (why != null) { refuse("${name(pkg)} cannot be switched off: $why"); continue }
-                disable(pkg, GROUP_LEFTOVERS)
+                disable(pkg, GROUP_LEFTOVERS, managedProfile)
             }
         }
 

@@ -252,7 +252,7 @@ class ReportFlowsTest {
         tvs = d.tvs, sessions = d.sessions, discovery = d.discovery, access = d.access, gate = d.gate, runner = d.runner, engine = d.engine,
         ledger = d.ledger, prober = d.prober, profiles = d.profiles, facts = d.facts, snapshots = d.snapshots, documents = d.documents,
         blobs = d.blobs, themes = d.themes, launcherPin = d.launcherPin, configTransport = d.configTransport, restorePoint = d.restorePoint,
-        bundleWriter = d.bundleWriter, registry = d.registry, fetcher = d.fetcher, inspector = d.inspector, cardDetector = d.cardDetector,
+        bundleWriter = d.bundleWriter, registry = d.registry, fetcher = d.fetcher, http = d.http, inspector = d.inspector, cardDetector = d.cardDetector,
         sessionEnd = d.sessionEnd, homePrefs = d.homePrefs, appPrefs = d.appPrefs, keyInfo = d.keyInfo, updates = d.updates,
         diagnostics = d.diagnostics, clock = d.clock, copy = d.copy, encoder = d.encoder, store = d.store, about = about,
     )

@@ -78,6 +78,7 @@ import tv.cleanyour.core.flows.CastUrlStatus
 import tv.cleanyour.core.flows.PowerToolStatus
 import tv.cleanyour.core.flows.RemoteStatus
 import tv.cleanyour.core.flows.ScreenshotStatus
+import tv.cleanyour.core.flows.OpenShelf
 import tv.cleanyour.core.flows.SideloadStatus
 import tv.cleanyour.core.flows.SpeedBoostStatus
 import tv.cleanyour.core.flows.TvAppActionKind
@@ -89,6 +90,7 @@ import tv.cleanyour.core.flows.TvInstalledApp
 import tv.cleanyour.core.flows.TvSettingsState
 import tv.cleanyour.core.flows.TvToolsIntent
 import tv.cleanyour.core.flows.TvToolsState
+import tv.cleanyour.core.flows.shouldShowLauncherUpdateBanner
 import tv.cleanyour.core.model.TvAnimationScale
 import tv.cleanyour.core.model.TvKeyEvent
 import tv.cleanyour.ui.design.component.AppTile
@@ -195,6 +197,12 @@ fun ManageScreen(state: ManageState, onIntent: (ManageIntent) -> Unit, modifier:
             if (tv.helpAddTv) {
                 Banner(stringResource(R.string.manage_help_add_tv_banner), BannerTone.INFO, Modifier.padding(top = 16.dp),
                     actionLabel = stringResource(R.string.manage_help_add_tv), onAction = { onIntent(ManageIntent.HelpAddTv) })
+            }
+            // M5: the TV's installed home screen is older than the bundled one, while the phone is connected.
+            if (tv.online && shouldShowLauncherUpdateBanner(tv.launcherVersionCode, tv.pinnedLauncherVersionCode)) {
+                Banner(stringResource(R.string.manage_launcher_update_banner), BannerTone.INFO, Modifier.padding(top = 16.dp),
+                    actionLabel = stringResource(R.string.manage_launcher_update_action),
+                    onAction = { onIntent(ManageIntent.UpdateHomeScreen) })
             }
             // M4 item 35: the two one-tap maintenance actions (each still shows what it will do and asks).
             ListGroup(Modifier.padding(top = 16.dp)) {
@@ -797,6 +805,48 @@ fun TvToolsScreen(state: TvToolsState, onIntent: (TvToolsIntent) -> Unit, onBack
         // 2.4 M3 (backlog 17): the mini store beside the Downloader codes.
         MiniStoreSection(enabled = !powerWorking, onIntent = onIntent)
 
+        // M7: Open Shelf, an external optional app store. Nothing downloads until Install is tapped.
+        ListGroup(Modifier.padding(top = 12.dp)) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.tvtools_openshelf_label), color = CytTheme.colors.textPrimary, style = CytTheme.type.titleMedium)
+                Body(stringResource(R.string.tvtools_openshelf_caption))
+                Body(stringResource(R.string.tvtools_openshelf_credit))
+                ActionColumn(Modifier.padding(top = 4.dp)) {
+                    PrimaryButton(
+                        stringResource(R.string.tvtools_openshelf_install),
+                        { onIntent(TvToolsIntent.InstallOpenShelf) },
+                        enabled = !powerWorking && state.sideloadStatus !is SideloadStatus.Installing && state.sideloadStatus !is SideloadStatus.Downloading,
+                        guardObscured = true,
+                    )
+                    TertiaryButton(
+                        stringResource(R.string.tvtools_openshelf_open),
+                        { onIntent(TvToolsIntent.OpenOpenShelfPage) },
+                        guardObscured = false,
+                    )
+                }
+                when (val st = state.sideloadStatus) {
+                    is SideloadStatus.Downloading -> if (st.fileName == OpenShelf.FILE_NAME) {
+                        LiveLine(msg(R.string.tvtools_openshelf_downloading, "name" to st.fileName, "percent" to st.percent))
+                        ProgressBar(st.percent / 100f, Modifier.padding(top = 8.dp))
+                    }
+                    is SideloadStatus.Installing -> if (st.fileName == OpenShelf.FILE_NAME) {
+                        LiveLine(msg(R.string.tvtools_apk_installing, "name" to st.fileName, "percent" to st.percent))
+                        ProgressBar(st.percent / 100f, Modifier.padding(top = 8.dp))
+                    }
+                    is SideloadStatus.Installed -> if (st.fileName == OpenShelf.FILE_NAME) {
+                        CheckLine(msg(R.string.tvtools_apk_installed, "name" to st.fileName), Modifier.padding(top = 8.dp, start = 4.dp))
+                    }
+                    is SideloadStatus.Failed -> if (st.fileName == OpenShelf.FILE_NAME) {
+                        val isAr = LocalConfiguration.current.locales[0].language == "ar"
+                        val mapped = st.detail?.let { tv.cleanyour.core.flows.PmInstallErrors.format(it, isAr) }
+                        val errorMsg = mapped ?: (msg(R.string.tvtools_apk_failed, "name" to st.fileName) + (st.detail?.let { "\n$it" } ?: ""))
+                        Body(errorMsg, Modifier.padding(top = 8.dp, start = 4.dp), color = CytTheme.colors.danger)
+                    }
+                    else -> {}
+                }
+            }
+        }
+
         // The mapper and screensaver actions remain available through their next home surfaces.
         ActionColumn {
             SecondaryButton(
@@ -1309,6 +1359,10 @@ fun TvToolsScreen(state: TvToolsState, onIntent: (TvToolsIntent) -> Unit, onBack
         when (val s = state.sideloadStatus) {
             SideloadStatus.Idle -> {
                 SecondaryButton(stringResource(R.string.tvtools_apk_pick), { onIntent(TvToolsIntent.PickApk) })
+            }
+            is SideloadStatus.Downloading -> {
+                LiveLine(msg(R.string.tvtools_openshelf_downloading, "name" to s.fileName, "percent" to s.percent))
+                ProgressBar(s.percent / 100f, Modifier.padding(top = 12.dp))
             }
             is SideloadStatus.Ready -> {
                 val mb = ((s.sizeBytes + 1024L * 1024L - 1L) / (1024L * 1024L)).coerceAtLeast(1L)

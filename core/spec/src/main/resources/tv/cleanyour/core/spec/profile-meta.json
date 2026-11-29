@@ -11640,6 +11640,10 @@
         "Stock Google TV launcher and its recommendation services, replaced by launcher/": {
           "category": "other",
           "ask": false
+        },
+        "Factory test app that also answers HOME (firmware .6148); disabled so Home can never land on it": {
+          "category": "other",
+          "ask": false
         }
       },
       "packages": {

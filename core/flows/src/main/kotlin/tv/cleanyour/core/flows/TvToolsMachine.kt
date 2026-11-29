@@ -1,5 +1,7 @@
 package tv.cleanyour.core.flows
 
+import java.io.File
+import java.security.MessageDigest
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
@@ -13,6 +15,7 @@ import tv.cleanyour.core.model.PACKAGE_RE
 import tv.cleanyour.core.model.PackageName
 import tv.cleanyour.core.model.RemoteDir
 import tv.cleanyour.core.model.RemotePath
+import tv.cleanyour.core.model.Sha256
 import tv.cleanyour.core.model.TvAnimationScale
 import tv.cleanyour.core.model.TvId
 import tv.cleanyour.core.model.TvKeyEvent
@@ -41,6 +44,8 @@ sealed interface ScreenshotStatus {
 sealed interface SideloadStatus {
     data object Idle : SideloadStatus
     data class Ready(val fileName: String, val sizeBytes: Long, val blob: BlobRef) : SideloadStatus
+    /** M7: the phone is fetching the APK (Open Shelf) before it can be sent to the TV. */
+    data class Downloading(val fileName: String, val percent: Int) : SideloadStatus
     data class Installing(val fileName: String, val percent: Int) : SideloadStatus
     data class Installed(val fileName: String) : SideloadStatus
     data class Failed(val fileName: String, val detail: String? = null) : SideloadStatus
@@ -165,6 +170,10 @@ sealed interface TvToolsIntent {
     data class ApkPicked(val fileName: String, val sizeBytes: Long, val blob: BlobRef) : TvToolsIntent
     data object ClearApk : TvToolsIntent
     data object InstallApk : TvToolsIntent
+    /** M7: download Open Shelf from its own GitHub release and install it over the existing ADB connection. */
+    data object InstallOpenShelf : TvToolsIntent
+    /** M7: open the Open Shelf project page on the phone (credit line), never a download. */
+    data object OpenOpenShelfPage : TvToolsIntent
     data object RefreshPerformance : TvToolsIntent
     data object RunSpeedBoost : TvToolsIntent
     data class SetAnimationScale(val scale: TvAnimationScale) : TvToolsIntent
@@ -263,6 +272,12 @@ class TvToolsMachine(
             sideloadStatus = SideloadStatus.Ready(event.fileName, event.sizeBytes, event.blob),
         )
         TvToolsIntent.ClearApk -> state.copy(sideloadStatus = SideloadStatus.Idle)
+        // M7: mark the card busy at once, so a second tap cannot start a second download.
+        TvToolsIntent.InstallOpenShelf -> if (state.sideloadStatus is SideloadStatus.Downloading || state.sideloadStatus is SideloadStatus.Installing) {
+            state
+        } else {
+            state.copy(sideloadStatus = SideloadStatus.Downloading(OpenShelf.FILE_NAME, 0))
+        }
         is SideloadUpdate -> state.copy(sideloadStatus = event.status)
         is PerformanceLoaded -> state.copy(
             performanceStats = event.stats ?: state.performanceStats,
@@ -324,7 +339,7 @@ class TvToolsMachine(
                 val captured = before.screenshotStatus as? ScreenshotStatus.Captured ?: return
                 effect(ManageEffect.SharePng(captured.png, "mi5g-tv-screenshot-${d.clock.nowMs()}.png"))
             }
-            TvToolsIntent.PickApk -> if (before.sideloadStatus !is SideloadStatus.Installing) {
+            TvToolsIntent.PickApk -> if (before.sideloadStatus !is SideloadStatus.Installing && before.sideloadStatus !is SideloadStatus.Downloading) {
                 effect(ManageEffect.PickApk)
             }
             TvToolsIntent.ClearApk -> {
@@ -335,6 +350,11 @@ class TvToolsMachine(
                 val ready = before.sideloadStatus as? SideloadStatus.Ready
                 if (ready != null) scope.launch { installApk(ready) }
             }
+            // M7: the only path to Open Shelf. Nothing downloads until this tap.
+            TvToolsIntent.InstallOpenShelf -> if (before.sideloadStatus !is SideloadStatus.Installing && before.sideloadStatus !is SideloadStatus.Downloading) {
+                scope.launch { installOpenShelf() }
+            }
+            TvToolsIntent.OpenOpenShelfPage -> effect(ManageEffect.OpenUrl(OpenShelf.PROJECT_URL))
             TvToolsIntent.RefreshPerformance -> scope.launch { loadPerformance(liveOnly = false) }
             TvToolsIntent.RunSpeedBoost -> if (before.speedBoostStatus !is SpeedBoostStatus.Boosting) {
                 scope.launch { runSpeedBoost() }
@@ -988,6 +1008,78 @@ class TvToolsMachine(
             effect(ManageEffect.SharePng(png, "mi5g-tv-screenshot-${d.clock.nowMs()}.png"))
         } else {
             send(ScreenshotUpdate(ScreenshotStatus.Failed))
+        }
+    }
+
+    // M7: Open Shelf is downloaded from its own GitHub release only on the person's tap, checked by
+    // ZIP magic bytes and a ~60 MB cap, stored as a blob, then installed by the same path as a
+    // picked APK. Nothing is bundled, and nothing happens until this is called.
+    private suspend fun installOpenShelf() {
+        val name = OpenShelf.FILE_NAME
+        val blob = downloadOpenShelf(name)
+        if (blob == null) {
+            send(SideloadUpdate(SideloadStatus.Failed(name)))
+            return
+        }
+        installApk(SideloadStatus.Ready(name, blob.size, blob))
+    }
+
+    private suspend fun downloadOpenShelf(name: String): BlobRef? {
+        val response = attempt { d.http.get(OpenShelf.RELEASE_URL, null, null) }.getOrNull() ?: return null
+        val body = response.body ?: return null
+        if (response.code !in 200..299) {
+            body.close()
+            return null
+        }
+        // Refuse a body the server already says is too large before reading it.
+        val declaredLen = response.length
+        if (declaredLen != null && declaredLen > OpenShelf.MAX_BYTES) {
+            body.close()
+            return null
+        }
+        val tmp = runCatching { File.createTempFile("openshelf-", ".apk") }.getOrNull()
+        if (tmp == null) {
+            body.close()
+            return null
+        }
+        try {
+            val digest = MessageDigest.getInstance("SHA-256")
+            var read = 0L
+            var tooBig = false
+            var lastPercent = -1
+            body.use { input ->
+                tmp.outputStream().use { out ->
+                    val buf = ByteArray(64 * 1024)
+                    while (true) {
+                        val n = input.read(buf)
+                        if (n < 0) break
+                        if (n == 0) continue
+                        read += n
+                        if (read > OpenShelf.MAX_BYTES) {
+                            tooBig = true
+                            break
+                        }
+                        digest.update(buf, 0, n)
+                        out.write(buf, 0, n)
+                        val total = response.length
+                        if (total != null && total > 0) {
+                            val percent = ((read * 100L) / total).toInt().coerceIn(0, 100)
+                            if (percent != lastPercent) {
+                                lastPercent = percent
+                                send(SideloadUpdate(SideloadStatus.Downloading(name, percent)))
+                            }
+                        }
+                    }
+                }
+            }
+            if (tooBig || !OpenShelf.withinSizeCap(read)) return null
+            val header = ByteArray(4)
+            val got = tmp.inputStream().use { it.read(header) }
+            if (got < 2 || !OpenShelf.hasZipMagic(header)) return null
+            val sha = Sha256(digest.digest().joinToString("") { "%02x".format(it) })
+            return attempt { d.blobs.put(sha, tmp.inputStream(), read) }.getOrNull()
+        } finally {
+            tmp.delete()
         }
     }
 

@@ -538,6 +538,9 @@ class DefaultEngine(
     // v2.5.0's tools/disable.sh): a package that asks for TV_INPUT_HARDWARE is the layer under the
     // HDMI, AV and tuner inputs, so it stays on, inside the takeover too (RF-LAUNCHER-250 F2).
     private fun switchOffReason(run: Run, step: Step, target: PackageName, live: PackageState?, dump: String): String? {
+        // Mi5G 2.5 (UrTV idea): check TV core before the state-based rule or any snapshot fallback.
+        // A missing/unreadable live state must never make Settings, Live TV or input setup eligible.
+        Denylist.tvCoreReason(target, run.profile)?.let { return it }
         val inSection = run.plan.sections.any { it.name in run.openSections && step.index in it.from..it.to }
         return SwitchOffRule.reason(target, live, run.profile, run.snapshot, run.stockLaunchers, inHomeSwitch = inSection,
             requestsTvInputHardware = PackageDump.requestsTvInputHardware(dump))

@@ -161,8 +161,11 @@ public class Mi5g25Test {
     long now = System.currentTimeMillis();
     for (int k = 0; k < 3; k++) SafeMode.record(ctx(), now - 30 + k);
     Intent home = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
-    MainActivity none = Robolectric.buildActivity(MainActivity.class, home).setup().get();
-    assertFalse("no stock home to hand over to: Mi5G stays", none.isFinishing());
+    MainActivity none = Robolectric.buildActivity(MainActivity.class, home).create().get();
+    assertTrue("no stock home to hand over to: Mi5G shows SafeHome and finishes", none.isFinishing());
+    android.content.Intent started = org.robolectric.Shadows.shadowOf(RuntimeEnvironment.getApplication()).getNextStartedActivity();
+    assertNotNull("SafeHomeActivity should be started", started);
+    assertEquals(SafeHomeActivity.class.getName(), started.getComponent().getClassName());
     none.finish();
     android.content.pm.ResolveInfo ri = new android.content.pm.ResolveInfo();
     ri.activityInfo = new android.content.pm.ActivityInfo();

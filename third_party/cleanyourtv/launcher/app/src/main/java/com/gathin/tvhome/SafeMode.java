@@ -82,6 +82,14 @@ final class SafeMode {
     /** Only a Home press (CATEGORY_HOME) is handed over; opening Mi5G from an app list always opens it. */
     static boolean isHomeLaunch(Intent intent) { return intent != null && intent.hasCategory(Intent.CATEGORY_HOME); }
 
+    /** Clears the recorded crash times so a later Home press is tried again (Mi5G 2.5 (UrTV idea)). */
+    static void resetCrashes(Context ctx) {
+        try { prefs(ctx).edit().remove(CRASHES).apply(); } catch (Throwable ignored) { }
+    }
+    static void clearCrashes(Context ctx) { resetCrashes(ctx); }
+    static void reset(Context ctx) { resetCrashes(ctx); }
+    static void clear(Context ctx) { resetCrashes(ctx); }
+
     /** Records every uncaught crash of this process, then lets the system handle it as before. Once per process. */
     static void install(Context ctx) {
         if (installed) return;

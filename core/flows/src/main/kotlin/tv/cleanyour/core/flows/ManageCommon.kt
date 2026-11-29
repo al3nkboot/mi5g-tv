@@ -19,6 +19,7 @@ import tv.cleanyour.core.model.TvId
 import tv.cleanyour.core.ops.ConfigTransport
 import tv.cleanyour.core.probe.Prober
 import tv.cleanyour.core.registry.ArtifactFetcher
+import tv.cleanyour.core.registry.HttpFetcher
 import tv.cleanyour.core.registry.Registry
 import tv.cleanyour.core.session.SessionManager
 import tv.cleanyour.core.session.TvSession
@@ -90,6 +91,8 @@ class ManageDeps(
     val bundleWriter: RestoreBundleWriter,
     val registry: Registry,
     val fetcher: ArtifactFetcher,
+    /** M7: the app's one HTTPS client (UrlConnectionFetcher on the phone, host allowlist inside). */
+    val http: HttpFetcher,
     val inspector: ApkInspector,
     val cardDetector: CardAnswerDetector,
     val sessionEnd: SessionEnd,

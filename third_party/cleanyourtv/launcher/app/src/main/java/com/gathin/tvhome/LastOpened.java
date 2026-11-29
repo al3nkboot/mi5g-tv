@@ -47,14 +47,15 @@ final class LastOpened {
         return day + ", " + DateUtils.formatDateTime(ctx, when, DateUtils.FORMAT_SHOW_TIME);
     }
 
-    /** 2.4 M4: the packages Home opened most recently, newest first, at most n. */
+    /** Mi5G 2.5 (issue 48): the packages Home opened most recently, newest first, at most n. */
     static java.util.List<String> recent(Context ctx, int n) {
         java.util.List<java.util.Map.Entry<String, ?>> all = new java.util.ArrayList<>(prefs(ctx).getAll().entrySet());
         java.util.List<String> out = new java.util.ArrayList<>();
         all.sort((a, b) -> Long.compare(asLong(b.getValue()), asLong(a.getValue())));
         for (java.util.Map.Entry<String, ?> e : all) {
             if (out.size() >= n) break;
-            if (!(e.getValue() instanceof Long) || e.getKey().equals(ctx.getPackageName())) continue;
+            if (!(e.getValue() instanceof Long) || e.getKey().equals(ctx.getPackageName())
+                    || e.getKey().toLowerCase().contains("settings")) continue;
             out.add(e.getKey());
         }
         return out;

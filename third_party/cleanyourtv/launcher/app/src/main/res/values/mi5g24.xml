@@ -88,4 +88,15 @@
     <string name="mi5g_cc_no_inputs">This TV lists no inputs.</string>
     <string name="mi5g_cc_recent_apps">Recently opened</string>
     <string name="mi5g_cc_no_recent">Apps you open from Home show here.</string>
+    <!-- Mi5G 2.5 (issue 48): recently used apps row on Home -->
+    <string name="mi5g_recent_apps">Continue watching</string>
+    <string name="mi5g_recently_used">Continue watching</string>
+    <string name="mi5g_recent_apps_row">Continue watching</string>
+    <string name="mi5g_continue_watching_apps">Continue watching</string>
+    <!-- Mi5G 2.5 (UrTV idea): safe home page shown when the stock home cannot be opened. -->
+    <string name="mi5g_safe_home_title">Home keeps crashing</string>
+    <string name="mi5g_safe_home_text">Mi5G Home stopped several times. Open TV settings, browse all apps, or try Home again.</string>
+    <string name="mi5g_safe_home_settings">Open TV Settings</string>
+    <string name="mi5g_safe_home_all_apps">Show all apps</string>
+    <string name="mi5g_safe_home_try">Try Home again</string>
 </resources>
