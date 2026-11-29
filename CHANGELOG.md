@@ -2,7 +2,7 @@
 
 All notable changes to the app. Versions follow [semantic versioning](https://semver.org/).
 
-## 2.5.0 (unreleased)
+## 2.5.0 (2026-11-29)
 
 <div dir="rtl">
 
