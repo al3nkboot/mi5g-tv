@@ -1056,3 +1056,435 @@ com.android.settings.intelligence	Settings Intelligence	Settings search and sugg
 com.google.android.backuptransport	Backup Transport	Google backup transport	other
 com.google.android.leanbacklauncher.partnerwidget	Partner Widget	OEM home-screen partner widget	other
 com.android.traceur	System Tracing	System tracing / perfetto helper	other
+android.autoinstalls.config.AMLSTBAndroid.device	Autoinstalls Device	partner auto-install config (second unit)	preloads
+android.autoinstalls.config.Inspur.benq.S905Y2	Autoinstalls S905Y2	silently installs partner apps	preloads
+android.autoinstalls.config.MECOOL	Autoinstalls MECOOL	Background "saver" daemon	other
+android.autoinstalls.config.askey.tvbox	Autoinstalls Tvbox	Play auto-install of partner apps	preloads
+android.autoinstalls.config.fomovie	fomovie	Play auto-install of partner apps (sic, "fomovie")	preloads
+android.autoinstalls.config.formovie	Autoinstalls Formovie	second auto-installer, on the Theater unit	preloads
+android.autoinstalls.config.ktc.pai	KTC	KTC preload installer	preloads
+android.autoinstalls.config.realtek.device	Autoinstalls Device	Play auto-installs of partner apps	preloads
+android.autoinstalls.config.rplus.device	Autoinstalls Device	Play auto-installs of partner apps	preloads
+android.autoinstalls.config.xiaomi	Autoinstalls Xiaomi	Telemetry and partner auto-installs	other
+azan.android.av.sharp.co.jp	Azan	preloaded Azan app	preloads
+br.tv.horizonte.android.premierefc	Premiere FC	Premiere FC	preloads
+cn.com.wasu.main	Wasu	华数TV	streaming
+cn.formovie.fengos.usermanual	Formovie Usermanual	Recommendations and content	ads
+cn.zeasn.launcher.vstoresubclient.toptech	Zeasn Toptech	Not used by the owner	other
+cn.zeasn.toptech.rtk2851.vstoresubclient	Zeasn Vstoresubclient	Zeasn app store	preloads
+co.sensara.tv.mitv.res	Sensara Res	PatchWall, content & promo rows	ads
+com.aiconnx.app.stream.tv044	Multi-Platform streamer plus	"Multi-Platform streamer plus" preload	preloads
+com.alibaba.ailabs.genievision	Alibaba Genievision	Aligenie voice assistant (remote voice button goes quiet)	voice
+com.alira.info	Alira Info	YunOS advertising and telemetry	other
+com.aliyun.uuid	Aliyun Uuid	YunOS advertising and telemetry	other
+com.alphainventor.filemanager	Alphainventor Filemanager	File Manager; re-enable to browse USB drives	preloads
+com.amazon.avod.thirdpartyclient	Prime Video	Prime Video	preloads
+com.amazon.rialto.cordova.webapp.webapp2660c968ef8949678398aeb6fd6cb036	Amazon Webapp2660c968ef894967839	preloaded Amazon web app	preloads
+com.amazon.vizzini	Amazon Vizzini	Alexa voice on Fire TV	voice
+com.android.calendar	Calendar	AOSP calendar	other
+com.android.chrome	Chrome	Services a box has no use for	other
+com.android.companiondevicemanager	Companiondevicemanager	WearOS pairing	other
+com.android.contacts	Contacts	AOSP contacts	other
+com.android.core.process	Core Process	Factory and burn-in test apps	other
+com.android.deskclock	Deskclock	AOSP clock	other
+com.android.egg	Easter	Easter egg	other
+com.android.ext.adservices.api	Ext Api	Xiaomi telemetry / ads / push	other
+com.android.music	Music	Android's stock music player, superseded on this box	streaming
+com.android.nfx	Nfx	vendor NfxAccessibilityService, not a typo for com.android.nfc	brand
+com.android.soundpicker	Soundpicker	ringtone / sound picker	other
+com.android.toofifi	Toofifi	FeituHtc cast receiver hub (welcome autostart, PIN)	casting
+com.android.ytb	Ytb	Telemetry, stock bloat and unneeded services:	other
+com.antena3.atresplayer.tv	Antena3 Atresplayer	Preloaded commercial streaming apps (optional)	other
+com.app.webapplication	Webapplication	Rendanheyi webview shell	other
+com.apps.function.audiolink	Audio Link	Audio Link	other
+com.arris.android.stb.fti	Arris Fti	permission shells only (BIND_ATTENTION_SERVICE, BIND_JOB_SERVICE	other
+com.arris.bugreport	Arris Bugreport	Bell / ARRIS / CommScope telemetry and reporting	tracking
+com.arris.notificationlistener.bell	Arris Bell	Bell / ARRIS / CommScope telemetry and reporting	tracking
+com.arris.quickactions	Arris Quickactions	permission shells only (BIND_ATTENTION_SERVICE, BIND_JOB_SERVICE	other
+com.atmaca.atmretailmode	Atmaca Atmretailmode	shop demo mode	demo
+com.audiocn.karaoke.micmanager	Audiocn Micmanager	karaoke microphone manager	preloads
+com.benq.appsmanager	Benq Appsmanager	BenQ Apps Manager (app store)	preloads
+com.benq.dashboard	Benq Dashboard	BenQ Dashboard (notification sender with a tile)	preloads
+com.benq.notification	Benq Notification	BenQ push messages and promos (Tag Manager)	ads
+com.blacknut.client	Blacknut	Blacknut cloud games	streaming
+com.catchplay.asiaplay.common.tv	CATCHPLAY+	CATCHPLAY+	other
+com.cbsnews.ott	Cbsnews	Preloaded apps, off by choice	preloads
+com.channel4.youviewandroidlauncher	Channel4 Youviewandroidlauncher	UK broadcaster apps and USB recording (off by choice)	other
+com.channel5.my5sony	Channel5 My5sony	UK broadcaster apps and USB recording (off by choice)	other
+com.cibn.tv	Cibn	CIBN	other
+com.commscope.notification.bell.merlin	Commscope Merlin	Bell / ARRIS / CommScope telemetry and reporting	tracking
+com.commscope.report.bell	Commscope Bell	Bell / ARRIS / CommScope telemetry and reporting	tracking
+com.commscope.report.companion.bell	Commscope Bell	Bell / ARRIS / CommScope telemetry and reporting	tracking
+com.community.oneroom	Community Oneroom	Community OneRoom	preloads
+com.coocaa.NewStoreSystem	Coocaa New Store System	no "launch an app" value, and HOME changes nothing	other
+com.coocaa.demonow.lightining	Coocaa Lightining	"Demo Now" retail mode	demo
+com.coocaa.guide	Coocaa Guide	First-boot guide	other
+com.coocaa.os.upgrade	Coocaa Upgrade	firmware/OTA updates	updates
+com.coocaa.screensaver	Coocaa Screensaver	vendor screensaver with ad engine	other
+com.coocaa.theme_package_ccos_nine	Coocaa Theme Package Ccos Nine	Theme package	other
+com.coocaa.tvmanager	Coocaa Manager	cleaner / memory manager	other
+com.cvte.dssshare.dlna	Cvte Dlna	DLNA renderer (Jetty on a random port); a normal app, gone for good on	casting
+com.cvte.gaia.ad.service	Cvte Service	ad service, the largest app process after Play services (~27 MB)	ads
+com.cvte.industries	Cvte Industries	push messenger and ad receiver	ads
+com.cvte.tv.hkcfac	HKC_FACTORY_AT	HKC_FACTORY_AT	demo
+com.cvte.tv.hotel	HKC_AnTv	HKC_AnTv	other
+com.cvte.tv.launcher.space	Cvte Space	ads, SensorsData, Sentry, Firebase; also a live-TV preview	ads
+com.cvte.tv.launcher.space.skin	Cvte Skin	Manufacturer content and ad services	other
+com.cvte.tv.pictorial	Cvte Pictorial	screensaver with ad recommendation push	other
+com.cvte.tv.steward	Cvte Steward	"cleaner" daemon with scheduled background tasks	brand
+com.cvte.tv.weather	Cvte Weather	the stock launcher's weather; keep it if you keep the stock launcher	home
+com.cvte.wonder.cloud.service	UniAdService	"UniAdService"	other
+com.dialog.tv	Dialog	Dialog home, IPTV and Catch-up; keep it if you watch Dialog's channels	casting
+com.droidlogic.appinstall	Droidlogic Appinstall	App installer service	preloads
+com.droidlogic.miracast	Droidlogic Miracast	Miracast receiver	casting
+com.droidlogic.updater	Droidlogic Updater	OTA updater	updates
+com.droidlogic.videoplayer	Droidlogic Videoplayer	"MoviePlayer" / Film Oynatıcı, the preloaded player; MX Player stays	other
+com.duokan.airkan.tvbox	AirKan DLNA	AirKan DLNA	casting
+com.ecosaver.daemon	Ecosaver Daemon	Background "saver" daemon	other
+com.electronic.manual	Electronic Manual	on-TV e-manual	other
+com.emotn.browser	Emotn Browser	Emotn browser preload	preloads
+com.epson.onlinemeetings	Epson Onlinemeetings	Epson Online Meetings (video conferencing), owner does not use it	preloads
+com.eshare.tutorial	Eshare Tutorial	screen-mirroring tutorial (mirroring itself stays)	casting
+com.example.copydatatotv	Copydatato	factory test app, persistent	preloads
+com.example.tvcapture	Capture	factory test app	preloads
+com.express.fac.test	Express Test	Expressluck factory test; the factory menu itself is kept	demo
+com.expressluck.tvhelpmanual	Expressluck Helpmanual	on-screen manual	preloads
+com.expressvpn.vpn	Expressvpn Vpn	ExpressVPN	ads
+com.fengmi.testsuite	Fengmi Testsuite	factory test suite: disabled, never launched	other
+com.foxnews.android	Foxnews	also adds a live channel input	preloads
+com.fqcx.wb	Fqcx	vendor helper that opens a promo page	other
+com.fqcx.welcome	Fqcx Welcome	full-screen welcome/promo app at boot	ads
+com.gitv.dvb.live	宽带电视	宽带电视	streaming
+com.gitvjimi.video	Gitvjimi Video	GITV / 极米视频内容	other
+com.google.android.apps.tv.launcherx.overlay	Launcherx Overlay	Google TV stock launcher and ambient	other
+com.google.android.sss	Sss	Second Screen Setup (set up from phone)	ads
+com.haier.activeuser	Haier Activeuser	active-user stats upload (BOOT_SEND_ACCESSTOKEN, SCREEN_ON)	other
+com.haier.aitv	Haier Aitv	Aligenie content app pushed by the updater	updates
+com.haier.apps.evoSmart	Haier Evo Smart	store / partner promo	ads
+com.haier.emanual9603	Haier Emanual9603	e-manual	other
+com.haier.haiertv.ims	Haier Ims	pushed Haier content app	preloads
+com.haier.tv.appversion	Haier Appversion	Haier app updater with INSTALL_PACKAGES (background app installs)	updates
+com.haier.tv.downloadapk	Haier Downloadapk	silently installs pushed preloads	preloads
+com.haier.tv.electag	Haier Electag	ad material library: no entry components, silent download perms	ads
+com.haier.tv.hm	Haier	pushed Haier content app	preloads
+com.haier.tv.idst	Haier Idst	YunOS advertising and telemetry	other
+com.haier.tv.intelligentvoice	Haier Intelligentvoice	Haier voice assistant	voice
+com.haier.tv.iotprovider	Haier Iotprovider	IoT provider	other
+com.haier.tv.kidsmode	Haier Kidsmode	Preloaded content nobody asked for	preloads
+com.haier.tv.mic.detect	Haier Detect	microphone detection	voice
+com.haier.tv.modelintroduction	Haier Modelintroduction	retail demo mode	demo
+com.haier.tv.speakingtest	Haier Speakingtest	Haier promos, retail and webview ad shells	other
+com.haier.tv.tmallasr	Tmall Genie	Tmall Genie ASR	voice
+com.haier.tv.voicemedia	Haier Voicemedia	voice media search	voice
+com.haier.uhome.messageboard	Haier Messageboard	Haier U+ IoT	other
+com.haier.uhome.push	Haier Push	Haier U+ IoT	other
+com.haier.uhome.uplustv	U+	U+ cloud TV	other
+com.haier.voicehelper	Haier Voicehelper	Aligenie voice assistant (remote voice button goes quiet)	voice
+com.haier.yushuo	Haier Yushuo	Haier promos, retail and webview ad shells	other
+com.haystack.android	Haystack News	Haystack News	preloads
+com.hbo.asia.androidtv	Hbo Asia	HBO GO (plain third-party app, Play Store reinstalls it)	other
+com.heytap.tv.remotediagnosing	Heytap Remotediagnosing	HeyTap remote diagnosis	tracking
+com.hikeen.factoryautomation	Hikeen Factoryautomation	Factory automation	other
+com.hikeen.factorymenu	Hikeen Factorymenu	Factory menu (MENU+1147 does NOT work on SMART2KTVSE)	other
+com.hikeen.middleware.server	Hikeen Server	Middleware server	other
+com.hisense.cloudfalcon	Hisense Cloudfalcon	C1: user app hosting com.hisense.service.ad's boot and network-change 	ads
+com.hisense.familymessage	Hisense Familymessage	family message board	other
+com.hisense.singlelisten	Hisense Singlelisten	SingleListen	other
+com.hisense.smartimages	HiSmartImage AI	HiSmartImage AI photo recognition	other
+com.hisense.tv.familyalbum	Hisense Familyalbum	family album	other
+com.hisense.tv.familycloud	Hisense Familycloud	family cloud	other
+com.hkc.tv.hkc_help	HKC_Help	HKC_Help	other
+com.homwee.chtvmanager	TV Manager	"TV Manager" cleaner / memory optimizer	home
+com.hotack.screensaversdk	Hotack Screensaversdk	ad screensaver: zeasn ad SDK and sensorsdata analytics	other
+com.htc.clearmemory	Htc Clearmemory	memory cleaner	other
+com.htc.eventuploadservice	Htc Eventuploadservice	usage/event uploader	tracking
+com.htc.expandsdk	Htc Expandsdk	starts at boot, draws over apps (SYSTEM_ALERT_WINDOW) and uses the int	other
+com.htc.hyk_test	Htc Hyk Test	factory test app	other
+com.htc.samescreen	Htc Samescreen	htc_cast mirroring	casting
+com.htc.screensaver	Htc Screensaver	stock screensaver	screensaver
+com.htc.storeos	Htc Storeos	HTC app store	preloads
+com.huawei.appmarket	Huawei Appmarket	Huawei AppGallery, installed in the user partition on this unit	other
+com.hunantv.license	Hunan License	芒果TV	streaming
+com.inspur.adservice	Inspur Adservice	CNS_AD: operator ad service, resident BaseService/ADService (system ui	ads
+com.inspur.cns.ticker	Inspur Ticker	跑馬燈 FloatTextService: scrolling text overlay fed by DVB DSMCC	other
+com.inspur.firebase	Inspur Firebase	Inspur data collection (DCReceiver)	tracking
+com.instagram.airwave	Instagram Airwave	Instagram for TV, installed by the Play Store at setup	preloads
+com.instantbits.cast.receiver	Web Video	Web Video Cast receiver	casting
+com.internet.tvbrowser	Internet Browser	web browser	preloads
+com.itv.youviewandroidlauncher	Itv Youviewandroidlauncher	UK broadcaster apps and USB recording (off by choice)	other
+com.jd.smartservicetwo	Jd Smartservicetwo	JD SmartService	other
+com.konka.livewallpaper	Konka Livewallpaper	Realtek karaoke	other
+com.ktc.serialport	KTCAutoTest	KTCAutoTest serial console, runs from boot	home
+com.ktc.tv.factory	KtcFactoryKeyService	KtcFactoryKeyService, runs from boot	home
+com.ktcp.tvvideo	云视听极光	云视听极光	streaming
+com.litv.cable.home	Litv Home	LiTV	other
+com.litv.interstital	Litv Interstital	LiTV interstitial ad SDK (LiAdSDK)	ads
+com.maxhub.screenshare.server.tv	MHshare	MHshare	other
+com.media.playcast.PHILIPS.MTK	Media MTK	Playcast screen mirroring; Chromecast (mediashell) is separate and kep	casting
+com.mediatek.TimeMeasurementAgent	Mediatek Time Measurement Agent	persistent: keeps running after boot even when disabled	tracking
+com.mediatek.dmp.mediaplayer	Digitalmedia Player	DLNA/USB "Digitalmedia Player"	other
+com.mediatek.opapp	Mediatek Opapp	European satellite operator apps (Canal Digitaal, HD+, Skylink...), un	brand
+com.mediatek.tv.launcher.partner	Mediatek Partner	partner rows on the stock home	home
+com.mediatek.tv.retaildemo	Mediatek Retaildemo	retail demo mode	demo
+com.mercadolibre.android.mplay_tv	Mercado Play	Mercado Play	other
+com.mipay.wallet.tv	Mipay Wallet	Chinese payment (owner's choice)	other
+com.mitv.mivideoplayer	Mitv Mivideoplayer	Mi Video, CN streaming; com.mitv.videoplayer still plays USB files	streaming
+com.miui.hybrid.tv	Miui Hybrid	hybrid runtime container	other
+com.mk.tv.booster	TV Booster	TV Booster	other
+com.mobisystems.office	Mobisystems Office	Office suite	preloads
+com.movenda.omadm.tv	OMA-DM	OMA-DM operator device management	tracking
+com.movenda.p4mcore	Movenda P4mcore	Movenda core service for the above	tracking
+com.mphotool.airplay	Mphotool Airplay	AirPlay receiver	casting
+com.mphotool.apiservice	Mphotool Apiservice	the service behind it, phones home and holds LAN ports open	casting
+com.mphotool.dlna	Mphotool Dlna	DLNA receiver	casting
+com.mphotool.usbcastserver	Mphotool Usbcastserver	USB cast	casting
+com.mstar.android.media.tests	Mstar Tests	media test cases	tracking
+com.mtc.emanual	Mtc Emanual	on-screen manual (the FAV key opens it on the Sharp set)	other
+com.mtc.emanual.overlay.ok	joined Wi-Fi	joined Wi-Fi during setup, run the Wi-Fi check in PROMPT.md first	other
+com.mubi	Mubi	VMon_Task...) sit in D state. Not real load	other
+com.nbaimd.gametime.nba2011	NBA	NBA	streaming
+com.nes.skywayclient	Nes Skywayclient	NES Skyway: boot ads, silent installs; likely OTA too, re-enable for u	other
+com.nes.tr069	Dialog TR-069	Dialog TR-069 remote management and statistics	tracking
+com.nes.tvbugtracker	Nes Bugtracker	NES bug tracker, starts at boot	tracking
+com.netease.cloudmusic.tv	网易云音乐	网易云音乐	streaming
+com.netflix.mediaclient	Netflix Mediaclient	Incompatible legacy Netflix	other
+com.nibiru.alipaytv	Nibiru Alipay	Preloaded content nobody asked for	preloads
+com.nibiru.play	Nibiru Play	VR video player	streaming
+com.novoda.dch	Novoda Dch	discovery+	streaming
+com.oneplus.tv.userguide	Oneplus Userguide	Built-in user guide	other
+com.overseas.store.appstore	Overseas Appstore	Manufacturer app stores	brand
+com.phorus.playfi.tv	Play-Fi	"Play-Fi" multi-room audio app	other
+com.pokemontv	Pokémon TV	Pokémon TV	ads
+com.pptv.newtvad	TvAdService	TvAdService, banner ads	ads
+com.pptv.push.service	Pptv Service	push channel	ads
+com.pptv.screenprotect	Pptv Screenprotect	screensaver ads	other
+com.pptv.snisupdate	Pptv Snisupdate	silent installer (PushAppInstallActivity)	ads
+com.pptv.tvbuy	Pptv Tvbuy	shopping app	ads
+com.privateinternetaccess.android	Privateinternetaccess	Private Internet Access	ads
+com.realsil.ota	Realsil Ota	firmware updater for Bluetooth remotes; this remote is infrared	updates
+com.realtek.miracast	Cast2Display	Cast2Display (Miracast mirroring); Chromecast stays	casting
+com.realtek.officeweb	Realtek Officeweb	OfficeWeb document viewer preload	preloads
+com.realtek.retailmode	Realtek Retailmode	store demo	demo
+com.realtek.storemode	KtcStoreMode	KtcStoreMode, retail demo	demo
+com.realtek.userguide	Realtek Userguide	on-TV user guide	brand
+com.recisio.kfandroid	KaraFun	KaraFun	other
+com.rp.calculator	Rp Calculator	Firmware quirks worth knowing before you start:	updates
+com.rp.calendar	Rp Calendar	Firmware quirks worth knowing before you start:	updates
+com.rp.instroduce	Rp Instroduce	vendor intro slides, run once and never again	brand
+com.rp.launcher	Rp	The stock launcher: disable only after another launcher owns HOME	home
+com.rp.memoryclean	Rp Memoryclean	"memory cleaner": kills apps in the background	updates
+com.rp.uhd	Rp Uhd	4K demo app; its service crash-loops (see the header)	demo
+com.rp.writenumbertool	Rp Writenumbertool	factory serial-number writer, no use outside the line	updates
+com.rtk.android.miracast	Rtk Miracast	screen mirroring	casting
+com.rtk.mediabrowser	Rtk Mediabrowser	Media Player; also the USB media player, re-enable for USB drives	streaming
+com.salute.star	Salute Star	"Умный дом" smart home app, ~45 MB resident; installed itself after a 	preloads
+com.screenshare.platform	Screenshare Platform	ScreenShare platform for MHshare	other
+com.sdt.customization	Sdt Customization	Skyworth partner customization & home channels (second unit)	other
+com.seraphic.webview	Seraphic Webview	HbbTV engine core	other
+com.sharplabs.dmt.aas.analyticsservice	Sharplabs Analyticsservice	Sharp analytics telemetry	tracking
+com.simplexsolutionsinc.vpn_unlimited	VPN Unlimited	VPN Unlimited	ads
+com.sky.market	Sky Market	second unit: preloaded Skyworth app store	preloads
+com.skysoft.kkbox.android	Skysoft Kkbox	KKBOX (base /system/product/app/KKBOX)	other
+com.skyworth.device	Skyworth Device	Device information and location reporting (SensorsData analytics)	tracking
+com.skyworth.microphone	Skyworth Microphone	Karaoke / external microphone companion; com.loostone.tuning keeps sys	other
+com.skyworth.performance.monitors	Skyworth Monitors	Background performance/telemetry monitor	tracking
+com.skyworth.testtime	Skyworth Testtime	Factory test timer	other
+com.skyworthdigital.stb.dataprovider	Skyworthdigital Dataprovider	Diagnostics data provider	other
+com.smartdevice.demonow	Smartdevice Demonow	retail store demo	demo
+com.smartdevice.speedchannels	Smartdevice Speedchannels	Unit 2: Coocaa recommendation channels and notification listener	ads
+com.smartdevice.tvworkwithalexa	Smartdevice Workwithalexa	second unit: Alexa voice companion	voice
+com.smarts.smartagentpassivestb	Smarts Smartagentpassivestb	passive monitoring agent, installed by com.movenda.omadm.tv	tracking
+com.softwinner.TvdVideo	Softwinner D Video	stock USB video player; VLC covers playback	streaming
+com.softwinner.agingdragonbox	VSDragonAging	VSDragonAging, the factory burn-in runner	other
+com.softwinner.awlogsettings	Softwinner Awlogsettings	log-capture settings	other
+com.softwinner.dragonatt	Softwinner Dragonatt	Factory and burn-in test apps	other
+com.softwinner.dragonbox	Softwinner Dragonbox	Factory and burn-in test apps	other
+com.softwinner.miracastReceiver	Softwinner Miracast Receiver	Miracast	casting
+com.sony.dtv.b2b.adminpassword	B2B	B2B admin password	other
+com.sony.dtv.b2b.deviceadminsettings	B2B	B2B device admin settings	other
+com.sony.dtv.b2b.frameworkextension	Sony Frameworkextension	Commercial and B2B services	other
+com.sony.dtv.b2b.ipcontrolsettings	Sony Ipcontrolsettings	B2B hotel/commercial suite (a home set does not need it)	other
+com.sony.dtv.b2b.webappruntimedrm	Sony Webappruntimedrm	Commercial and B2B services	other
+com.sony.dtv.kidsprofileadapter	Sony Kidsprofileadapter	kids profile	tracking
+com.sony.dtv.recapp	Sony Recapp	records Live TV to a USB drive	other
+com.sony.dtv.sensingfusionservice	Sony Sensingfusionservice	no camera on this model (BRAVIA CAM / sensing camera)	other
+com.sony.dtv.videochatrecord	BRAVIA CAM	BRAVIA CAM video chat recording	other
+com.speech.enchatroom	Speech Enchatroom	voice chat room	voice
+com.spotify.music	Spotify Music	Spotify	other
+com.tcl.eletronicpolicy	Tcl Eletronicpolicy	e-warranty sheet	casting
+com.tcl.m	Tcl	MenuHelp	casting
+com.tcl.pvr.pvrplayer	Tcl Pvrplayer	TCL content, mirroring, updaters and bundled players	casting
+com.tcl.qiyiguo	Tcl Qiyiguo	iQiyi-linked preload	preloads
+com.tcl.tliveplay	Tcl Tliveplay	live TV content entry	other
+com.tcl.tshop	Tcl Tshop	TV shopping mall	other
+com.tcl.vod	Tcl Vod	TCL VOD	other
+com.teamviewer.quicksupport.addon.tpvision2k16_v1	Teamviewer Tpvision2k16 V1	its TP Vision add-on	ads
+com.technicolor.android.BootupTraceQR	Technicolor Bootup Trace QR	TIM / Technicolor telemetry and remote device management	tracking
+com.technicolor.cputemperature	Technicolor Cputemperature	TIM / Technicolor telemetry and remote device management	tracking
+com.tencent.qqmusicjimisdk	Tencent Qqmusicjimisdk	QQ Music SDK used by the music apps	streaming
+com.tencent.qqmusictv	QQ Music	QQ Music TV preload	preloads
+com.tianci.ad	Tianci	Coocaa ad SDK: boot/shutdown/screensaver/landing ads	other
+com.tianci.appstore	Tianci Appstore	stock store with recommendations (Dangbei Market kept)	ads
+com.tianci.de	Tianci	Tianci Data Engine daemons listening for package changes	tracking
+com.tiktok.tv	Tiktok	TikTok	other
+com.tm.replica	Tm Replica	"Replica" iPhone screen mirroring	casting
+com.toofifi.lineserver	Toofifi Lineserver	USB cast daemon	casting
+com.tpv.nftgallery	NFT Collection	"NFT Collection" art gallery app	other
+com.tpv.xmic.ots.cms.client	Tpv Cms	TPV "CMS client" 0.6.04_ad: INTERNET, boot receiver, channel/EPG write	tracking
+com.tv.gesturehaier	Gesturehaier	hand-gesture control	preloads
+com.vestel.tv.eib	Vestel Eib	the on-screen e-manual (its label was confirmed on screen)	tracking
+com.vewd.core.browser	Vewd Browser	the Vewd browser	other
+com.viaplay.android	Viaplay	Viaplay	streaming
+com.videostrong.factorytest	BoxFactoryTest_Prebuilt	BoxFactoryTest_Prebuilt; never opened, see PROMPT.md	other
+com.vs.customdream	Vs Customdream	Vendor screensavers	brand
+com.vt.tv.ai_sense	Vt Ai Sense	Vtp_AiCamera, Hisense's USB AI camera. The hengshan list warns	other
+com.waxrain.airplaydmr	Waxrain Airplaydmr	AirPin PRO: AirPlay/DLNA sink, starts at boot, holds INSTALL_PACKAGES	casting
+com.waxrain.airplaydmr_OW	Waxrain Airplaydmr OW	AirPlay / DLNA receiver (Chromecast built-in stays)	casting
+com.whale.screensaver	Whale Screensaver	Vendor screensavers	brand
+com.whaletv.aivoice	Whale Aivoice	AI voice assistant	voice
+com.whaletv.launcher	Whale	Original Whale TV launcher	home
+com.whaletv.web.app_runtime	Whale App Runtime	Web app runtime	voice
+com.xgimi.account	Xgimi Account	account stub	other
+com.xgimi.activitypage	Xgimi Activitypage	H5 web page host used by help/account/store pages	other
+com.xgimi.adservice	Xgimi Adservice	XGIMI ad service	ads
+com.xgimi.instruction30	Xgimi Instruction30	help/instruction content	other
+com.xgimi.karaokesdk	Xgimi Karaokesdk	karaoke SDK (microphone/pay/MV)	streaming
+com.xgimi.msgcenter	Xgimi Msgcenter	push message/notification center	other
+com.xgimi.newappmarket	Xgimi Newappmarket	XGIMI app store; Dangbei Market stays installed	preloads
+com.xgimi.payview	Xgimi Payview	VIP/payment UI	other
+com.xgimi.stream.video	Xgimi Video	XGIMI video/VIP content app	streaming
+com.xgimi.user	Xgimi User	account/VIP/backup UI and provider	other
+com.xiaomi.account	Xiaomi Account	Mi account; needed only for Xiaomi's paid content	other
+com.xiaomi.account.auth	Xiaomi Auth	Shopping, payment and Mi account	other
+com.xiaomi.android.TV.audio	Xiaomi Audio	audio debug tool	tracking
+com.xiaomi.mibox.lockscreen	Xiaomi Lockscreen	child lock screen	preloads
+com.xiaomi.miplay	Xiaomi Miplay	MiPlay, Xiaomi phone casting	casting
+com.xiaomi.mitv.appstore	Xiaomi Appstore	Updates and app store	preloads
+com.xiaomi.mitv.debug	Xiaomi Debug	DebugService: log collection	tracking
+com.xiaomi.mitv.detection	Xiaomi Detection	Xiaomi + Google telemetry	tracking
+com.xiaomi.mitv.healthdiagnosis	Xiaomi Healthdiagnosis	TV self-diagnosis	preloads
+com.xiaomi.mitv.hyper.screensaver	HyperOS	HyperOS screensaver Activity; see device doc	screensaver
+com.xiaomi.mitv.legal.webview	Xiaomi Webview	terms and privacy viewer	preloads
+com.xiaomi.mitv.pay	Xiaomi Pay	Chinese payment (owner's choice)	other
+com.xiaomi.mitv.payment	Xiaomi Payment	Chinese payment (owner's choice)	other
+com.xiaomi.setupwizard	Xiaomi Setupwizard	first-run setup only; does not claim HOME here	other
+com.yandex.android.advid	Yandex Advid	Yandex advertising ID	ads
+com.yandex.prebuiltstub	Yandex Prebuiltstub	empty stub, no components	tracking
+com.yandex.tv.bugreportsender	Yandex Bugreportsender	bug report sender	tracking
+com.yandex.tv.daydream	Yandex Daydream	Yandex video screensaver; the screensaver setting still names it (READ	screensaver
+com.yandex.tv.home	Yandex Home	Yandex TV Home, about 80 MB with its Metrica process	streaming
+com.yandex.tv.webplayer	Yandex Webplayer	Yandex web player; YouTube and Kinopoisk play without it	streaming
+com.yjlink.secretsettings	Yjlink Secretsettings	Ad consent SDK shipped as an app (.com.common.ad.cmp.CmpMainActivity)	other
+com.youview.dtv.bbc	Youview Bbc	UK broadcaster apps and USB recording (off by choice)	other
+com.yunos.adoplayer.service	Yun Huabao	the "Yun Huabao" ad screensaver content	other
+com.yunos.advert.service	AdvertService	AdvertService + FakeNotification: system ads	ads
+com.yunos.music	Yunos Music	AliOS music app (RECORD_AUDIO)	preloads
+com.yunos.osupdate	Yunos Osupdate	Firmware updater (see header)	updates
+com.yunos.ottauthclient	Yunos Ottauthclient	YunOS advertising and telemetry	other
+com.yunos.tv.airplayserver	Yunos Airplayserver	AirPlay receiver; Chromecast/Miracast unaffected by this line alone	casting
+com.yunos.tv.alitvasr	Yunos Alitvasr	Aligenie voice assistant (remote voice button goes quiet)	voice
+com.yunos.tv.bluray	Yunos Bluray	Preloaded content nobody asked for	preloads
+com.yunos.tv.edu	Yunos Edu	AliOS education content app	preloads
+com.yunos.tv.offline_downloader	Yunos Offline Downloader	Preloaded content nobody asked for	preloads
+com.yunos.tv.probe	Yunos Probe	YunOS advertising and telemetry	other
+com.yunos.tvmgr	Security Manager	"Security Manager" cleaner app	home
+com.zeasn.deviceportal.asdprovider.certified	Zeasn Certified	device portal client	updates
+com.zeasn.deviceportal.asdprovider.toptech	Zeasn Toptech	Zeasn device portal; also OTA_PULL_CHECK, so no firmware update notice	updates
+com.zeasn.hotelmodelservice	Zeasn Hotelmodelservice	Hotel mode (not needed for home use)	other
+com.zeasn.services.general	Zeasn General	Zeasn services: SHOW_AD action, weather, YouTube/search shortcuts	other
+com.zeasn.tokenapp	Zeasn Tokenapp	Zeasn token / tracker (BOOT_COMPLETED, key tracker)	updates
+com.zeasn.tv.cast	WhaleCast	WhaleCast	updates
+com.zeasn.whaleos.settings	Zeasn Settings	Whale OS settings overlay	other
+com.zeasn.whaleservice	Zeasn Whaleservice	Core Whale OS service	other
+com.zeasn.whaletrackservice	Zeasn Whaletrackservice	Tracking/telemetry service	tracking
+com.zhixin.nebularetailmode	Zhixin Nebularetailmode	Nebula retail demo mode (boot receiver)	demo
+de.prosiebensat1digital.seventv	Prosiebensat1digital Seven	Joyn / 7TV	streaming
+de.rtli.tvnow	RTL+	RTL+ (preinstalled for Germany)	preloads
+de.stefanpledl.localcast	Stefanpledl Localcast	LocalCast	preloads
+deezer.android.tv	Off	Off by choice on the tested set (keep what you use)	other
+eu.bandainamcoent.pacman256	PAC-MAN	PAC-MAN 256	ads
+fusion.android.tv.demo2	Demo2	/system_ext/app/HKC_RetailDisplay_polytron	demo
+io.mimi.sdk.service	Mimi Service	"MimiService", its audio service; nothing bound it	other
+io.mimi.tvapp	Mimi Sound Personalization	"Mimi Sound Personalization" hearing-test app; Settings only links to 	other
+it.mediaset.infinitytv	Mediaset Infinity	RaiPlay, Max). Comment out what you use	other
+it.radioplayer.android	Radioplayer	RaiPlay, Max). Comment out what you use	other
+jp.co.sharp.av.android.emanual	Sharp Emanual	Sharp e-manual	other
+jp.co.sharp.av.android.emanual_a	Sharp Emanual A	Sharp e-manual (variant a)	other
+jp.co.sharp.av.android.emanual_b	Sharp Emanual B	Sharp e-manual (variant b)	other
+jp.co.sharp.av.android.epopdemo	Sharp Epopdemo	Sharp e-pop retail demo	demo
+jp.co.sharp.av.android.shlegal	Sharp Shlegal	Sharp legal-notices viewer	other
+jp.co.sharp.av.android.softwarecopyright	Sharp Softwarecopyright	Sharp open-source copyright viewer	other
+jp.co.sharp.av.android.storedemoapplication	Sharp Storedemoapplication	retail store demo	demo
+ktc.factorymenu.ui	Factorymenu	until the launcher takes Home (see README.md in this folder)	home
+net.fetnet.fetvod.tv	Fetnet Fetvod	friDay 影音 (base /system/product/app/friDayAPP); the launcher's poster 	other
+org.droidtv.astrahdplus	Droid Astrahdplus	HD+ German satellite operator app; keep it if you subscribe	other
+org.droidtv.consentcmpapp	TP Vision	TP Vision ad-consent (CMP) screen	other
+org.droidtv.control4UcService	UcService	"UcService"	other
+org.droidtv.control4adapterservice	UcAdaptor	"UcAdaptor"	other
+org.droidtv.control4app	Droid Control4app	Control4 smart-home integration (four packages)	other
+org.droidtv.control4sddp	SddpService	"SddpService", Control4 discovery	other
+org.droidtv.dms	Droid Dms	UPnP media server, started at boot; the DLNA renderer and USB player s	other
+org.droidtv.dropboxprovider	Droid Dropboxprovider	Dropbox source in Media	ads
+org.droidtv.matter	MatterTV	"MatterTV", Matter smart-home bridge	other
+org.droidtv.nettvadvert	Droid Nettvadvert	ad widget, ad data cache and an ad-impression accessibility service	other
+org.droidtv.nettvapp1815	ARTE	ARTE	other
+org.droidtv.nettvapp2000020	FilmoTV	FilmoTV	other
+org.droidtv.nettvapp3076	Cinetrailer	Cinetrailer	other
+org.droidtv.nettvapp3134	iConcerts	iConcerts	ads
+org.droidtv.nettvapp3358	Euronews	Euronews	ads
+org.droidtv.nettvapp3463	Videociety	Videociety	other
+org.droidtv.nettvapp3783	MeteoNews.TV	MeteoNews.TV	ads
+org.droidtv.nettvapp3814	TV5Monde	TV5Monde	other
+org.droidtv.nettvapp3903	VOYO	VOYO	ads
+org.droidtv.nettvapp3983	Rakuten TV	Rakuten TV	other
+org.droidtv.nettvapp4023	Siol.net	Siol.net	ads
+org.droidtv.nettvapp4024	RTV SLO	RTV SLO (web app)	ads
+org.droidtv.nettvapp4165	Vreme	Vreme	ads
+org.droidtv.nettvapp4533	Kulinarika.net	Kulinarika.net	ads
+org.droidtv.nettvapp4535	Droid Nettvapp4535	Radio 1	ads
+org.droidtv.nettvapp4768	France24	France24	other
+org.droidtv.nettvapp4835	Cloud Explorer	Cloud Explorer	ads
+org.droidtv.nettvapp4836	Social TV	Social TV	other
+org.droidtv.nettvapp5245	TV SpieleCenter	"TV SpieleCenter" games (gallery web app)	ads
+org.droidtv.oemtabprovider	Droid Oemtabprovider	"Philips" tab of the Google TV home screen (promos), INTERNET	other
+org.droidtv.smarttvhome	Philips TV Collection	"Philips TV Collection"	ads
+org.droidtv.twittershare	Droid Twittershare	Twitter share sheet	ads
+ru.sberdevices.bugreporter	StarBugReporter	StarBugReporter	other
+ru.sberdevices.gamepad.service	Sberdevices Service	gamepad service stub	other
+ru.sberdevices.huaweicast	Huawei Cast	Huawei Cast Plus	casting
+ru.sberdevices.music	Sberdevices Music	Zvuk music; its ~100 MB update stays in /data while disabled	updates
+ru.sberdevices.openbeta	Sberdevices Openbeta	beta programme	other
+ru.sberdevices.parentcontrol	Sberdevices Parentcontrol	parental control	preloads
+ru.sberdevices.rcfupdater	Sberdevices Rcfupdater	remote control firmware updater; the paired remote keeps working	updates
+ru.sberdevices.sberplay	Sberdevices Sberplay	SberPlay games	preloads
+ru.sberdevices.smarthome.promo	Sberdevices Promo	smart home promo	ads
+ru.sberdevices.starbrowser	Sberdevices Starbrowser	Salute browser	preloads
+ru.sberdevices.starcleaner	Очистка памяти	StarCleaner, the "Очистка памяти" screen	other
+ru.sberdevices.starkidsroom.prod	Sberdevices Starkidsroom	"Детская комната" (kids room); installed itself after a reboot	preloads
+ru.sberdevices.starlauncher	Sberdevices Starlauncher	ru.sberdevices.updater # OTA updater	updates
+ru.sberdevices.starlivetv	StarLiveTv	StarLiveTv, Sber's online channels	preloads
+ru.sberdevices.starmarket	Sberdevices Starmarket	Sber app catalogue; re-enable to install apps or apps.sber.ru/my APKs 	preloads
+ru.sberdevices.starprofile	Sberdevices Starprofile	user profiles; the voice assistant still worked without it	voice
+ru.sberdevices.starscreensaver	Sberdevices Starscreensaver	~220 MB of cached artwork	preloads
+ru.sberdevices.startube	Sberdevices Startube	Sber's own "YouTube" wrapper; installed itself after a reboot	preloads
+ru.sberdevices.subscriptions	SberPrime	SberPrime subscriptions	preloads
+ru.sberdevices.survey	Sberdevices Survey	surveys	other
+ru.sberdevices.tv	Sberdevices	"Настройка провайдеров", TV provider setup for Sber's channel guide; H	preloads
+ru.sberdevices.videos	Видео	"Видео" catalogue	preloads
+timvision.telemetry	Telemetry	TIMVISION "traps" telemetry	tracking
+tv.fourgtv.video	Fourg Video	四季線上 4gTV (base /system/product/app/4gTVshow)	other
+uk.co.freeview.amc_catchup	Freeview Amc Catchup	7. Unused mobile and wearable AOSP subsystems (verified on V728)	other
+uk.co.freeview.amc_horror	Freeview Amc Horror	7. Unused mobile and wearable AOSP subsystems (verified on V728)	other
+uk.co.freeview.bbc	Freeview Bbc	7. Unused mobile and wearable AOSP subsystems (verified on V728)	other
+uk.co.freeview.bbc_sounds	Freeview Bbc Sounds	7. Unused mobile and wearable AOSP subsystems (verified on V728)	other
+uk.co.freeview.ch4_vod	Freeview Ch4 Vod	7. Unused mobile and wearable AOSP subsystems (verified on V728)	other
+uk.co.freeview.ch5	Freeview Ch5	7. Unused mobile and wearable AOSP subsystems (verified on V728)	other
+uk.co.freeview.explore	Freeview Explore	7. Unused mobile and wearable AOSP subsystems (verified on V728)	other
+uk.co.freeview.fvpconfigauth	Freeview Fvpconfigauth	7. Unused mobile and wearable AOSP subsystems (verified on V728)	other
+uk.co.freeview.itv	Freeview Itv	7. Unused mobile and wearable AOSP subsystems (verified on V728)	other
+uk.co.freeview.mdsclient	Freeview Mdsclient	7. Unused mobile and wearable AOSP subsystems (verified on V728)	other
+uk.co.freeview.onnow	Freeview Onnow	7. Unused mobile and wearable AOSP subsystems (verified on V728)	other
+uk.co.freeview.stv	Freeview Stv	7. Unused mobile and wearable AOSP subsystems (verified on V728)	other
+uk.co.freeview.systemdistributor	Freeview Systemdistributor	7. Unused mobile and wearable AOSP subsystems (verified on V728)	other
+uk.co.freeview.uktv	Freeview Uktv	7. Unused mobile and wearable AOSP subsystems (verified on V728)	other
+umc.com.emanual	Emanual	on-screen e-manual	preloads

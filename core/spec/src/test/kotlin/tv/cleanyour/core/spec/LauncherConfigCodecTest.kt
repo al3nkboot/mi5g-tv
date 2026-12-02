@@ -227,16 +227,42 @@ class LauncherConfigCodecTest {
 
     @Test fun bundledThemes() {
         val themes = BundledThemeSource().bundled()
-        // dussehra (v2.4.0) is not bundled: its festival ends on 2026-10-21.
-        assertEquals(listOf("default", "aurora", "six-columns"), themes.map { it.id })
+        // Every upstream theme at v3.6.0, in the order the picker shows them: the plain looks, then
+        // the pictures (one wallpaper.jpg or a rotated wallpapers/ collection), then the festive ones.
+        assertEquals(
+            listOf("default", "minimal", "onyx", "six-columns", "dock-glass", "aurora", "glass",
+                "cinematic", "orba", "blocky", "glass-gallery", "ridgelines", "scenes", "retro", "weeb",
+                "ambient-glass", "stockholm", "sweden", "storm", "twilight", "istanbul", "istanbul_v2",
+                "midnight-glass", "nature-calm", "aerial", "red-rain", "ruska", "dussehra", "diwali",
+                "halloween", "christmas", "new-year", "family"),
+            themes.map { it.id },
+        )
+        assertEquals(themes.size, themes.map { it.id }.distinct().size)
         assertEquals(false, themes[0].doc.reducedMotion, "the bundled default is v2.4.0's")
-        assertEquals(listOf("Default", "Aurora", "Six columns"), themes.map { it.name })
-        val aurora = themes[1]
+        assertEquals(
+            listOf("Default", "Minimal", "Onyx", "Six columns", "Dock glass", "Aurora", "Glass",
+                "Cinematic", "Orba", "Blocky", "Glass gallery", "Ridgelines", "Scenes", "Retro", "Weeb",
+                "Ambient glass", "Stockholm", "Sweden", "Storm", "Twilight", "Istanbul", "Istanbul II",
+                "Midnight glass", "Nature calm", "Aerial", "Red rain", "Ruska", "Dussehra", "Diwali",
+                "Halloween", "Christmas", "New year", "Family"),
+            themes.map { it.name },
+        )
+        val aurora = themes.first { it.id == "aurora" }
         val wp = aurora.wallpaper!!
         val bytes = BundledThemeSource.bytes(wp)!!
         assertContentEquals(java.io.File(Fixtures.upstreamDir, "themes/aurora/wallpaper.jpg").readBytes(), bytes)
         assertEquals(bytes.size.toLong(), wp.size)
         assertEquals(null, themes[0].wallpaper)
+        // RFC-THEMES-1: a collection theme carries its pictures and their captions, and no single
+        // wallpaper; a picture theme carries one and no collection.
+        val aerial = themes.first { it.id == "aerial" }
+        assertEquals(10, aerial.images.size)
+        assertEquals(null, aerial.wallpaper)
+        assertTrue(aerial.images.all { it.ref.path.startsWith(BundledThemeSource.PREFIX) && it.ref.size > 0 })
+        assertTrue(aerial.images.all { it.name.endsWith(".jpg") && it.caption != null }, "captions.txt names every picture")
+        assertContentEquals(java.io.File(Fixtures.upstreamDir, "themes/aerial/wallpapers/" + aerial.images[0].name).readBytes(),
+            BundledThemeSource.bytes(aerial.images[0].ref)!!)
+        assertEquals("aurora".let { true }, wp != null && aurora.images.isEmpty())
         for (t in themes) {
             assertTrue('\u2014' !in t.description && "-".repeat(2) !in t.description)
             // A bundled theme survives our own encoder unchanged.
