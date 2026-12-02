@@ -460,41 +460,48 @@ internal fun ThemeContent(extras: SetupExtras, actions: SetupActions) {
     ThemePicker(options, extras.draft?.themeId ?: "default", { actions.intent(SetupIntent.SetTheme(it.id)) }, Modifier.padding(top = 16.dp))
 }
 
-@Composable
-private fun themeName(id: String): String? = when (id) {
-    "minimal" -> stringResource(R.string.theme_minimal)
-    "onyx" -> stringResource(R.string.theme_onyx)
-    "six-columns" -> stringResource(R.string.theme_six_columns)
-    "dock-glass" -> stringResource(R.string.theme_dock_glass)
-    "aurora" -> stringResource(R.string.theme_aurora)
-    "glass" -> stringResource(R.string.theme_glass)
-    "cinematic" -> stringResource(R.string.theme_cinematic)
-    "orba" -> stringResource(R.string.theme_orba)
-    "red-rain" -> stringResource(R.string.theme_red_rain)
-    "ruska" -> stringResource(R.string.theme_ruska)
-    "dussehra" -> stringResource(R.string.theme_dussehra)
-    "blocky" -> stringResource(R.string.theme_blocky)
-    "glass-gallery" -> stringResource(R.string.theme_glass_gallery)
-    "ridgelines" -> stringResource(R.string.theme_ridgelines)
-    "scenes" -> stringResource(R.string.theme_scenes)
-    "retro" -> stringResource(R.string.theme_retro)
-    "weeb" -> stringResource(R.string.theme_weeb)
-    "ambient-glass" -> stringResource(R.string.theme_ambient_glass)
-    "stockholm" -> stringResource(R.string.theme_stockholm)
-    "sweden" -> stringResource(R.string.theme_sweden)
-    "storm" -> stringResource(R.string.theme_storm)
-    "twilight" -> stringResource(R.string.theme_twilight)
-    "istanbul" -> stringResource(R.string.theme_istanbul)
-    "istanbul_v2" -> stringResource(R.string.theme_istanbul_v2)
-    "midnight-glass" -> stringResource(R.string.theme_midnight_glass)
-    "nature-calm" -> stringResource(R.string.theme_nature_calm)
-    "aerial" -> stringResource(R.string.theme_aerial)
-    "diwali" -> stringResource(R.string.theme_diwali)
-    "halloween" -> stringResource(R.string.theme_halloween)
-    "christmas" -> stringResource(R.string.theme_christmas)
-    "new-year" -> stringResource(R.string.theme_new_year)
-    "family" -> stringResource(R.string.theme_family)
+// The Arabic name of every theme we ship, as a resource id, so a screen outside the wizard (the
+// theme credits in App settings) shows the same name the picker does from one table, not two.
+fun themeNameRes(id: String): Int? = when (id) {
+    "minimal" -> R.string.theme_minimal
+    "onyx" -> R.string.theme_onyx
+    "six-columns" -> R.string.theme_six_columns
+    "dock-glass" -> R.string.theme_dock_glass
+    "aurora" -> R.string.theme_aurora
+    "glass" -> R.string.theme_glass
+    "cinematic" -> R.string.theme_cinematic
+    "orba" -> R.string.theme_orba
+    "red-rain" -> R.string.theme_red_rain
+    "ruska" -> R.string.theme_ruska
+    "dussehra" -> R.string.theme_dussehra
+    "blocky" -> R.string.theme_blocky
+    "glass-gallery" -> R.string.theme_glass_gallery
+    "ridgelines" -> R.string.theme_ridgelines
+    "scenes" -> R.string.theme_scenes
+    "retro" -> R.string.theme_retro
+    "weeb" -> R.string.theme_weeb
+    "ambient-glass" -> R.string.theme_ambient_glass
+    "stockholm" -> R.string.theme_stockholm
+    "sweden" -> R.string.theme_sweden
+    "storm" -> R.string.theme_storm
+    "twilight" -> R.string.theme_twilight
+    "istanbul" -> R.string.theme_istanbul
+    "istanbul_v2" -> R.string.theme_istanbul_v2
+    "midnight-glass" -> R.string.theme_midnight_glass
+    "nature-calm" -> R.string.theme_nature_calm
+    "aerial" -> R.string.theme_aerial
+    "diwali" -> R.string.theme_diwali
+    "halloween" -> R.string.theme_halloween
+    "christmas" -> R.string.theme_christmas
+    "new-year" -> R.string.theme_new_year
+    "family" -> R.string.theme_family
     else -> null
+}
+
+@Composable
+private fun themeName(id: String): String? {
+    val res = themeNameRes(id) ?: return null
+    return stringResource(res)
 }
 
 @Composable

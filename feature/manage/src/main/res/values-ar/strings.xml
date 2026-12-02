@@ -558,5 +558,8 @@
     <string name="tvtools_live_close">إزالتها من التلفاز</string>
     <string name="tvtools_label_live_board">جارٍ العرض على التلفاز</string>
     <string name="tvtools_label_live_board_close">جارٍ الإزالة من التلفاز</string>
+    <string name="appsettings_theme_credits">حقوق صور الثيمات</string>
+    <string name="appsettings_theme_credits_note">الصور ومن أخذها، كما كتبها أصحابها · {count} ثيماً</string>
+    <string name="appsettings_theme_credits_intro">يشمل التطبيق صوراً أخذها أصحابها من مصادر حرة. النص أدناه هو ما كتبه كل صاحب صورة عن عمله ورخصته، منقول كما هو بلا تغيير.</string>
 </resources>
 

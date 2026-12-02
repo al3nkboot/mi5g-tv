@@ -201,6 +201,11 @@ class BundledThemeSource : ThemeSource {
             return names
         }
 
+        // Licensing: the theme author's own CREDITS.md, bundled beside the pictures. The credits
+        // screen shows it exactly as written: an attribution is the author's text, never rewritten.
+        fun credits(id: String): String? =
+            resourceBytes("$DIR/$id/CREDITS.md")?.decodeToString()?.trim()?.takeIf { it.isNotEmpty() }
+
         // Bytes of a bundled theme asset, or null when the ref is not one of ours.
         fun bytes(blob: BlobRef): ByteArray? {
             if (!blob.path.startsWith(PREFIX)) return null

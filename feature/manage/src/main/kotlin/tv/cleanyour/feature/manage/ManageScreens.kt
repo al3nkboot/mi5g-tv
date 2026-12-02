@@ -452,6 +452,10 @@ internal fun ColumnScope.ForgetContent(tvName: String, onIntent: (TvSettingsInte
     }
 }
 
+// Licensing (2.6.1): one theme of the bundle's pictures with the author's own CREDITS.md beside it.
+// The name is the picker's Arabic name; the text is never edited, only shown.
+data class ThemeCredit(val name: String, val text: String)
+
 // M8 App settings (D12, F2, F13). The Reset my key confirmation is FLAG_SECURE (D35, set by the app).
 @Composable
 fun AppSettingsScreen(
@@ -467,10 +471,14 @@ fun AppSettingsScreen(
     onUpdateNow: ((String) -> Unit)? = null,
     // 2.0.2: this device has no screen that installs an APK (many TV boxes): say so instead of silence.
     updateInstallBlocked: Boolean = false,
+    // 2.6.1: the pictures each theme ships and who took them; empty in the Play build only if the
+    // app did not hand any over.
+    themeCredits: List<ThemeCredit> = emptyList(),
 ) {
     var licences by rememberSaveable { mutableStateOf(false) }
     var privacy by rememberSaveable { mutableStateOf(false) }
     var quickStart by rememberSaveable { mutableStateOf(false) }
+    var credits by rememberSaveable { mutableStateOf(false) }
     ScreenScaffold(Glow.Tv, modifier, topBar = { CytTopBar(onBack = onBack) }) {
         ScreenTitle(stringResource(R.string.appsettings_title), titleTop)
         ListGroup(Modifier.padding(top = 20.dp)) {
@@ -569,6 +577,12 @@ fun AppSettingsScreen(
                 ListDivider()
             }
             ListRow(stringResource(R.string.appsettings_licences), onClick = { licences = true })
+            if (themeCredits.isNotEmpty()) {
+                ListDivider()
+                ListRow(stringResource(R.string.appsettings_theme_credits),
+                    subtitle = msg(R.string.appsettings_theme_credits_note, "count" to themeCredits.size),
+                    onClick = { credits = true })
+            }
             ListDivider()
             ListRow(stringResource(R.string.appsettings_privacy), onClick = { privacy = true })
             ListDivider()
@@ -584,6 +598,7 @@ fun AppSettingsScreen(
         }
     }
     if (licences) CytBottomSheet({ licences = false }) { LicencesContent() }
+    if (credits) CytBottomSheet({ credits = false }) { ThemeCreditsContent(themeCredits) }
     if (privacy) CytBottomSheet({ privacy = false }) { PrivacyContent(online = state.updateCheck || state.addOns) }
     if (quickStart) CytBottomSheet({ quickStart = false }) { QuickStartContent() }
     state.confirm?.let { what ->
@@ -619,6 +634,19 @@ internal fun ColumnScope.LicencesContent() {
                 if (i > 0) ListDivider()
                 ListRow(stringResource(id))
             }
+    }
+}
+
+// 2.6.1: the attribution each picture of the bundle needs. The text is the theme author's own
+// CREDITS.md, bundled beside the pictures and shown unchanged: a licence is met by copying it, not
+// by paraphrasing it. Only themes that ship pictures are listed.
+@Composable
+internal fun ColumnScope.ThemeCreditsContent(credits: List<ThemeCredit>) {
+    SheetHeader(stringResource(R.string.appsettings_theme_credits))
+    Body(stringResource(R.string.appsettings_theme_credits_intro), Modifier.padding(top = 8.dp))
+    credits.forEach { credit ->
+        SectionLabel(credit.name)
+        MonospaceBlock(credit.text.lines(), Modifier.padding(bottom = 12.dp))
     }
 }
 

@@ -82,9 +82,11 @@ import tv.cleanyour.feature.manage.TvAppManagerScreen
 import tv.cleanyour.feature.manage.TvToolsScreen
 import tv.cleanyour.core.flows.Releases
 import tv.cleanyour.feature.manage.RemoteScreen
+import tv.cleanyour.feature.manage.ThemeCredit
 import tv.cleanyour.core.flows.RemoteIntent
 import tv.cleanyour.feature.modules.ModulesFlow
 import tv.cleanyour.feature.setup.SetupFlow
+import tv.cleanyour.feature.setup.themeNameRes
 import tv.cleanyour.ui.design.theme.LocalCardScale
 
 // Navigation 3 keys (ARCHITECTURE 2.2): serializable, ids only, never payloads, so the back stack
@@ -432,6 +434,8 @@ fun AppRoot(graph: AppGraph, start: Dest, onExit: () -> Unit) {
                             }
                         },
                         updateInstallBlocked = updateInstallBlocked,
+                        // 2.6.1: each theme's own CREDITS.md, under the name the picker shows.
+                        themeCredits = remember(context) { themeCredits(context) },
                         language = ArabicLocale.choice(context),
                         onLanguage = { lang ->
                             if (lang != ArabicLocale.choice(context)) {
@@ -749,3 +753,13 @@ private suspend fun downloadUrlApkToBlob(
         tmp.delete()
     }
 }.getOrNull()
+
+
+// 2.6.1: the pictures the bundle ships and, for each theme that has one, the author's own
+// CREDITS.md unchanged. Read once: it is twenty-one small files, and the sheet only shows them.
+internal fun themeCredits(context: android.content.Context): List<ThemeCredit> =
+    tv.cleanyour.core.spec.BundledThemeSource().bundled().mapNotNull { theme ->
+        tv.cleanyour.core.spec.BundledThemeSource.credits(theme.id)?.let { text ->
+            ThemeCredit(themeNameRes(theme.id)?.let { context.getString(it) } ?: theme.name, text)
+        }
+    }
