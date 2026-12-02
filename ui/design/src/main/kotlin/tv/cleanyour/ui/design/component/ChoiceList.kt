@@ -164,12 +164,42 @@ data class ThemeOption(val id: String, val name: String, val description: String
 // picture of the TV's theme (D-W7-5), not phone UI colours. Shared by S3a and M2 so the two
 // pickers look the same (R4-W8). Unknown ids get the Default picture.
 fun themeSwatch(id: String): List<Color> = when (id) {
-    "aurora" -> listOf(Color(0xFF041018), Color(0xFF1FA597), Color(0xFF0B5E57), Color(0xFF1D4FBF))
+    "aurora" -> listOf(Color(0xFF070A14), Color(0xFF1FA597), Color(0xFF0B5E57), Color(0xFF1D4FBF))
     "six-columns" -> listOf(Color.Black, Color(0xFFB9C2CC), Color(0xFF3B3B40), Color(0xFF76767D))
+    "minimal" -> listOf(Color(0xFF0E0F12), Color(0xFF3A3F46), Color(0xFF23262B), Color(0xFF2E3238))
+    "onyx" -> listOf(Color(0xFF0E0F12), Color(0xFF6E6E76), Color(0xFF1A1B1F), Color(0xFF232428))
+    "dock-glass" -> listOf(Color(0xFF05070C), Color(0xFF7FA8C9), Color(0xFF141A24), Color(0xFF2A3644))
+    "glass" -> listOf(Color(0xFF090C14), Color(0xFF57C6C0), Color(0xFF2B3A6B), Color(0xFF7C5CD6))
+    "cinematic" -> listOf(Color(0xFF090C14), Color(0xFFD9B26A), Color(0xFF1B2230), Color(0xFF3C4A63))
+    "orba" -> listOf(Color(0xFF000628), Color(0xFF38D2E8), Color(0xFF3A5BD9), Color(0xFF8A4BD6))
+    "red-rain" -> listOf(Color(0xFF050304), Color(0xFFC23A3A), Color(0xFF2A1010), Color(0xFF7A1F1F))
+    "ruska" -> listOf(Color(0xFF07080D), Color(0xFFD08A3E), Color(0xFF3A2A18), Color(0xFF6B4A22))
+    "dussehra" -> listOf(Color(0xFF120809), Color(0xFFE0A028), Color(0xFF3A2410), Color(0xFF8A5A18))
+    "blocky" -> listOf(Color(0xFF414756), Color(0xFF4E7885), Color(0xFF475B76), Color(0xFF1F1F1E))
+    "glass-gallery" -> listOf(Color(0xFF08141F), Color(0xFF0F3144), Color(0xFF0C2131), Color(0xFF0E4254))
+    "ridgelines" -> listOf(Color(0xFF0D0A1A), Color(0xFF4C3950), Color(0xFF976E79), Color(0xFF231C39))
+    "scenes" -> listOf(Color(0xFF3A295C), Color(0xFF211C43), Color(0xFF613B71), Color(0xFFC0747D))
+    "retro" -> listOf(Color(0xFF06131C), Color(0xFF9DA6AC), Color(0xFF3F6381), Color(0xFF143654))
+    "weeb" -> listOf(Color(0xFF000000), Color(0xFF1F1108), Color(0xFF010000), Color(0xFF030201))
+    "ambient-glass" -> listOf(Color(0xFF2A3431), Color(0xFF457DB2), Color(0xFF719CCA), Color(0xFF3E5560))
+    "stockholm" -> listOf(Color(0xFF1E1E32), Color(0xFF0C0F1C), Color(0xFF3B334A), Color(0xFF604A61))
+    "sweden" -> listOf(Color(0xFF2A3736), Color(0xFF0F1414), Color(0xFF212C2D), Color(0xFF4B664D))
+    "storm" -> listOf(Color(0xFF7668B6), Color(0xFF322766), Color(0xFF030109), Color(0xFF140E33))
+    "twilight" -> listOf(Color(0xFF1B284C), Color(0xFF2D3963), Color(0xFF0D1427), Color(0xFF434D81))
+    "istanbul" -> listOf(Color(0xFF120C08), Color(0xFF1D110A), Color(0xFF28180C), Color(0xFF090706))
+    "istanbul_v2" -> listOf(Color(0xFF252532), Color(0xFF14161F), Color(0xFF353751), Color(0xFF4E4864))
+    "midnight-glass" -> listOf(Color(0xFF010006), Color(0xFF01010F), Color(0xFF100737), Color(0xFF2E197C))
+    "nature-calm" -> listOf(Color(0xFF222B25), Color(0xFF3B4648), Color(0xFF6D757D), Color(0xFF999CA2))
+    "aerial" -> listOf(Color(0xFF0D070A), Color(0xFF120D11), Color(0xFF070507), Color(0xFF211F23))
+    "diwali" -> listOf(Color(0xFF391508), Color(0xFF78310C), Color(0xFF9C5217), Color(0xFFC06F24))
+    "halloween" -> listOf(Color(0xFF1C1134), Color(0xFF0E0921), Color(0xFF090615), Color(0xFF140C2B))
+    "christmas" -> listOf(Color(0xFF142237), Color(0xFF060C1E), Color(0xFF1C2B3E), Color(0xFF0F182B))
+    "new-year" -> listOf(Color(0xFF29101A), Color(0xFF100A13), Color(0xFF5B2F34), Color(0xFF3A1C23))
+    "family" -> listOf(Color(0xFF170903), Color(0xFF0B0401), Color(0xFF2C1007), Color(0xFF491C0C))
     else -> listOf(Color.Black, Color(0xFF5B6CFF), Color(0xFF2A2A2E), Color(0xFF3A86E8))
 }
 
-// The theme picker (S3a "Look", M2): three rows with a small preview of the home screen in the
+// The theme picker (S3a "Look", M2): a row per theme with a small preview of the home screen in the
 // theme's colours, the name and one line; the glass highlight springs to the chosen one.
 // guardObscured = true where a tap applies the theme to the TV at once (M2); the hint after a
 // dropped tap shows under the list (rejectObscuredTouches).

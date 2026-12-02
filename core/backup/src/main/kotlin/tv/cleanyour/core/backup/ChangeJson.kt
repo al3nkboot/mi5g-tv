@@ -99,6 +99,8 @@ object ChangeJson {
             is Op.KillWatchdog -> put("token", op.token.value)
             Op.PressHome -> {}
             is Op.Mkdir -> put("dir", op.dir.name)
+            is Op.MkdirPath -> put("path", path(op.path))
+            is Op.RemoveTree -> put("path", path(op.path))
             is Op.PushAsset -> { put("src", blob(op.src)); put("dest", path(op.dest)); put("sha256", op.sha256.hex) }
             is Op.RemoveFile -> put("path", path(op.path))
             is Op.RestartHome -> put("component", op.component.flat)
@@ -132,6 +134,8 @@ object ChangeJson {
         "kill_watchdog" -> Op.KillWatchdog(RunToken(o.str("token")))
         "press_home" -> Op.PressHome
         "mkdir" -> Op.Mkdir(RemoteDir.valueOf(o.str("dir")))
+        "mkdir_path" -> Op.MkdirPath(decodePath(o.obj("path")))
+        "remove_tree" -> Op.RemoveTree(decodePath(o.obj("path")))
         "push_asset" -> Op.PushAsset(decodeBlob(o.obj("src")), decodePath(o.obj("dest")), o.sha("sha256"))
         "remove_file" -> Op.RemoveFile(decodePath(o.obj("path")))
         "restart_home" -> Op.RestartHome(component(o.str("component")))
@@ -160,6 +164,8 @@ object ChangeJson {
         is Op.KillWatchdog -> "kill_watchdog"
         Op.PressHome -> "press_home"
         is Op.Mkdir -> "mkdir"
+        is Op.MkdirPath -> "mkdir_path"
+        is Op.RemoveTree -> "remove_tree"
         is Op.PushAsset -> "push_asset"
         is Op.RemoveFile -> "remove_file"
         is Op.RestartHome -> "restart_home"

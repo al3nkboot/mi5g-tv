@@ -190,12 +190,80 @@ private fun NotOnTvScreen(tvName: String, n: NotOnTv, busy: Busy?, onIntent: (Ho
     }
 }
 
-// The three launcher themes with their one-line descriptions; the preview tile colours come from
+// The launcher themes with their one-line descriptions; the preview tile colours come from
 // :ui:design (themeSwatch), shared with the wizard's picker.
+// Every bundled theme has a name and a line in the resources, so the Look sheet reads in the
+// phone's language. A theme the resources do not know keeps the catalogue's own words.
+private val themeNames = mapOf(
+    "default" to R.string.theme_default,
+    "minimal" to R.string.theme_minimal,
+    "onyx" to R.string.theme_onyx,
+    "six-columns" to R.string.theme_six_columns,
+    "dock-glass" to R.string.theme_dock_glass,
+    "aurora" to R.string.theme_aurora,
+    "glass" to R.string.theme_glass,
+    "cinematic" to R.string.theme_cinematic,
+    "orba" to R.string.theme_orba,
+    "red-rain" to R.string.theme_red_rain,
+    "ruska" to R.string.theme_ruska,
+    "dussehra" to R.string.theme_dussehra,
+    "blocky" to R.string.theme_blocky,
+    "glass-gallery" to R.string.theme_glass_gallery,
+    "ridgelines" to R.string.theme_ridgelines,
+    "scenes" to R.string.theme_scenes,
+    "retro" to R.string.theme_retro,
+    "weeb" to R.string.theme_weeb,
+    "ambient-glass" to R.string.theme_ambient_glass,
+    "stockholm" to R.string.theme_stockholm,
+    "sweden" to R.string.theme_sweden,
+    "storm" to R.string.theme_storm,
+    "twilight" to R.string.theme_twilight,
+    "istanbul" to R.string.theme_istanbul,
+    "istanbul_v2" to R.string.theme_istanbul_v2,
+    "midnight-glass" to R.string.theme_midnight_glass,
+    "nature-calm" to R.string.theme_nature_calm,
+    "aerial" to R.string.theme_aerial,
+    "diwali" to R.string.theme_diwali,
+    "halloween" to R.string.theme_halloween,
+    "christmas" to R.string.theme_christmas,
+    "new-year" to R.string.theme_new_year,
+    "family" to R.string.theme_family,
+)
+
 private val themeDescriptions = mapOf(
     "default" to R.string.theme_default_desc,
-    "aurora" to R.string.theme_aurora_desc,
+    "minimal" to R.string.theme_minimal_desc,
+    "onyx" to R.string.theme_onyx_desc,
     "six-columns" to R.string.theme_six_columns_desc,
+    "dock-glass" to R.string.theme_dock_glass_desc,
+    "aurora" to R.string.theme_aurora_desc,
+    "glass" to R.string.theme_glass_desc,
+    "cinematic" to R.string.theme_cinematic_desc,
+    "orba" to R.string.theme_orba_desc,
+    "red-rain" to R.string.theme_red_rain_desc,
+    "ruska" to R.string.theme_ruska_desc,
+    "dussehra" to R.string.theme_dussehra_desc,
+    "blocky" to R.string.theme_blocky_desc,
+    "glass-gallery" to R.string.theme_glass_gallery_desc,
+    "ridgelines" to R.string.theme_ridgelines_desc,
+    "scenes" to R.string.theme_scenes_desc,
+    "retro" to R.string.theme_retro_desc,
+    "weeb" to R.string.theme_weeb_desc,
+    "ambient-glass" to R.string.theme_ambient_glass_desc,
+    "stockholm" to R.string.theme_stockholm_desc,
+    "sweden" to R.string.theme_sweden_desc,
+    "storm" to R.string.theme_storm_desc,
+    "twilight" to R.string.theme_twilight_desc,
+    "istanbul" to R.string.theme_istanbul_desc,
+    "istanbul_v2" to R.string.theme_istanbul_v2_desc,
+    "midnight-glass" to R.string.theme_midnight_glass_desc,
+    "nature-calm" to R.string.theme_nature_calm_desc,
+    "aerial" to R.string.theme_aerial_desc,
+    "diwali" to R.string.theme_diwali_desc,
+    "halloween" to R.string.theme_halloween_desc,
+    "christmas" to R.string.theme_christmas_desc,
+    "new-year" to R.string.theme_new_year_desc,
+    "family" to R.string.theme_family_desc,
 )
 
 // A tap here applies the look to the TV, so the rows are guarded like a primary (R4-W8).
@@ -203,7 +271,12 @@ private val themeDescriptions = mapOf(
 internal fun ColumnScope.LookContent(state: HomeScreenState, onSelect: (String) -> Unit) {
     SheetHeader(stringResource(R.string.theme_title))
     val options = state.themes.map { t ->
-        ThemeOption(t.id, t.name, themeDescriptions[t.id]?.let { stringResource(it) } ?: t.description, themeSwatch(t.id))
+        ThemeOption(
+            t.id,
+            themeNames[t.id]?.let { stringResource(it) } ?: t.name,
+            themeDescriptions[t.id]?.let { stringResource(it) } ?: t.description,
+            themeSwatch(t.id),
+        )
     }
     ThemePicker(options, state.themeId ?: "default", { onSelect(it.id) }, Modifier.padding(top = 16.dp), guardObscured = true)
 }

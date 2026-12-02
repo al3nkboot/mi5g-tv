@@ -137,6 +137,8 @@ class ScriptedTv(initial: Snapshot = Samples.miTvSnapshot()) : TvSession {
             line.startsWith("touch ") -> { files[tokens[1]] = ByteArray(0); ok() }
             line.startsWith("sha256sum ") -> files[tokens[1]]?.let { ok("${sha256Of(it).hex}  ${tokens[1]}\n") } ?: fail("sha256sum: ${tokens[1]}: No such file or directory")
             line.startsWith("rm -f ") -> { files.remove(tokens[2]); ok() }
+            // RFC-THEMES-1: rm -rf clears a theme's wallpapers/ folder, pictures and captions alike.
+            line.startsWith("rm -rf ") -> { val dir = tokens[2].trimEnd('/') + "/"; files.keys.removeAll { it.startsWith(dir) }; ok() }
             line.startsWith("mkdir -p ") -> ok()
             // am start -W reports "Status: ok" when the activity came up (launcher v2.4.0's check); a
             // package the TV does not have fails the way a real TV does, and startFails makes an

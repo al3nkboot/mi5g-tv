@@ -39,12 +39,13 @@ class FixturesLoadTest {
 
     @Test fun upstreamSubmoduleFixturesLoad() {
         val examples = Fixtures.upstreamExamples()
-        assertEquals(178, examples.size, "every upstream examples/*/debloat.txt after Mi5G 2.5.0 data refresh (profiles pin 294d3d5 partial; launcher still 9071ec8)")
-        assertEquals(2, Fixtures.mi5gExamples().size, "Mi5G own lists in core/spec/mi5g-examples")
+        assertEquals(504, examples.size, "every upstream examples/*/debloat.txt at the vendored CleanYourTV v3.6.0 (launcher still the bundled 2.11-mi5g)")
+        assertEquals(9, Fixtures.mi5gExamples().size, "Mi5G own lists in core/spec/mi5g-examples")
         assertTrue(examples.all { it.debloatTxt.isNotBlank() })
         assertTrue(examples.any { it.folder == "xiaomi-mitv-axso0" })
         val themes = Fixtures.upstreamThemes().associateBy { it.name }
-        assertEquals(setOf("aurora", "default", "dussehra", "six-columns"), themes.keys)
+        assertEquals(33, themes.size, "every upstream themes/*/config.json at v3.6.0")
+        assertTrue(setOf("aurora", "default", "dussehra", "six-columns", "aerial", "christmas", "scenes").all { it in themes })
         assertNotNull(themes.getValue("aurora").wallpaperJpg)
         assertNotNull(themes.getValue("dussehra").wallpaperJpg)
         assertTrue(Fixtures.upstreamConfigJava().readText().contains("class Config"))

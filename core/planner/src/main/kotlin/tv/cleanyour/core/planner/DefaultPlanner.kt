@@ -10,6 +10,7 @@ import tv.cleanyour.core.model.GroupDefault
 import tv.cleanyour.core.model.InstallFlag
 import tv.cleanyour.core.model.LauncherArtifact
 import tv.cleanyour.core.model.Op
+import tv.cleanyour.core.model.ThemePictures
 import tv.cleanyour.core.model.PackageGroup
 import tv.cleanyour.core.model.PackageName
 import tv.cleanyour.core.model.PackageState
@@ -88,7 +89,7 @@ class DefaultPlanner(
             is PlanRequest.PutBack -> { d.putBack(request.pkg); PlanKind.PUT_BACK }
             is PlanRequest.SwitchOff -> { d.switchOff(request.pkgs); PlanKind.SWITCH_OFF }
             is PlanRequest.Leftovers -> { d.leftovers(request.expectedDisabled); PlanKind.LEFTOVERS }
-            is PlanRequest.ApplyTheme -> { d.applyTheme(request.config, request.wallpaper); PlanKind.THEME }
+            is PlanRequest.ApplyTheme -> { d.applyTheme(request.config, request.wallpaper, request.pictures); PlanKind.THEME }
             is PlanRequest.AddModule -> { d.addModule(request); PlanKind.ADD_MODULE }
             is PlanRequest.RemoveModule -> { d.removeModule(request.pkg); PlanKind.REMOVE_MODULE }
             is PlanRequest.UseStockHome -> { d.useStockHome(request.stock, null); PlanKind.USE_STOCK_HOME }
@@ -258,7 +259,7 @@ class DefaultPlanner(
             val directHome = !choices.takeover && choices.installLauncher && config != null && StockHome.of(snapshot, stockLaunchers) == null
             if ((choices.takeover || directHome) && config != null && (launcherSteps || installed(launcher.pkg))) {
                 val overlayGone = !installed(launcher.pkg) || replacesLauncher   // a fresh install, or the uninstall took its files
-                look(config, req.wallpaper, overlayGone, FailurePolicy.CONTINUE)
+                look(config, req.wallpaper, req.pictures, overlayGone, FailurePolicy.CONTINUE)
             }
             if (choices.takeover) takeover(req.launcher, profile, stockLaunchers, launcherSteps, choices.wizardWifi)
             else if (directHome && (launcherSteps || installed(launcher.pkg))) {
@@ -566,9 +567,9 @@ class DefaultPlanner(
             }
         }
 
-        fun applyTheme(config: BlobRef, wallpaper: BlobRef?) {
+        fun applyTheme(config: BlobRef, wallpaper: BlobRef?, pictures: ThemePictures = ThemePictures()) {
             if (!installed(launcher.pkg)) { refuse("the new home screen is not installed"); return }
-            look(config, wallpaper, overlayGone = false, pushPolicy = FailurePolicy.STOP_AND_ROLLBACK)
+            look(config, wallpaper, pictures, overlayGone = false, pushPolicy = FailurePolicy.STOP_AND_ROLLBACK)
         }
 
         // The transport's config.json steps (D15) with their priors and narration, shared by ApplyTheme
@@ -577,9 +578,9 @@ class DefaultPlanner(
         // both pushes record that the files were absent and Undo everything removes them again.
         // Otherwise the config prior is the overlay the probe read and the wallpaper's is unknown.
         // `pushPolicy` is the pushes' failure policy; the other steps always CONTINUE.
-        fun look(config: BlobRef, wallpaper: BlobRef?, overlayGone: Boolean, pushPolicy: FailurePolicy) {
+        fun look(config: BlobRef, wallpaper: BlobRef?, pictures: ThemePictures, overlayGone: Boolean, pushPolicy: FailurePolicy) {
             val ops = try {
-                configTransport.writePlanSteps(config, wallpaper)
+                configTransport.writePlanSteps(config, wallpaper, pictures)
             } catch (e: IllegalArgumentException) {
                 refuse("the look cannot be sent to the TV: ${e.message}"); return
             }
@@ -590,6 +591,7 @@ class DefaultPlanner(
                     is Op.PushAsset -> Triple(if (op.src == config) overlayPrior else otherFile, "Sending the look to the TV", pushPolicy)
                     is Op.RestartHome -> Triple(null, "Restarting the home screen", FailurePolicy.CONTINUE)
                     is Op.RemoveFile -> Triple(otherFile, "Clearing the old wallpaper", FailurePolicy.CONTINUE)
+                    is Op.MkdirPath -> Triple(null, "Sending the pictures to the TV", FailurePolicy.CONTINUE)
                     else -> Triple(null, "Preparing the home screen", FailurePolicy.CONTINUE)
                 }
                 step(op, prior, GROUP_THEME, narration, policy)
@@ -642,7 +644,7 @@ class DefaultPlanner(
             // the TV; the same steps, priors and failure policy as ApplyTheme. Without the new home
             // screen on the TV there is nothing to read it, so the add goes without it.
             val config = req.config
-            if (config != null && installed(launcher.pkg)) look(config, req.wallpaper, overlayGone = false, pushPolicy = FailurePolicy.STOP_AND_ROLLBACK)
+            if (config != null && installed(launcher.pkg)) look(config, req.wallpaper, req.pictures, overlayGone = false, pushPolicy = FailurePolicy.STOP_AND_ROLLBACK)
             step(Op.PressHome, null, GROUP_MODULE, "Showing the home screen", FailurePolicy.CONTINUE)
         }
 
@@ -786,7 +788,7 @@ class DefaultPlanner(
                 }
                 val config = req.config
                 if (config != null) {
-                    look(config, req.wallpaper, overlayGone = current == null || foreignSigner, pushPolicy = FailurePolicy.CONTINUE)
+                    look(config, req.wallpaper, req.pictures, overlayGone = current == null || foreignSigner, pushPolicy = FailurePolicy.CONTINUE)
                 } else {
                     step(Op.StartActivity(launcher, wait = true), null, GROUP_LAUNCHER, "Starting the new home screen", FailurePolicy.CONTINUE)
                 }

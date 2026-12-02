@@ -103,6 +103,8 @@ class ShellRenderer(private val watchdogVariant: WatchdogVariant = WatchdogVaria
             Op.Read(ProbeKind.WATCHDOG_ALIVE, ReadArg.Token(op.token)), T_DEFAULT, CAP_DEFAULT)
         Op.PressHome -> Rendered(op, lines(line("input", "keyevent", "3")), null, Privilege.PROFILE_STEP, null, T_DEFAULT, CAP_DEFAULT)
         is Op.Mkdir -> Rendered(op, lines(line("mkdir", "-p", op.dir.path)), null, Privilege.COMMUNITY, null, T_DEFAULT, CAP_DEFAULT)
+        is Op.MkdirPath -> Rendered(op, lines(line("mkdir", "-p", op.path.absolute)), null, Privilege.COMMUNITY, null, T_DEFAULT, CAP_DEFAULT)
+        is Op.RemoveTree -> Rendered(op, lines(line("rm", "-rf", op.path.absolute)), null, Privilege.COMMUNITY, null, T_DEFAULT, CAP_DEFAULT)
         is Op.PushAsset -> {
             require(op.src.sha256 == op.sha256) { "blob sha256 differs from the op's sha256" }
             require(op.src.size in 1..MAX_APK_BYTES) { "push size must be 1 to $MAX_APK_BYTES bytes" }
@@ -208,7 +210,7 @@ class ShellRenderer(private val watchdogVariant: WatchdogVariant = WatchdogVaria
         is Op.SetHome -> prior.home?.let { Op.SetHome(it) }
         is Op.ArmHomeWatchdog -> Op.KillWatchdog(op.token)
         is Op.PushAsset -> if (prior.present == false) Op.RemoveFile(op.dest) else null
-        is Op.Uninstall, is Op.RemoveFile, is Op.RestartHome, is Op.StartActivity, is Op.Mkdir,
+        is Op.Uninstall, is Op.RemoveFile, is Op.RestartHome, is Op.StartActivity, is Op.Mkdir, is Op.MkdirPath, is Op.RemoveTree,
         is Op.ConfirmHome, is Op.KillWatchdog, is Op.VerifyHome, is Op.Read, is Op.Settle,
         Op.PressHome, Op.Reboot, Op.DebugOff, is Op.CurtainCue -> null
     }
@@ -247,7 +249,7 @@ class ShellRenderer(private val watchdogVariant: WatchdogVariant = WatchdogVaria
             // "Status: ok" for a task merely brought to the front, so both halves count.
             is Op.StartActivity -> if (!op.wait || ("Status: ok" in lines && lines.none { it.startsWith("Error") })) VerifyResult.Ok
                 else mismatch("Status: ok and no Error from am start -W")
-            is Op.Mkdir, is Op.RestartHome, is Op.Read, is Op.Settle,
+            is Op.Mkdir, is Op.MkdirPath, is Op.RemoveTree, is Op.RestartHome, is Op.Read, is Op.Settle,
             Op.PressHome, Op.Reboot, Op.DebugOff, is Op.CurtainCue -> VerifyResult.Ok
         }
     }

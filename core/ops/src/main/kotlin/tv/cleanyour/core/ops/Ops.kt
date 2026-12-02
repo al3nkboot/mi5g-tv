@@ -40,5 +40,8 @@ enum class ConfigTransportKind { FILE_OVERLAY, PROVIDER }
 interface ConfigTransport {   // R0: 1 moved from :core:engine: the planner emits its steps; implementations stay in :core:engine (W3)
     val kind: ConfigTransportKind
     suspend fun readDigest(session: TvSession): Sha256?
-    fun writePlanSteps(config: BlobRef, wallpaper: BlobRef?): List<Op>   // config = LauncherConfigCodec.encode(doc) stored in the BlobStore; mkdir, push, verify read, restart home
+    // config = LauncherConfigCodec.encode(doc) stored in the BlobStore; mkdir, push, verify read, restart
+    // home. A theme either brings one wallpaper.jpg (wallpaper) or a collection of pictures
+    // (pictures.collection) that replaces the single one: the launcher reads that folder and rotates it.
+    fun writePlanSteps(config: BlobRef, wallpaper: BlobRef?, pictures: ThemePictures = ThemePictures()): List<Op>
     fun resetPlanSteps(): List<Op> }

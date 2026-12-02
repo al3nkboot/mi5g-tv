@@ -57,10 +57,29 @@ class FileOverlayTransportTest {
         val cfg = BlobRef(Sha256("c".repeat(64)), 100, "cfg"); val wp = BlobRef(Sha256("d".repeat(64)), 200_000, "wp")
         assertEquals(listOf(
             Op.StartActivity(h.launcher, true), Op.Mkdir(RemoteDir.OVERLAY),
-            Op.PushAsset(cfg, FileOverlayTransport.CONFIG, cfg.sha256), Op.PushAsset(wp, FileOverlayTransport.WALLPAPER, wp.sha256), Op.RestartHome(h.launcher),
+            Op.PushAsset(cfg, FileOverlayTransport.CONFIG, cfg.sha256), Op.PushAsset(wp, FileOverlayTransport.WALLPAPER, wp.sha256),
+            Op.RemoveTree(FileOverlayTransport.COLLECTION), Op.RestartHome(h.launcher),
         ), t.writePlanSteps(cfg, wp))
         assertEquals(Op.RemoveFile(FileOverlayTransport.WALLPAPER), t.writePlanSteps(cfg, null)[3])
-        assertEquals(listOf(Op.RemoveFile(FileOverlayTransport.CONFIG), Op.RemoveFile(FileOverlayTransport.WALLPAPER), Op.RestartHome(h.launcher)), t.resetPlanSteps())
+        assertEquals(listOf(Op.RemoveFile(FileOverlayTransport.CONFIG), Op.RemoveFile(FileOverlayTransport.WALLPAPER), Op.RemoveTree(FileOverlayTransport.COLLECTION), Op.RestartHome(h.launcher)), t.resetPlanSteps())
+        // RFC-THEMES-1: a collection replaces the single wallpaper, clears the last one first, and
+        // carries captions.txt beside the pictures.
+        val one = BlobRef(Sha256("1".repeat(64)), 302_694, "one")
+        val two = BlobRef(Sha256("2".repeat(64)), 125_101, "two")
+        val cap = BlobRef(Sha256("3".repeat(64)), 96, "cap")
+        val pictures = tv.cleanyour.core.model.ThemePictures(listOf("01-a.jpg" to one, "02-b.jpg" to two), cap)
+        assertEquals(listOf(
+            Op.StartActivity(h.launcher, true), Op.Mkdir(RemoteDir.OVERLAY),
+            Op.PushAsset(cfg, FileOverlayTransport.CONFIG, cfg.sha256),
+            Op.RemoveTree(FileOverlayTransport.COLLECTION), Op.MkdirPath(FileOverlayTransport.COLLECTION),
+            Op.PushAsset(one, FileOverlayTransport.picture("01-a.jpg"), one.sha256),
+            Op.PushAsset(two, FileOverlayTransport.picture("02-b.jpg"), two.sha256),
+            Op.PushAsset(cap, FileOverlayTransport.CAPTIONS, cap.sha256),
+            Op.RemoveFile(FileOverlayTransport.WALLPAPER), Op.RestartHome(h.launcher),
+        ), t.writePlanSteps(cfg, wp, pictures), "the single wallpaper is dropped when a collection arrives")
+        assertFailsWith<IllegalArgumentException> { t.writePlanSteps(cfg, null, tv.cleanyour.core.model.ThemePictures(listOf("../evil.jpg" to one))) }
+        assertFailsWith<IllegalArgumentException> { t.writePlanSteps(cfg, null, tv.cleanyour.core.model.ThemePictures(listOf("a.jpg" to one.copy(size = 2L * 1024 * 1024 + 1)))) }
+        assertEquals("/sdcard/Android/data/com.gathin.tvhome/files/wallpapers/01-a.jpg", FileOverlayTransport.picture("01-a.jpg").absolute)
         assertFailsWith<IllegalArgumentException> { t.writePlanSteps(cfg.copy(size = 64L * 1024 + 1), null) }
         assertFailsWith<IllegalArgumentException> { t.writePlanSteps(cfg, wp.copy(size = 300L * 1024 + 1)) }
         assertEquals("/sdcard/Android/data/com.gathin.tvhome/files/config.json", FileOverlayTransport.CONFIG.absolute)

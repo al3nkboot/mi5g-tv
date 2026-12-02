@@ -355,7 +355,7 @@ class EngineTest {
         h.tv.blobs[cfgSha] = cfg
         h.tv.packages[h.launcher.pkg] = tv.cleanyour.core.model.PackageState(EnabledState.ENABLED, false, 1, h.signer, false, false, null, true)
         val theme = h.plan(PlanRequest.ApplyTheme(tv.cleanyour.core.spec.LauncherConfigDoc(), tv.cleanyour.core.model.BlobRef(cfgSha, cfg.size.toLong(), "cfg"), null))
-        assertEquals(listOf("StartActivity", "Mkdir", "PushAsset", "RemoveFile", "RestartHome"), theme.steps.map { it.op::class.simpleName })
+        assertEquals(listOf("StartActivity", "Mkdir", "PushAsset", "RemoveFile", "RemoveTree", "RestartHome"), theme.steps.map { it.op::class.simpleName })
         engine.start(theme, h.tv, theme.hash, h.pass())
         h.settle(engine)
         assertEquals(RunStatus.COMPLETED, (engine.runState(h.tv.tvId).value as RunState.Finished).status)
