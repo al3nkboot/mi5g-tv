@@ -24,8 +24,8 @@ class ProfilesTest {
     private fun profile(folder: String) = DebloatTxtParser.parse(examples.first { it.folder == folder }.debloatTxt, folder)
 
     @Test fun everyConvertedUpstreamExampleParsesWithCuratedMetadata() {
-        assertEquals(178, upstream.size)   // pinned upstream; the 2 Mi5G lists live in core/spec/mi5g-examples
-        assertEquals(152, examples.size)
+        assertEquals(504, upstream.size)   // pinned upstream v3.6.0; the Mi5G lists live in core/spec/mi5g-examples
+        assertEquals(275, examples.size)
         for (e in examples) {
             val profile = DebloatTxtParser.parse(e.debloatTxt, e.folder)
             assertEquals(e.folder, profile.id)
@@ -48,7 +48,7 @@ class ProfilesTest {
         val (bundle, problems) = ProfileConverter.convert(
             File(Fixtures.upstreamDir, "examples"),
             File(Fixtures.repoRoot, "core/spec/src/main/resources/tv/cleanyour/core/spec/profile-meta.json"),
-            "294d3d5",
+            "f63a1eb",
             unconverted,
             Fixtures.mi5gExamplesDir,
         )
@@ -61,7 +61,7 @@ class ProfilesTest {
     @Test fun theUnconvertedListIsPinnedToTheSubmodule() {
         val meta = ProfileMeta.decode(File(Fixtures.repoRoot, "core/spec/src/main/resources/tv/cleanyour/core/spec/profile-meta.json").readText())
         assertEquals(upstream.map { it.folder }.filter { it !in meta.profiles }.toSet(), unconverted)
-        assertEquals(28, unconverted.size)
+        assertEquals(238, unconverted.size)
         val listed = unconvertedFile.readLines().filter { it.isNotBlank() && !it.startsWith("#") }
         assertEquals(listed.sorted(), listed, "one folder per line, sorted")
         assertTrue('\u2014' !in unconvertedFile.readText() && "-".repeat(2) !in unconvertedFile.readText())
@@ -177,8 +177,22 @@ class ProfilesTest {
     // homePossible); pinned, so a new one is a reviewed decision.
     @Test fun theProfilesWithNoKnownStockLauncher() {
         val none = BundledProfileSource.bundled.profiles.filter { it.stockLaunchers.isEmpty() && it.platform != Platform.FIRE_OS && it.platform != Platform.TCL_CN }
-        assertEquals(setOf("challenger-32t22bt", "freebox-player-pop", "google-tv-streamer-4k-kirkwood", "hisense-85e7q", "hisense-e5q-pro", "kalley-43g200",
-            "stellamore-t950s", "verizon-stream-tv", "vidda-mt9653", "xiaomi-mitv-ansp0", "xiaomi-mitv-astp1", "xiaomi-mitv-mffu0"), none.map { it.id }.toSet())
+        assertEquals(
+        setOf(
+            "alwtniet-hy320-mini", "artel-43d1200b", "challenger-32t22bt", "dialog-viu-sei103dl",
+            "ffalcon-peng6-55s375c", "formovie-theater-koroli", "freebox-player-pop", "google-tv-streamer-4k-kirkwood",
+            "haier-hra962x2", "haier-l55f5", "hisense-65e5h", "hisense-85e7q", "hisense-amlogict963-android9",
+            "hisense-e5q-pro", "homeplus-stb-6252c", "hotack-l018", "kalley-43g200", "ktc-4k-smart-tv-hongkong",
+            "lyncast-x3aq", "mediatek-m7332", "nonete-portable-projector-h726", "philips-55oled820",
+            "philips-65oled907", "philips-65oled908", "philips-65pml9506", "pptv-p34a4p", "redmi-mitv-antl0",
+            "redmi-mitv-mftp0", "sankey-smart2ktvse", "sber-salute-tv-at30a6", "seleco-tv39020hda9smart",
+            "skyworth-65a3f", "skyworth-7t861-a23", "skyworth-7t864-h5d", "sony-x9000h-cn", "stellamore-t950s",
+            "tcl-43p725", "tcl-50p735", "tcl-c635", "tim-timvision-box-dwt765ti", "verizon-stream-tv",
+            "vidda-c1s-mt9669", "vidda-mt9653", "vision-2024vision43stv", "xgimi-rs10-ultra", "xgimi-z9x-china",
+            "xiaomi-mitv-ansp0", "xiaomi-mitv-astp1", "xiaomi-mitv-astr0", "xiaomi-mitv-mffu0",
+            "xiaomi-mitv-mftr0-android14", "xiaomi-mitv-mteq0"
+        ),
+        none.map { it.id }.toSet())
     }
 
     // RF-PROFILES-63 P8: where two profiles score the same for a TV, the longer fingerprint prefix wins
@@ -272,7 +286,7 @@ class ProfilesTest {
 
     @Test fun bundledProfilesEqualAFreshParse() {
         val bundle = BundledProfileSource.bundled
-        assertEquals("294d3d5", bundle.upstreamCommit)
+        assertEquals("f63a1eb", bundle.upstreamCommit)
         assertEquals(examples.map { it.folder }, bundle.profiles.map { it.id })
         for (e in examples) assertEquals(DebloatTxtParser.parse(e.debloatTxt, e.folder), bundle.profiles.first { it.id == e.folder }, e.folder)
         assertEquals(SureSetGenerator.generate(bundle.profiles), bundle.sureSets)

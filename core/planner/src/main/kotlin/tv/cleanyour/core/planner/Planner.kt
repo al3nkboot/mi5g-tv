@@ -26,13 +26,14 @@ enum class PlanKind { SETUP, PUT_BACK, SWITCH_OFF, LEFTOVERS, THEME, ADD_MODULE,
 sealed interface PlanRequest {
     data class Setup(val resolution: ProfileResolution, val choices: Choices, val launcher: LauncherArtifact, val level: Level,
         val config: BlobRef? = null, val wallpaper: BlobRef? = null,   // RFC-DOCK-1: config = encode(DockLayers.applyTo(theme doc, dock)) in the BlobStore
+        val pictures: ThemePictures = ThemePictures(),                  // RFC-THEMES-1: the theme's wallpapers/ collection
         val curtain: LauncherArtifact? = null) : PlanRequest           // RFC-CURTAIN-1: the bundled TV curtain, from CurtainPin
     data class PutBack(val pkg: PackageName) : PlanRequest
     data class SwitchOff(val pkgs: Set<PackageName>) : PlanRequest
     data class Leftovers(val expectedDisabled: Set<PackageName>) : PlanRequest
-    data class ApplyTheme(val doc: LauncherConfigDoc, val config: BlobRef, val wallpaper: BlobRef?) : PlanRequest   // R0: 14 renamed from Theme; config = encode(doc) in the BlobStore
+    data class ApplyTheme(val doc: LauncherConfigDoc, val config: BlobRef, val wallpaper: BlobRef?, val pictures: ThemePictures = ThemePictures()) : PlanRequest   // R0: 14 renamed from Theme; config = encode(doc) in the BlobStore
     data class AddModule(val module: Module, val version: ModuleVersion, val apk: BlobRef,
-        val config: BlobRef? = null, val wallpaper: BlobRef? = null) : PlanRequest   // R0: 14 renamed from Module; RFC-CARDS-1: config = the look with module_cards on
+        val config: BlobRef? = null, val wallpaper: BlobRef? = null, val pictures: ThemePictures = ThemePictures()) : PlanRequest   // R0: 14 renamed from Module; RFC-CARDS-1: config = the look with module_cards on
     data class RemoveModule(val pkg: PackageName) : PlanRequest
     data class UseStockHome(val stock: Component) : PlanRequest
     data class UndoEverything(val changes: List<ChangeRecord>, val removeLauncher: Boolean) : PlanRequest
@@ -41,7 +42,7 @@ sealed interface PlanRequest {
     data class WriteRestorePoint(val restorePointJson: BlobRef, val restoreTxt: BlobRef) : PlanRequest   // R0: 11 D44; pushes only, runs after every other plan
     data object Reboot : PlanRequest   // RFC-W8-5: the D24 restart test, journaled like every write, not gated (D17)
     data class UpdateLauncher(val launcher: LauncherArtifact,
-        val config: BlobRef? = null, val wallpaper: BlobRef? = null,
+        val config: BlobRef? = null, val wallpaper: BlobRef? = null, val pictures: ThemePictures = ThemePictures(),
         val installFresh: Boolean = false) : PlanRequest }   // RFC-LAUNCHER-1 (D4) + v1.1.1 direct install
 // R0: 9 the engine runs a section from this data alone: the live check compares homeFocus with expectedHome and rolls back
 // when the focused package is in rollbackIfFocus; rollback is section 3.4 step R, rendered at run time

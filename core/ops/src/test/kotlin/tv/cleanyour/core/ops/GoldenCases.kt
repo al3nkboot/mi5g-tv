@@ -129,6 +129,8 @@ object GoldenText {
         is Op.KillWatchdog -> "KillWatchdog token=${op.token.value}"
         Op.PressHome -> "PressHome"
         is Op.Mkdir -> "Mkdir dir=${op.dir.name}"
+        is Op.MkdirPath -> "MkdirPath path=${op.path.absolute}"
+        is Op.RemoveTree -> "RemoveTree path=${op.path.absolute}"
         is Op.PushAsset -> "PushAsset src=${blob(op.src)} dest=${op.dest.absolute} sha256=${op.sha256.hex}"
         is Op.RemoveFile -> "RemoveFile path=${op.path.absolute}"
         is Op.RestartHome -> "RestartHome component=${op.component.flat}"

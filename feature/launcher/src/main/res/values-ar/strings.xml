@@ -70,12 +70,6 @@
 
     <!-- M2 Look (theme picker) -->
     <string name="theme_title">المظهر</string>
-    <string name="theme_default">الافتراضي</string>
-    <string name="theme_default_desc">خلفية سوداء مع أربعة تطبيقات في الأسفل.</string>
-    <string name="theme_aurora">شفق (Aurora)</string>
-    <string name="theme_aurora_desc">خلفية زرقاء داكنة مع توهج هادئ خلف التطبيقات.</string>
-    <string name="theme_six_columns">ستة أعمدة</string>
-    <string name="theme_six_columns_desc">ستة تطبيقات في الصف ليتسع المزيد على الشاشة.</string>
     <string name="theme_card_cd">{name}. {description}</string>
     <string name="theme_card_selected_cd">{name}، محدّد. {description}</string>
 
@@ -83,4 +77,72 @@
     <string name="dock_title">شريط تطبيقاتك</string>
     <string name="dock_body">حتى {count, spellout} في الأسفل. اسحب أي تطبيق من نقاطه لتغيير ترتيبه.</string>
 
+
+    <!-- M2 Look: the bundled themes -->
+    <string name="theme_default">الافتراضي</string>
+    <string name="theme_default_desc">خلفية سوداء مع أربعة تطبيقات في الأسفل.</string>
+    <string name="theme_minimal">بسيط</string>
+    <string name="theme_minimal_desc">التطبيقات فقط، بلا تحية ولا توهج ولا ساعة.</string>
+    <string name="theme_onyx">أونيكس</string>
+    <string name="theme_onyx_desc">أسود عميق للشاشات الحديثة، وإبراز الحافة فقط.</string>
+    <string name="theme_six_columns">ستة أعمدة</string>
+    <string name="theme_six_columns_desc">ستة تطبيقات في الصف ليتسع المزيد على الشاشة.</string>
+    <string name="theme_dock_glass">شريط زجاجي</string>
+    <string name="theme_dock_glass_desc">شريط واحد زجاجي في الأسفل وبقية الشاشة هادئة.</string>
+    <string name="theme_aurora">شفق</string>
+    <string name="theme_aurora_desc">خلفية زرقاء داكنة مع توهج هادئ خلف التطبيقات.</string>
+    <string name="theme_glass">زجاج</string>
+    <string name="theme_glass_desc">كحلي داكن مع ضوء أخضر وبنفسجي وشريط زجاجي.</string>
+    <string name="theme_cinematic">سينمائي</string>
+    <string name="theme_cinematic_desc">ألوان كاملة، ستة أعمدة، بلا توهج، وساعة عند الخمول.</string>
+    <string name="theme_orba">أوربا</string>
+    <string name="theme_orba_desc">كحلي منتصف الليل مع أمواج ضوء وخمس بطاقات عائمة.</string>
+    <string name="theme_red_rain">مطر أحمر</string>
+    <string name="theme_red_rain_desc">خطوط مطر حمراء على سماء داكنة.</string>
+    <string name="theme_ruska">روسكا</string>
+    <string name="theme_ruska_desc">ألوان الخريف في أقصى الشمال.</string>
+    <string name="theme_dussehra">دوسيرا</string>
+    <string name="theme_dussehra_desc">عقد من القطيفة ونقش ذهبي وتناثر بتلات.</string>
+    <string name="theme_blocky">بلوكي</string>
+    <string name="theme_blocky_desc">إحدى عشرة لوحة بكسل تتغيّر مع وقت اليوم.</string>
+    <string name="theme_glass_gallery">معرض زجاجي</string>
+    <string name="theme_glass_gallery_desc">ثلاث لوحات تجريدية خلف شريط شفاف.</string>
+    <string name="theme_ridgelines">خطوط الجبال</string>
+    <string name="theme_ridgelines_desc">ثماني لوحات لخطوط الجبال تتناوب.</string>
+    <string name="theme_scenes">مشاهد</string>
+    <string name="theme_scenes_desc">أربعة عشر مشهداً هادئاً في تناوب بطيء.</string>
+    <string name="theme_retro">ريترو</string>
+    <string name="theme_retro_desc">صور دافئة بطراز قديم وشريط باهت.</string>
+    <string name="theme_weeb">سماوات</string>
+    <string name="theme_weeb_desc">خمس لوحات سماء مرسومة مع شريط خفيف.</string>
+    <string name="theme_ambient_glass">زجاج محيطي</string>
+    <string name="theme_ambient_glass_desc">مناظر جبال وصحارى خلف شريط مثلّج.</string>
+    <string name="theme_stockholm">ستوكهولم</string>
+    <string name="theme_stockholm_desc">ثماني صور من ستوكهولم تتناوب.</string>
+    <string name="theme_sweden">السويد</string>
+    <string name="theme_sweden_desc">ثلاثة مناظر سويدية مع شريط زجاجي.</string>
+    <string name="theme_storm">عاصفة</string>
+    <string name="theme_storm_desc">أربع سماء عاصفة، داكنة وواسعة.</string>
+    <string name="theme_twilight">غسق</string>
+    <string name="theme_twilight_desc">ثلاثة مناظر غسق هادئة وخافتة.</string>
+    <string name="theme_istanbul">إسطنبول</string>
+    <string name="theme_istanbul_desc">قصر توبكابي وآيا صوفيا وبرج غلطة برسوم مسطّحة.</string>
+    <string name="theme_istanbul_v2">إسطنبول ٢</string>
+    <string name="theme_istanbul_v2_desc">ثلاث لوحات لإسطنبول: صباح وغروب وليل.</string>
+    <string name="theme_midnight_glass">زجاج منتصف الليل</string>
+    <string name="theme_midnight_glass_desc">خمس خلفيات داكنة مع شريط زجاجي.</string>
+    <string name="theme_nature_calm">طبيعة هادئة</string>
+    <string name="theme_nature_calm_desc">اثنتا عشرة صورة طبيعية، تتغيّر كل خمس دقائق.</string>
+    <string name="theme_aerial">من الفضاء</string>
+    <string name="theme_aerial_desc">عشر صور من المدار، تتغيّر كل ربع ساعة.</string>
+    <string name="theme_diwali">ديوالي</string>
+    <string name="theme_diwali_desc">ثماني صور للمهرجان، مصابيح وألعاب نارية.</string>
+    <string name="theme_halloween">هالوين</string>
+    <string name="theme_halloween_desc">بيت مسكون وسبع صور ليلية.</string>
+    <string name="theme_christmas">الكريسماس</string>
+    <string name="theme_christmas_desc">سبع صور احتفالية تتغيّر كل عشرين دقيقة.</string>
+    <string name="theme_new_year">رأس السنة</string>
+    <string name="theme_new_year_desc">أربع صور ألعاب نارية من أربع مدن.</string>
+    <string name="theme_family">العائلة</string>
+    <string name="theme_family_desc">عائلة برسوم خطية تتبدّل ألوانها مع الوقت.</string>
 </resources>

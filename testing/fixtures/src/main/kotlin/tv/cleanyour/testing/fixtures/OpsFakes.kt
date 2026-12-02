@@ -5,6 +5,7 @@ import tv.cleanyour.core.model.Component
 import tv.cleanyour.core.model.Op
 import tv.cleanyour.core.model.PackageName
 import tv.cleanyour.core.model.Prior
+import tv.cleanyour.core.model.ThemePictures
 import tv.cleanyour.core.model.RawShell
 import tv.cleanyour.core.model.RemoteDir
 import tv.cleanyour.core.model.Sha256
@@ -95,7 +96,7 @@ class FakeConfigTransport(
 
     override suspend fun readDigest(session: TvSession): Sha256? = digest
 
-    override fun writePlanSteps(config: BlobRef, wallpaper: BlobRef?): List<Op> {
+    override fun writePlanSteps(config: BlobRef, wallpaper: BlobRef?, pictures: ThemePictures): List<Op> {
         writes += config to wallpaper
         return listOf(Op.Mkdir(RemoteDir.OVERLAY), Op.RestartHome(launcher))
     }

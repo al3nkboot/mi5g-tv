@@ -60,6 +60,8 @@ object LogCodes {
         is Op.KillWatchdog -> "KillWatchdog"
         Op.PressHome -> "PressHome"
         is Op.Mkdir -> "Mkdir ${op.dir.name.lowercase()}"
+        is Op.MkdirPath -> "MkdirPath ${op.path.segments.joinToString("/")}"
+        is Op.RemoveTree -> "RemoveTree ${op.path.segments.joinToString("/")}"
         is Op.PushAsset -> "PushAsset ${op.dest.segments.last()}"
         is Op.RemoveFile -> "RemoveFile ${op.path.segments.last()}"
         is Op.RestartHome -> "RestartHome ${op.component.flat}"

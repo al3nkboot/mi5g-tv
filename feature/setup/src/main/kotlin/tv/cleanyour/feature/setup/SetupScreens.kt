@@ -211,6 +211,10 @@ fun FoundScreen(
             if (summary.hasChoices) Body(stringResource(R.string.found_zero_choices), Modifier.padding(start = 4.dp, top = 8.dp))
         }
         if (extras.unknownModel) {
+            // What the app read off this TV, so a person can tell which set it is and say so.
+            extras.tvFacts?.takeIf { it.isNotBlank() }?.let {
+                Text(it, Modifier.padding(start = 4.dp, top = 12.dp), color = CytTheme.colors.textSecondary, style = CytTheme.type.bodySmall)
+            }
             Body(stringResource(R.string.found_unknown_body), Modifier.padding(start = 4.dp, top = 12.dp))
             // 0.3.2 B1: careful mode invites the person to help, next to the sentence that explains it.
             TertiaryButton(stringResource(R.string.found_help_add_tv), onHelpAddTv)
@@ -450,14 +454,83 @@ internal fun ThemeContent(extras: SetupExtras, actions: SetupActions) {
     // The same picker as M2 (ThemePicker with the preview tiles), so the look reads the same in
     // the wizard and on Manage (R4-W8). A tap here only changes the draft, so it is not guarded.
     val options = listOf(ThemeOption("default", stringResource(R.string.theme_default), stringResource(R.string.theme_default_desc), themeSwatch("default"))) +
-        extras.themes.filter { it.id != "default" }.map { ThemeOption(it.id, it.name, themeDescription(it.id) ?: it.description, themeSwatch(it.id)) }
+        extras.themes.filter { it.id != "default" }.map {
+            ThemeOption(it.id, themeName(it.id) ?: it.name, themeDescription(it.id) ?: it.description, themeSwatch(it.id))
+        }
     ThemePicker(options, extras.draft?.themeId ?: "default", { actions.intent(SetupIntent.SetTheme(it.id)) }, Modifier.padding(top = 16.dp))
 }
 
 @Composable
+private fun themeName(id: String): String? = when (id) {
+    "minimal" -> stringResource(R.string.theme_minimal)
+    "onyx" -> stringResource(R.string.theme_onyx)
+    "six-columns" -> stringResource(R.string.theme_six_columns)
+    "dock-glass" -> stringResource(R.string.theme_dock_glass)
+    "aurora" -> stringResource(R.string.theme_aurora)
+    "glass" -> stringResource(R.string.theme_glass)
+    "cinematic" -> stringResource(R.string.theme_cinematic)
+    "orba" -> stringResource(R.string.theme_orba)
+    "red-rain" -> stringResource(R.string.theme_red_rain)
+    "ruska" -> stringResource(R.string.theme_ruska)
+    "dussehra" -> stringResource(R.string.theme_dussehra)
+    "blocky" -> stringResource(R.string.theme_blocky)
+    "glass-gallery" -> stringResource(R.string.theme_glass_gallery)
+    "ridgelines" -> stringResource(R.string.theme_ridgelines)
+    "scenes" -> stringResource(R.string.theme_scenes)
+    "retro" -> stringResource(R.string.theme_retro)
+    "weeb" -> stringResource(R.string.theme_weeb)
+    "ambient-glass" -> stringResource(R.string.theme_ambient_glass)
+    "stockholm" -> stringResource(R.string.theme_stockholm)
+    "sweden" -> stringResource(R.string.theme_sweden)
+    "storm" -> stringResource(R.string.theme_storm)
+    "twilight" -> stringResource(R.string.theme_twilight)
+    "istanbul" -> stringResource(R.string.theme_istanbul)
+    "istanbul_v2" -> stringResource(R.string.theme_istanbul_v2)
+    "midnight-glass" -> stringResource(R.string.theme_midnight_glass)
+    "nature-calm" -> stringResource(R.string.theme_nature_calm)
+    "aerial" -> stringResource(R.string.theme_aerial)
+    "diwali" -> stringResource(R.string.theme_diwali)
+    "halloween" -> stringResource(R.string.theme_halloween)
+    "christmas" -> stringResource(R.string.theme_christmas)
+    "new-year" -> stringResource(R.string.theme_new_year)
+    "family" -> stringResource(R.string.theme_family)
+    else -> null
+}
+
+@Composable
 private fun themeDescription(id: String): String? = when (id) {
-    "aurora" -> stringResource(R.string.theme_aurora_desc)
+    "minimal" -> stringResource(R.string.theme_minimal_desc)
+    "onyx" -> stringResource(R.string.theme_onyx_desc)
     "six-columns" -> stringResource(R.string.theme_six_columns_desc)
+    "dock-glass" -> stringResource(R.string.theme_dock_glass_desc)
+    "aurora" -> stringResource(R.string.theme_aurora_desc)
+    "glass" -> stringResource(R.string.theme_glass_desc)
+    "cinematic" -> stringResource(R.string.theme_cinematic_desc)
+    "orba" -> stringResource(R.string.theme_orba_desc)
+    "red-rain" -> stringResource(R.string.theme_red_rain_desc)
+    "ruska" -> stringResource(R.string.theme_ruska_desc)
+    "dussehra" -> stringResource(R.string.theme_dussehra_desc)
+    "blocky" -> stringResource(R.string.theme_blocky_desc)
+    "glass-gallery" -> stringResource(R.string.theme_glass_gallery_desc)
+    "ridgelines" -> stringResource(R.string.theme_ridgelines_desc)
+    "scenes" -> stringResource(R.string.theme_scenes_desc)
+    "retro" -> stringResource(R.string.theme_retro_desc)
+    "weeb" -> stringResource(R.string.theme_weeb_desc)
+    "ambient-glass" -> stringResource(R.string.theme_ambient_glass_desc)
+    "stockholm" -> stringResource(R.string.theme_stockholm_desc)
+    "sweden" -> stringResource(R.string.theme_sweden_desc)
+    "storm" -> stringResource(R.string.theme_storm_desc)
+    "twilight" -> stringResource(R.string.theme_twilight_desc)
+    "istanbul" -> stringResource(R.string.theme_istanbul_desc)
+    "istanbul_v2" -> stringResource(R.string.theme_istanbul_v2_desc)
+    "midnight-glass" -> stringResource(R.string.theme_midnight_glass_desc)
+    "nature-calm" -> stringResource(R.string.theme_nature_calm_desc)
+    "aerial" -> stringResource(R.string.theme_aerial_desc)
+    "diwali" -> stringResource(R.string.theme_diwali_desc)
+    "halloween" -> stringResource(R.string.theme_halloween_desc)
+    "christmas" -> stringResource(R.string.theme_christmas_desc)
+    "new-year" -> stringResource(R.string.theme_new_year_desc)
+    "family" -> stringResource(R.string.theme_family_desc)
     else -> null
 }
 

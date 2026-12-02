@@ -239,7 +239,7 @@ class HomeScreenMachine(
         val look = attempt { Look.encode(d.encoder, d.blobs, theme(themeId), dock, cards) }.getOrNull()
             ?: return effect(ManageEffect.Snackbar(SnackKind.FAILED, "", false))
         val kept = look.doc.dockApps.orEmpty()
-        val r = writer.write(tvId, PlanRequest.ApplyTheme(look.doc, look.config, look.wallpaper)) { send(BusyNow(it)) }
+        val r = writer.write(tvId, PlanRequest.ApplyTheme(look.doc, look.config, look.wallpaper, look.pictures)) { send(BusyNow(it)) }
         send(BusyNow(null))
         if (r is WriteResult.Done) {
             d.homePrefs.save(tvId, HomeChoice(kept, themeId, cards))
@@ -290,7 +290,7 @@ class HomeScreenMachine(
         val look = attempt { Look.encode(d.encoder, d.blobs, theme(choice?.themeId), dock, cards) }.getOrNull()
             ?: return effect(ManageEffect.Snackbar(SnackKind.FAILED, "", false))
         val kept = look.doc.dockApps.orEmpty()
-        val r = writer.write(tvId, PlanRequest.UpdateLauncher(pin, look.config, look.wallpaper, installFresh = true), fresh = true) { send(BusyNow(it)) }
+        val r = writer.write(tvId, PlanRequest.UpdateLauncher(pin, look.config, look.wallpaper, pictures = look.pictures, installFresh = true), fresh = true) { send(BusyNow(it)) }
         send(BusyNow(null))
         when {
             r is WriteResult.Done && (r.finished.status == RunStatus.COMPLETED || r.finished.status == RunStatus.COMPLETED_WITH_SKIPS) -> {

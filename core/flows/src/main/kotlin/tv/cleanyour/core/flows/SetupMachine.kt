@@ -39,6 +39,7 @@ import tv.cleanyour.core.model.Profile
 import tv.cleanyour.core.model.Quirk
 import tv.cleanyour.core.model.RemoteDir
 import tv.cleanyour.core.model.Sha256
+import tv.cleanyour.core.model.ThemePictures
 import tv.cleanyour.core.model.Snapshot
 import tv.cleanyour.core.model.SnapshotReason
 import tv.cleanyour.core.model.TrustRecord
@@ -128,6 +129,7 @@ data class SetupExtras(
     val themes: List<ThemeOption> = emptyList(),
     val commands: List<String> = emptyList(),    // "Show commands" (D21): one line per op
     val unknownModel: Boolean = false,           // UX 2 "We found 9 things we're sure about"
+    val tvFacts: String? = null,                 // "Sony BRAVIA, Android 11": what the app read off an unlisted TV
     val homePossible: Boolean = true,            // UX 4.6 TV refuses other home screens
     val homeBlock: HomeBlock = HomeBlock.NONE,   // why the switch is not offered, for S3's line (RF-PROFILES-63 P1, P2)
     val fireTv: Boolean = false,                 // issue #2: a Fire OS set, so S3's TV_REFUSES line names Fire TV, not the panel's brand
@@ -786,7 +788,7 @@ class SetupMachine(
         val oldAndroid = (deviceFacts?.sdk ?: DefaultPlanner.TV_MIN_SDK) < DefaultPlanner.TV_MIN_SDK   // P1: the curtain cannot install either
         val curtain = if (!showOnTv || oldAndroid) null else deps.curtainPin?.let { pin -> attempt { pin.bundled() }
             .onFailure { deps.log.line("setup: the TV curtain does not match its pin, planned without it") }.getOrNull() }
-        when (val r = deps.runner.plan(record, PlanRequest.Setup(res, choices.copy(curtain = showOnTv), launcher, draft.level, look?.config, look?.wallpaper, curtain), snap)) {
+        when (val r = deps.runner.plan(record, PlanRequest.Setup(res, choices.copy(curtain = showOnTv), launcher, draft.level, look?.config, look?.wallpaper, look?.pictures ?: ThemePictures(), curtain), snap)) {
             is PlanResult.Ok -> {
                 setupPlan = r.plan
                 val label = { p: PackageName -> AppNames.of(p, deps.facts, snap.packages[p]?.label) }
@@ -803,7 +805,7 @@ class SetupMachine(
                     deps.homeDecisions?.let { store -> attempt { store.save(record.id, decision) } }
                 }
                 mutableExtras.update {
-                    it.copy(commands = commandsOf(r.plan), unknownModel = res !is ProfileResolution.Exact, homePossible = installHome, homeBlock = block,
+                    it.copy(commands = commandsOf(r.plan), unknownModel = res !is ProfileResolution.Exact, tvFacts = tvLine(snap.facts), homePossible = installHome, homeBlock = block,
                         noScreenLock = !deps.screenLock.available(), draft = draft, dock = dock.map { p -> AppChoice(p, label(p)) }, apps = apps,
                         dockColumns = columns, canForceHome = canForce, forceHome = canForce && forceHome)
                 }
@@ -821,6 +823,15 @@ class SetupMachine(
                 send(Ev.Stop(record.id, card(StopCase.PROBE_FAILED, null, title = CopyKey.STOP_PLAN_REFUSED_TITLE, body = CopyKey.STOP_PLAN_REFUSED_BODY)))
             }
         }
+    }
+
+    // On a TV no profile knows, the person needs to say which set it is before it can be added.
+    // The brand and model the TV reported are the shortest useful answer, so they sit on the screen.
+    internal fun tvLine(facts: DeviceFacts): String {
+        val name = listOf(facts.brand, facts.model).map { it.trim() }.filter { it.isNotEmpty() }
+            .distinctBy { it.lowercase() }.joinToString(" ")
+        val android = facts.release.trim().ifEmpty { null }?.let { "Android $it" }
+        return listOfNotNull(name.ifEmpty { null }, android).joinToString(", ")
     }
 
     // D3 (launcher v2.4.0's guard): the setup wizard deletes a Wi-Fi network it saved when it is

@@ -44,5 +44,20 @@ object LauncherConfigCodec {
     fun encode(doc: LauncherConfigDoc): ByteArray = ConfigCodecImpl.encode(doc)                     // canonical key order, UTF-8, no BOM, no unknown keys unless carried
     fun effective(doc: LauncherConfigDoc?, defaults: EffectiveConfig): EffectiveConfig = ConfigCodecImpl.effective(doc, defaults)
     val builtInDefaults: EffectiveConfig get() = ConfigCodecImpl.BUILT_IN }
-data class Theme(val id: String, val name: String, val description: String, val doc: LauncherConfigDoc, val wallpaper: BlobRef?)
+// RFC-THEMES-1: a theme's picture. name is the file name the launcher reads under wallpapers/, and
+// caption is the theme's own captions.txt line (the photographer and licence, which the launcher
+// shows under the buttons when the theme asks for wallpaper_captions).
+data class ThemeImage(val name: String, val ref: BlobRef, val caption: String? = null)
+
+// A theme brings a config.json and, optionally, one wallpaper.jpg (wallpaper) or a wallpapers/
+// collection (images) that the launcher rotates every wallpaper_rotation_minutes. A collection and a
+// single wallpaper never arrive together: the collection replaces it.
+data class Theme(
+    val id: String,
+    val name: String,
+    val description: String,
+    val doc: LauncherConfigDoc,
+    val wallpaper: BlobRef?,
+    val images: List<ThemeImage> = emptyList(),
+)
 interface ThemeSource { fun bundled(): List<Theme> }

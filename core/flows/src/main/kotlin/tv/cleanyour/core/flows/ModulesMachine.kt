@@ -290,7 +290,7 @@ class ModulesMachine(
         val tv = d.tv(tvId) ?: return
         val pushed = attempt { cardsOnLook(null) }.getOrNull() ?: return load()
         send(Showing(id))
-        val r = TvWriter(d).write(tvId, PlanRequest.ApplyTheme(pushed.first.doc, pushed.first.config, pushed.first.wallpaper))
+        val r = TvWriter(d).write(tvId, PlanRequest.ApplyTheme(pushed.first.doc, pushed.first.config, pushed.first.wallpaper, pushed.first.pictures))
         send(Showing(null))
         if (r !is WriteResult.Done) {
             // Paused: the open-run card (O2); cancelled: nothing changed, nothing to say.

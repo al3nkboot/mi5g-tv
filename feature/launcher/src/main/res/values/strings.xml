@@ -82,12 +82,6 @@
 
     <!-- M2 Look (theme picker) -->
     <string name="theme_title">Look</string>
-    <string name="theme_default">Default</string>
-    <string name="theme_default_desc">A black background with four apps along the bottom.</string>
-    <string name="theme_aurora">Aurora</string>
-    <string name="theme_aurora_desc">A deep blue background with a soft glow behind the apps.</string>
-    <string name="theme_six_columns">Six columns</string>
-    <string name="theme_six_columns_desc">Six apps across, so more fit on the screen.</string>
     <string name="theme_card_cd">{name}. {description}</string>
     <string name="theme_card_selected_cd">{name}, selected. {description}</string>
 
@@ -95,4 +89,72 @@
     <string name="dock_title">Your dock</string>
     <string name="dock_body">Up to {count, spellout} along the bottom. Drag an app by its dots to change the order.</string>
 
+
+    <!-- M2 Look: the bundled themes -->
+    <string name="theme_default">Default</string>
+    <string name="theme_default_desc">A black background with four apps along the bottom.</string>
+    <string name="theme_minimal">Minimal</string>
+    <string name="theme_minimal_desc">The apps only: no greeting, no glow, no clock.</string>
+    <string name="theme_onyx">Onyx</string>
+    <string name="theme_onyx_desc">Deep OLED dark, rim-only focus, the app library on.</string>
+    <string name="theme_six_columns">Six columns</string>
+    <string name="theme_six_columns_desc">Six smaller tiles a row, more apps on the screen.</string>
+    <string name="theme_dock_glass">Dock glass</string>
+    <string name="theme_dock_glass_desc">One frosted glass dock row, the rest of the screen calm.</string>
+    <string name="theme_aurora">Aurora</string>
+    <string name="theme_aurora_desc">A dark blue picture with a soft glow behind the apps.</string>
+    <string name="theme_glass">Glass</string>
+    <string name="theme_glass_desc">Dark navy with teal and violet light and a glass dock.</string>
+    <string name="theme_cinematic">Cinematic</string>
+    <string name="theme_cinematic_desc">True colours, six columns, no glow, a clock when idle.</string>
+    <string name="theme_orba">Orba</string>
+    <string name="theme_orba_desc">Midnight blue with light waves and five floating tiles.</string>
+    <string name="theme_red_rain">Red rain</string>
+    <string name="theme_red_rain_desc">Red streaks of rain over a dark sky.</string>
+    <string name="theme_ruska">Ruska</string>
+    <string name="theme_ruska_desc">The autumn colours of the far north.</string>
+    <string name="theme_dussehra">Dussehra</string>
+    <string name="theme_dussehra_desc">A marigold garland, a gold rangoli and a petal shower.</string>
+    <string name="theme_blocky">Blocky</string>
+    <string name="theme_blocky_desc">Eleven pixel-art scenes that follow the time of day.</string>
+    <string name="theme_glass_gallery">Glass gallery</string>
+    <string name="theme_glass_gallery_desc">Three abstract pictures behind a translucent dock.</string>
+    <string name="theme_ridgelines">Ridgelines</string>
+    <string name="theme_ridgelines_desc">Eight drawn ridgelines, one after another.</string>
+    <string name="theme_scenes">Scenes</string>
+    <string name="theme_scenes_desc">Fourteen quiet scenes in a slow rotation.</string>
+    <string name="theme_retro">Retro</string>
+    <string name="theme_retro_desc">Warm retro pictures with a soft, faded dock.</string>
+    <string name="theme_weeb">Weeb</string>
+    <string name="theme_weeb_desc">Five illustrated skies with a light dock.</string>
+    <string name="theme_ambient_glass">Ambient glass</string>
+    <string name="theme_ambient_glass_desc">Alpine and desert landscapes behind a frosted dock.</string>
+    <string name="theme_stockholm">Stockholm</string>
+    <string name="theme_stockholm_desc">Eight Stockholm pictures in a slow rotation.</string>
+    <string name="theme_sweden">Sweden</string>
+    <string name="theme_sweden_desc">Three Swedish views with a glass dock.</string>
+    <string name="theme_storm">Storm</string>
+    <string name="theme_storm_desc">Four storm skies, dark and wide.</string>
+    <string name="theme_twilight">Twilight</string>
+    <string name="theme_twilight_desc">Three twilight views, calm and dim.</string>
+    <string name="theme_istanbul">Istanbul</string>
+    <string name="theme_istanbul_desc">Topkapı, Hagia Sophia and Galata drawn in flat layers.</string>
+    <string name="theme_istanbul_v2">Istanbul II</string>
+    <string name="theme_istanbul_v2_desc">Three Istanbul skylines: morning, sunset and night.</string>
+    <string name="theme_midnight_glass">Midnight glass</string>
+    <string name="theme_midnight_glass_desc">Five dark backdrops and a glass dock.</string>
+    <string name="theme_nature_calm">Nature calm</string>
+    <string name="theme_nature_calm_desc">Twelve calm nature photos, a new one every five minutes.</string>
+    <string name="theme_aerial">Aerial</string>
+    <string name="theme_aerial_desc">Ten views from orbit, a new one every fifteen minutes.</string>
+    <string name="theme_diwali">Diwali</string>
+    <string name="theme_diwali_desc">Eight Diwali pictures, lamps and fireworks.</string>
+    <string name="theme_halloween">Halloween</string>
+    <string name="theme_halloween_desc">A haunted house and seven night pictures.</string>
+    <string name="theme_christmas">Christmas</string>
+    <string name="theme_christmas_desc">Seven Christmas pictures, a new one every twenty minutes.</string>
+    <string name="theme_new_year">New year</string>
+    <string name="theme_new_year_desc">Four fireworks pictures from four cities.</string>
+    <string name="theme_family">Family</string>
+    <string name="theme_family_desc">A family drawn in single lines, recoloured for the time of day.</string>
 </resources>

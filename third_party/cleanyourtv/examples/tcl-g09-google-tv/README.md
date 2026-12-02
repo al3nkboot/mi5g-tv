@@ -4,10 +4,15 @@ UK firmware `G09_4K_GB` (STT2.230203.001 AS24, Amlogic T5M, 2 GB RAM), set up in
 work on this set: the debloat list and the Clean Your TV launcher as Home. Tested on 19 October 2026,
 including a reboot.
 
+For the **55P7L on AS23**, see [the stock-home redirect route below](#tcl-55p7l-g09-as23-stock-home-redirect).
+That unit keeps Google TV's home and setup wizard enabled; its tested package choices differ from
+the AS24 list and install sequence that follow.
+
 | File | What it is |
 |---|---|
-| `debloat.txt` | The 30 packages that were disabled, grouped and commented |
+| `debloat.txt` | The 35 packages that were disabled, grouped and commented |
 | `config.json` | Dock order, hidden apps, Live TV app, columns; push it with `tools/theme.sh` |
+| `debloat-50p7k.txt` | A TCL 50P7K on AS23 with its owner's choices: see [below](#tcl-50p7k-g09-as23) |
 
 All commands run from the repo root, with the TV's IP in `TV_HOST`. USB debugging must be on while you
 run them (Settings → System → Developer options).
@@ -19,7 +24,7 @@ then `build-and-install.sh` starts the new launcher and only then disables launc
 
 ```bash
 TV_HOST=<tv-ip> tools/disable.sh examples/tcl-g09-google-tv/debloat.txt
-TV_HOST=<tv-ip> launcher/build-and-install.sh
+INPUT_KEY_SERVICE=1 TV_HOST=<tv-ip> launcher/build-and-install.sh
 TV_HOST=<tv-ip> tools/theme.sh examples/tcl-g09-google-tv
 TV_HOST=<tv-ip> tools/venv/bin/python -I tools/tv.py 'settings put secure screensaver_components com.gathin.tvhome/.ClockDream'
 ```
@@ -55,10 +60,204 @@ Edit `dock_apps` in `config.json`: package names, left to right; an app that isn
 above, no rebuild needed. `com.tcl.tv` and `com.tcl.suspension` are in `hidden_apps` because the Inputs
 pill already covers Live TV and the inputs. All keys: [`themes/README.md`](../../themes/README.md).
 
+## Remote app buttons
+
+With Google TV's home disabled, the Netflix, Prime Video and YouTube buttons on the TCL remote do nothing:
+they send TCL's own keycodes, which TCL's shortcut manager hands to the stock home. `config.json` maps them
+back through the launcher's `InputKeyService`, which is why the install line above passes
+`INPUT_KEY_SERVICE=1`. Re-pass it on every reinstall; a reinstall drops the service from the accessibility list.
+
+**Ask for that only if you want the buttons more than a ramping volume.** Once a key-filtering service is
+bound, holding volume up/down moves one step instead of repeating, on the whole TV, and one helper or both
+makes no difference - see [the G09 key-repeat note](../../docs/devices/tcl-55p71b-g09-key-repeat.md) for the
+bisect and for the third option (leave launcherx enabled). On one AS24 unit `"consume_volume_keys": true`
+in `config.json` kept both; see [below](#input_key_service1-and-volume-repeat). The Input button below needs
+no helper.
+
+| Button | Keycode | Scancode | Note |
+|---|---|---|---|
+| Netflix | 4062 | 472 | `app_keys` |
+| Prime Video | 4099 | 473 | `app_keys` |
+| YouTube | 4065 | 569 | `app_keys` |
+| Sony LIV | 4166 | 641 | `app_keys`; on the India remote |
+| Disney+ | | | keeps working on its own |
+| TCL Channel | 4020 | 456 | opens `com.tcl.waterfall.overseas`, which the list disables; map it to any app you like |
+| Shield (TCL Guard) | 4140 | 660 | opens TGuard, which the list disables; free to map |
+
+Found with `logcat` while pressing each button: TCL logs every press as `handleKeyBeforeQueueing event=KeyEvent
+{ ... keyCode=..., scanCode=... }` from `WindowManager`. Keys injected over ADB never reach `InputKeyService`,
+so check with the real remote.
+
+## `INPUT_KEY_SERVICE=1` and volume repeat
+
+On a second unit (55P71B Pro, same `G09_4K_GB` product, firmware `STT2.230203.001.AS23`, India) any bound
+key-filtering accessibility service breaks key auto-repeat: long-pressing volume steps once per press,
+with either helper alone or both. It is all-or-nothing on this build — either the app buttons above work,
+or volume repeat does. `key_filter` in the launcher (`"key_filter": false` in `config.json`) lets the
+service stay bound with filtering off, which is the repeat-keeping half of that choice; see
+[docs/TROUBLESHOOTING.md](../../docs/TROUBLESHOOTING.md) and
+[the unit's note](../../docs/devices/tcl-55p71b-pro-g09.md). The same unit also lost the volume beep for
+good when launcherx was disabled — re-enabling every debloated package did not bring it back.
+
+On a unit with firmware `STT2.230203.001.AS24` (`G09_4K_GB`, India, measured on 3 November 2026), the
+launcher's `consume_volume_keys` switch gave both. launcherx and setupwraith were disabled with this launcher as
+Home, `InputKeyService` was the only service bound, with key filtering on and `app_keys` mapping Netflix, Prime
+Video, YouTube and Sony LIV (table above) plus `83:settings` for the gear. That setup stepped once per press.
+With `"consume_volume_keys": true` added to `config.json` and pushed with `theme.sh`, the owner held Volume Up
+and Down on the real remote and both ramped, one tap still moved one step, and Netflix still opened. The
+helper swallows the volume keys and repeats a held one itself, so it needs `key_filter` left on. One unit:
+a reboot after the switch and a soundbar or eARC setup were not checked, and it was not tried on AS23. Details
+in [the key-repeat note](../../docs/devices/tcl-55p71b-g09-key-repeat.md#choices).
+
+## TCL 55P7L (G09, AS23): stock-home redirect
+
+An additional unit reported in [#2268](https://github.com/Gathin23/cleanyourtv/issues/2268): owner-reported
+TCL 55P7L, system model `Smart TV Pro`, device `G09`, Google TV / Android 12 (SDK 31), firmware
+`STT2.230203.001.AS23`. Tested on 27 October 2026 with launcher 3.1 built from
+`6ffa7fa5df7c38714cd89fd77fe636c53e759083`, including a reboot and physical remote checks.
+
+This unit uses the redirect route rather than disabling the stock home:
+
+- Keep `com.google.android.apps.tv.launcherx` and `com.google.android.tungsten.setupwraith` enabled.
+- Enable and bind CleanYourTV's `HomeKeyService`. No Projectivy accessibility service remained active.
+- Set `stock_home_redirect` to `com.google.android.apps.tv.launcherx` in `config.xml`.
+- Set `home_long_press_home=true` and `power_on_home_always=true` in the theme.
+- `APP_AUTO_START=allow` was also persisted for `com.gathin.tvhome` on this firmware.
+
+With `stock_home_redirect` alone, the helper stayed bound but Google TV's home remained on screen
+after reboot until CleanYourTV was opened manually. With both theme options added, CleanYourTV's
+`MainActivity` became the focused window after reboot without opening it manually. The two options
+were added together, not bisected separately; this records the working combination, not a claim
+about which option was necessary.
+
+The owner confirmed physical Home, Netflix, Prime Video, YouTube, TCL Channel, Settings and channels
+working. **Keep `com.tcl.waterfall.overseas` enabled if the dedicated TCL Channel button is wanted**:
+it was initially disabled, then re-enabled to recover that button. Disabling
+`com.google.android.videos` did not mean disabling the distinct Google TV home package `launcherx`.
+
+Volume repeat remains a tradeoff on this unit too. With key filtering active, holding Volume Up or
+Down changed one step per press. An earlier comparison with the stock home/setup wizard disabled
+and no accessibility helper restored repeat but lost several vendor shortcuts. The owner chose
+working shortcuts with stepwise volume and restored the stock packages. This is not a volume-repeat
+fix; see [the G09 key-repeat note](../../docs/devices/tcl-55p71b-g09-key-repeat.md).
+
+The 55P7L report recorded the following packages still disabled after reboot, using the project's
+guarded disable/restore tools. These are this owner's choices, not validation of the shared
+`debloat.txt` above for this unit:
+
+```text
+com.tcl.logkit
+com.google.android.feedback
+com.tcl.interactive
+com.tcl.tv.tclhome_passive
+com.tcl.messagebox
+com.google.android.videos
+com.google.android.play.games
+com.tcl.ocean.instructions
+com.tcl.exhibit
+com.tcl.hotelmenu
+```
+
+Voice assistants, casting, HDMI, tuner, keyboard, remote/Bluetooth, Play Store/Services and updates
+were preserved. The owner kept Netflix, YouTube, UniTV, Prime Video, F1 TV, Globoplay, YouTube Music,
+Moonlight and Downloader. No measured performance improvement is claimed.
+
+## TCL 50P7K (G09, AS23)
+
+A **TCL 50P7K** in Brazil: system model `Smart TV Pro`, device `G09`, product `G09_4K_GB`, Google TV /
+Android 12 (SDK 31), firmware `STT2.230203.001.AS23`, on Wi-Fi. Set up on 19 November 2026 with
+[`debloat-50p7k.txt`](debloat-50p7k.txt) and the Clean Your TV launcher as Home (launcherx and setupwraith
+disabled), through two reboots, with every remote button below pressed on the real remote.
+
+```bash
+TV_HOST=<tv ip> tools/disable.sh examples/tcl-g09-google-tv/debloat-50p7k.txt
+INPUT_KEY_SERVICE=1 TV_HOST=<tv ip> launcher/build-and-install.sh
+TV_HOST=<tv ip> tools/theme.sh examples/tcl-g09-google-tv
+TV_HOST=<tv ip> tools/venv/bin/python -I tools/tv.py 'settings put secure screensaver_components com.gathin.tvhome/.ClockDream'
+```
+
+Undo: `TV_HOST=<tv ip> tools/restore.sh examples/tcl-g09-google-tv/debloat-50p7k.txt com.google.android.apps.tv.launcherx`.
+
+- **setupwraith owned the saved Wi-Fi network** (`cname=com.google.android.tungsten.setupwraith`), and
+  `tools/disable.sh` refused it until the network was forgotten and joined again in Settings, which moved it to
+  `com.android.tv.settings`. The TV came back on a new DHCP address after the re-join, so look the address up
+  again before reconnecting. setupwraith was then disabled while launcherx was still Home, and
+  `launcher/build-and-install.sh` handed Home over at the first run.
+- **`com.tcl.ttvs` is kept**: on this unit it holds `SystemUpdateActivity`, so it is the firmware updater as
+  well as TCL's analytics.
+- **Remote:** Netflix (4062, scan 472), Prime Video (4099, scan 473) and YouTube (4065, scan 569) work through
+  `InputKeyService` with the `app_keys` in this folder's `config.json`. The gear sends `KEYCODE_NOTIFICATION`
+  (83, scan 561) and does nothing until `"83:settings"` is added to `app_keys`; then it opens Settings. Input
+  opens TCL's own source panel with no entry.
+- **Volume:** with `InputKeyService` bound, a held Volume Up reached the window manager as one key down with
+  `repeatCount=0` and its key up only at release, 3.7 s later: one step. `"consume_volume_keys": true` did not
+  change that on AS23. `"volume_pauses_filter": true` did: the first press still moves one step, and a press or
+  hold within the next 4 s ramps, both directions, with Netflix and the gear still working. This unit's config
+  was this folder's `config.json` with its own dock and these two changes:
+
+  ```json
+  "app_keys": [
+    "4062:com.netflix.ninja",
+    "4099:com.amazon.amazonvideo.livingroom",
+    "4065:com.google.android.youtube.tv",
+    "83:settings"
+  ],
+  "volume_pauses_filter": true
+  ```
+- **Power-on:** after a full reboot the launcher was Home and `com.tcl.tv` did not come to the front by itself
+  (`logcat -b events | grep wm_set_resumed_activity`), so neither `power_on_home` nor `boot_to_live_tv` is set.
+- With Location off (the default here), the Wi-Fi pill says "Wi-Fi" rather than the network name.
+
 ## Notes for this set
 
-- The remote's Input button keeps working without Google TV's home: TCL draws that panel itself, so the
-  launcher's optional `INPUT_KEY_SERVICE` is not needed.
+- The remote's Input button keeps working without Google TV's home: TCL draws that panel itself.
+  `INPUT_KEY_SERVICE` is only needed for the app buttons above.
+- Also verified on `G09_4K_GB` with firmware `STT2.230203.001.AS24` in India with the same debloat list.
+- Same lists and buttons on a second unit with firmware STT2.230203.001 AS10 (G09_4K_GB_32BIT).
+- Also verified on a TCL 55V6C (product `G09_4K_GB_NF`, firmware `STT2.230203.001.AS24`) in Colombia,
+  including a reboot. This unit also ships `com.tcl.magiconnectfree` (MagiConnect, TCL's phone companion
+  app), which the list disables. If a TCL soundbar is connected over HDMI eARC, keep
+  `com.tcl.UpdatePeripheral` enabled so the soundbar gets firmware updates.
+- AS24 also loses volume repeat. On the 55V6C, with `HomeKeyService` and `InputKeyService` bound, the gear
+  and app buttons work, but holding volume up moves one step. Unbinding both restores the repeat.
+- On the 55V6C, the gear button does nothing after `build-and-install.sh` and works after the first restart,
+  with no helper bound. The Netflix, Prime Video, and YouTube buttons stay unmapped.
+- The 55V6C Wi-Fi is a MediaTek module on an internal USB 2.0 bus (`btmtk_usb`). Expect about 100 to
+  125 Mbps in both directions, which is enough for 4K. Speed tests in the TV's browser read lower because
+  the CPU limits them.
 - Firmware updates come through Play Services and are untouched.
 - Screenshots come out black while HDMI or Live TV is on screen; press Home first.
 - Switch USB debugging off when you're done; the launcher keeps working without it.
+- With `com.tcl.ttvs` disabled, TvSettings falls back to TCL's own app tracker: a foreground service
+  (`com.tcl.awareness.component.services.LoopTaskService`) that reads the open app every 2 s and keeps
+  TvSettings (77-90 MB) pinned in memory for good. Enabling ttvs again is no cure, since it runs the same
+  polling and turns its BI reporting back on. Instead, take the foreground away from TvSettings:
+  `adb shell appops set com.android.tv.settings START_FOREGROUND ignore`. The service then runs as a plain
+  one, TvSettings drops to cached and Android can reclaim it; TCL's quick menu (the remote's Menu key)
+  still opens. Undo with `allow` instead of `ignore`. Details in #887.
+
+### UI animation scaling (0.5x)
+
+On this 2 GB Amlogic T5M chipset, navigation and app-switching latency can be noticeably reduced by halving the default 1.0x animation scales:
+
+```bash
+TV_HOST=<tv-ip> tools/venv/bin/python -I tools/tv.py 'settings put global window_animation_scale 0.5'
+TV_HOST=<tv-ip> tools/venv/bin/python -I tools/tv.py 'settings put global transition_animation_scale 0.5'
+TV_HOST=<tv-ip> tools/venv/bin/python -I tools/tv.py 'settings put global animator_duration_scale 0.5'
+```
+
+To reset to default 1.0x:
+
+```bash
+TV_HOST=<tv-ip> tools/venv/bin/python -I tools/tv.py 'settings put global window_animation_scale 1.0'
+TV_HOST=<tv-ip> tools/venv/bin/python -I tools/tv.py 'settings put global transition_animation_scale 1.0'
+TV_HOST=<tv-ip> tools/venv/bin/python -I tools/tv.py 'settings put global animator_duration_scale 1.0'
+```
+
+### Stock YouTube RAM reclamation
+
+If you replace the stock YouTube app with an alternative client like SmartTube (`org.smarttube.stable`, ~75 MB RAM), disabling stock `com.google.android.youtube.tv` reclaims nearly ~500 MB of RAM (~395 MB app process + ~100 MB recommendation worker) on this 2 GB set:
+
+```bash
+TV_HOST=<tv-ip> tools/venv/bin/python -I tools/tv.py 'pm disable-user --user 0 com.google.android.youtube.tv'
+```

@@ -41,6 +41,8 @@ sealed interface Op {
     data class KillWatchdog(val token: RunToken) : Op
     data object PressHome : Op
     data class Mkdir(val dir: RemoteDir) : Op
+    data class MkdirPath(val path: RemotePath) : Op            // RFC-THEMES-1: a theme's wallpapers/ folder
+    data class RemoveTree(val path: RemotePath) : Op           // RFC-THEMES-1: rm -rf, the whole collection at once
     data class PushAsset(val src: BlobRef, val dest: RemotePath, val sha256: Sha256) : Op
     data class RemoveFile(val path: RemotePath) : Op
     data class RestartHome(val component: Component) : Op          // am force-stop + am start, two lines, two steps
@@ -53,6 +55,13 @@ sealed interface Op {
     // over the whole plan, groupCount and groupTotal those of `group`; every number is 0 to 999.
     data class CurtainCue(val receiver: Component, val token: RunToken, val stage: CurtainStage, val count: Int, val total: Int,
         val group: CurtainGroup = CurtainGroup.NONE, val groupCount: Int = 0, val groupTotal: Int = 0) : Op }
+
+// RFC-THEMES-1: a theme's picture set as the transport needs it. collection is one file name (as the
+// launcher's wallpapers/ expects: letters, digits, dash, dot) to its bytes, and captions is the
+// captions.txt the launcher shows under the buttons, built from the theme's own lines.
+data class ThemePictures(val collection: List<Pair<String, BlobRef>> = emptyList(), val captions: BlobRef? = null) {
+    val isCollection: Boolean get() = collection.isNotEmpty()
+}
 
 data class ChangeRecord(val planId: PlanId, val step: Int, val op: Op, val prior: Prior?, val atMs: Long)   // R0: 1 derived from journals, for undo and restore files
 

@@ -25,10 +25,23 @@ class MaterializedThemeSource(
 ) : ThemeSource {
 
     override fun bundled(): List<Theme> = source.bundled().mapNotNull { theme ->
-        val w = theme.wallpaper ?: return@mapNotNull theme
-        materialize(theme.id, w)?.let { theme.copy(wallpaper = it) }
+        if (theme.images.isEmpty()) {
+            val w = theme.wallpaper ?: return@mapNotNull theme
+            return@mapNotNull materialize(theme.id, w)?.let { theme.copy(wallpaper = it) }
+        }
+        // RFC-THEMES-1: every picture of a collection becomes a file in the BlobStore, so the
+        // engine can push it; a picture that cannot be stored drops the theme from the picker, as a
+        // single wallpaper already did.
+        val images = theme.images.mapNotNull { image ->
+            materialize(theme.id, image.ref)?.let { image.copy(ref = it) }
+        }
+        if (images.size != theme.images.size) return@mapNotNull null
+        theme.copy(images = images)
     }
 
+    // At start: the single wallpapers only, about a megabyte. A collection's pictures are copied the
+    // first time the picker asks for the themes (once per install, then served from the cache), so a
+    // cold start does not copy twenty megabytes of pictures before the first screen.
     suspend fun prepare() {
         for (theme in source.bundled()) {
             val w = theme.wallpaper ?: continue

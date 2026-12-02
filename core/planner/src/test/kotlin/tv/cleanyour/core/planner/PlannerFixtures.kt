@@ -109,7 +109,7 @@ object PlannerFixtures {
 class OverlayTransport : ConfigTransport {
     override val kind: ConfigTransportKind = ConfigTransportKind.FILE_OVERLAY
     override suspend fun readDigest(session: TvSession): Sha256? = null
-    override fun writePlanSteps(config: BlobRef, wallpaper: BlobRef?): List<Op> {
+    override fun writePlanSteps(config: BlobRef, wallpaper: BlobRef?, pictures: tv.cleanyour.core.model.ThemePictures): List<Op> {
         require(config.size in 1..64L * 1024) { "config.json must be 1 to 65536 bytes" }
         return listOf(
             Op.StartActivity(PlannerFixtures.launcher, wait = true),

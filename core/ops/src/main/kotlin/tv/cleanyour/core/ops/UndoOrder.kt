@@ -46,7 +46,7 @@ object UndoOrder {
         is Op.Uninstall -> Target.App(op.pkg)
         is Op.PushAsset -> Target.File(op.dest)
         is Op.RemoveFile -> Target.File(op.path)
-        is Op.VerifyHome, is Op.ArmHomeWatchdog, is Op.ConfirmHome, is Op.KillWatchdog, Op.PressHome, is Op.Mkdir,
+        is Op.VerifyHome, is Op.ArmHomeWatchdog, is Op.ConfirmHome, is Op.KillWatchdog, Op.PressHome, is Op.Mkdir, is Op.MkdirPath, is Op.RemoveTree,
         is Op.RestartHome, is Op.StartActivity, is Op.Read, is Op.Settle, Op.Reboot, Op.DebugOff, is Op.CurtainCue -> null
     }
 

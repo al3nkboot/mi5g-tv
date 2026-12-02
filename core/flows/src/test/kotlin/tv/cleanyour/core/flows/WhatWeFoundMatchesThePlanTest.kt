@@ -79,7 +79,7 @@ class WhatWeFoundMatchesThePlanTest {
         val dock = chosenDock ?: DockRanking.pick(profile, snapshot.packages.keys, snapshot.hdmi.isNotEmpty(), profile?.liveTv, "en")
         val choices = Choices(emptySet(), emptySet(), dock, null, installLauncher = possible, takeover = possible, replaceLauncherSigner = false, keepDebuggingOn = false)
         val look = runBlocking { Look.encode(ConfigEncoder.Codec, blobs, null, dock, cards = false) }   // RFC-CARDS-1: a first visit
-        val r = planner.plan(PlanRequest.Setup(res, choices, launcher, Level.SIMPLE, look.config.takeIf { possible }, look.wallpaper.takeIf { possible }, curtain), snapshot, facts, emptyList())
+        val r = planner.plan(PlanRequest.Setup(res, choices, launcher, Level.SIMPLE, look.config.takeIf { possible }, look.wallpaper.takeIf { possible }, pictures = look.pictures, curtain = curtain), snapshot, facts, emptyList())
         return assertIs<PlanResult.Ok>(r, r.toString()).plan to res
     }
 
@@ -102,7 +102,7 @@ class WhatWeFoundMatchesThePlanTest {
         assertEquals(false, back.moduleCards, "a first Setup never turns module cards on")
         assertEquals(false, LauncherConfigCodec.effective(back, LauncherConfigCodec.builtInDefaults).moduleCards)
         val theme = plan.steps.filter { it.group == DefaultPlanner.GROUP_THEME }
-        assertEquals(listOf("StartActivity", "Mkdir", "PushAsset", "RemoveFile", "RestartHome"), theme.map { it.op::class.simpleName })
+        assertEquals(listOf("StartActivity", "Mkdir", "PushAsset", "RemoveFile", "RemoveTree", "RestartHome"), theme.map { it.op::class.simpleName })
         assertEquals((theme.first().index..theme.last().index).toList(), theme.map { it.index }, "one run of steps")
         val install = plan.steps.indexOfFirst { it.op is Op.InstallStream || it.op is Op.Install }
         assertTrue(install in 0 until theme.first().index, "the launcher's first start comes after its install")
@@ -168,7 +168,7 @@ class WhatWeFoundMatchesThePlanTest {
         val steps = body(plan)
         val tail = steps.drop(steps.indexOfFirst { it.op is Op.Settle })
         assertEquals(
-            listOf("Settle", "InstallStream", "StartActivity", "Mkdir", "PushAsset", "RemoveFile", "RestartHome",
+            listOf("Settle", "InstallStream", "StartActivity", "Mkdir", "PushAsset", "RemoveFile", "RemoveTree", "RestartHome",
                 "StartActivity", "Mkdir", "ArmHomeWatchdog", "Disable", "SetHome", "VerifyHome", "ConfirmHome", "KillWatchdog"),
             tail.map { it.op::class.simpleName },
         )
@@ -180,7 +180,7 @@ class WhatWeFoundMatchesThePlanTest {
         assertEquals(cleaning.indices.map { if (it % 2 == 0) "Disable" else "OFF" }, cleaning, "one OFF cue after each switch-off")
         assertEquals(plan.summary.groups.count { g -> g.id != DefaultPlanner.GROUP_HOME && g.off > 0 }, curtainOrder.count { it == "GROUP_DONE" })
         val end = curtainOrder.drop(curtainOrder.indexOf("Settle"))
-        assertEquals(listOf("Settle", "INSTALL", "InstallStream", "INSTALLED", "FINALE", "Settle", "StartActivity", "Mkdir", "PushAsset", "RemoveFile", "RestartHome",
+        assertEquals(listOf("Settle", "INSTALL", "InstallStream", "INSTALLED", "FINALE", "Settle", "StartActivity", "Mkdir", "PushAsset", "RemoveFile", "RemoveTree", "RestartHome",
             "StartActivity", "Mkdir", "ArmHomeWatchdog", "Disable", "SetHome", "VerifyHome", "ConfirmHome", "KillWatchdog", "Uninstall"), end)
     }
 
@@ -237,22 +237,23 @@ class WhatWeFoundMatchesThePlanTest {
         assertTrue(res !is ProfileResolution.Exact, "the emulator is an unknown model")
         assertS3AgreesWithThePlan(plan)
 
-        // The plan log's "9 steps, 1 to switch off" of round 3, now 14 (RFC-DOCK-1): the streamed
-        // launcher install, the five steps that send the dock and look, then the eight steps of the
+        // The plan log's "9 steps, 1 to switch off" of round 3, now 15 (RFC-DOCK-1 + RFC-THEMES-1):
+        // the streamed launcher install, the six steps that send the dock and look (the last clears a
+        // theme's wallpapers/ folder), then the eight steps of the
         // home screen switch, whose one switch-off is the TV's own home screen. RFC-CURTAIN-1 adds
         // nine around them: the curtain's install and start, SCAN and RESTORE_SAVED (nothing to
         // switch off outside the switch), INSTALL and INSTALLED, FINALE and its settle before the
         // launcher's first start, and the curtain's removal last.
-        assertEquals(14, body(plan).size)
+        assertEquals(15, body(plan).size)
         assertEquals(
-            listOf("InstallStream", "StartActivity", "Mkdir", "PushAsset", "RemoveFile", "RestartHome",
+            listOf("InstallStream", "StartActivity", "Mkdir", "PushAsset", "RemoveFile", "RemoveTree", "RestartHome",
                 "StartActivity", "Mkdir", "ArmHomeWatchdog", "Disable", "SetHome", "VerifyHome", "ConfirmHome", "KillWatchdog"),
             body(plan).map { it.op::class.simpleName },
         )
-        assertEquals(23, plan.steps.size)
+        assertEquals(24, plan.steps.size)
         assertEquals(
             listOf("InstallStream", "StartActivity", "SCAN 0/0", "RESTORE_SAVED 0/0", "INSTALL 0/0", "InstallStream", "INSTALLED 0/0", "FINALE 0/0", "Settle",
-                "StartActivity", "Mkdir", "PushAsset", "RemoveFile", "RestartHome",
+                "StartActivity", "Mkdir", "PushAsset", "RemoveFile", "RemoveTree", "RestartHome",
                 "StartActivity", "Mkdir", "ArmHomeWatchdog", "Disable", "SetHome", "VerifyHome", "ConfirmHome", "KillWatchdog", "Uninstall"),
             plan.steps.map { s -> (s.op as? Op.CurtainCue)?.let { "${it.stage} ${it.count}/${it.total}" } ?: s.op::class.simpleName },
         )

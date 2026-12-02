@@ -4,6 +4,7 @@ import tv.cleanyour.core.model.BlobRef
 import tv.cleanyour.core.model.LauncherState
 import tv.cleanyour.core.model.PackageName
 import tv.cleanyour.core.model.Sha256
+import tv.cleanyour.core.model.ThemePictures
 import tv.cleanyour.core.model.TvId
 import tv.cleanyour.core.spec.DecodeResult
 import tv.cleanyour.core.spec.DockLayers
@@ -16,14 +17,25 @@ import tv.cleanyour.core.store.BlobStore
 // launcher's defaults) with dock_apps the dock and its rows in order and rows_below_dock the rows
 // under the dock that hold an app (DockLayers), encoded and stored in the BlobStore. Setup's plan
 // (RFC-DOCK-1), Manage's ApplyTheme and the Modules add (RFC-CARDS-1) all push what this makes, so
-// one choice is the same bytes wherever it is sent from. The wallpaper is the theme's own, when it
-// has one. module_cards is always written: `cards` is this TV's cards choice (Cards).
-internal class Look(val doc: LauncherConfigDoc, val digest: Sha256, val config: BlobRef, val wallpaper: BlobRef?) {
+// one choice is the same bytes wherever it is sent from. The pictures are the theme's own, when it
+// has them: one wallpaper.jpg or a collection the launcher rotates (RFC-THEMES-1). module_cards is
+// always written: `cards` is this TV's cards choice (Cards).
+internal class Look(val doc: LauncherConfigDoc, val digest: Sha256, val config: BlobRef, val wallpaper: BlobRef?, val pictures: ThemePictures = ThemePictures()) {
     companion object {
         suspend fun encode(encoder: ConfigEncoder, blobs: BlobStore, theme: Theme?, dock: List<PackageName>, cards: Boolean): Look {
             val doc = DockLayers.applyTo(theme?.doc ?: LauncherConfigDoc(), dock).copy(moduleCards = cards)
             val bytes = encoder.encode(doc)
-            return Look(doc, sha256Of(bytes), blobs.putBytes(bytes), theme?.wallpaper)
+            return Look(doc, sha256Of(bytes), blobs.putBytes(bytes), theme?.wallpaper, pictures(theme, blobs))
+        }
+
+        // The theme's collection as the transport takes it, with its captions.txt built from the
+        // theme's own lines: the photographer and licence the launcher shows under the buttons.
+        private suspend fun pictures(theme: Theme?, blobs: BlobStore): ThemePictures {
+            val images = theme?.images.orEmpty()
+            if (images.isEmpty()) return ThemePictures()
+            val captions = images.mapNotNull { image -> image.caption?.let { "${image.name}\t$it" } }
+            val captionsBlob = if (captions.isEmpty()) null else blobs.putBytes((captions.joinToString("\n") + "\n").toByteArray())
+            return ThemePictures(images.map { it.name to it.ref }, captionsBlob)
         }
     }
 }
