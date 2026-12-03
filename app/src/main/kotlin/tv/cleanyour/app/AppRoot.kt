@@ -707,7 +707,7 @@ private suspend fun downloadUrlApkToBlob(
                 instanceFollowRedirects = false
                 connectTimeout = 15_000
                 readTimeout = 60_000
-                setRequestProperty("User-Agent", "Mi5G-TV/1.5.0 (Android)")
+                setRequestProperty("User-Agent", userAgent(context))
             }
             val code = c.responseCode
             if (code in 300..399) {
@@ -763,3 +763,11 @@ internal fun themeCredits(context: android.content.Context): List<ThemeCredit> =
             ThemeCredit(themeNameRes(theme.id)?.let { context.getString(it) } ?: theme.name, text)
         }
     }
+
+/** The app's real version, so we never hand a server a version we outgrew. */
+private fun userAgent(context: android.content.Context): String {
+    val v = runCatching {
+        context.packageManager.getPackageInfo(context.packageName, 0).versionName
+    }.getOrNull().orEmpty()
+    return "Mi5G-TV/$v (Android)"
+}
