@@ -1,0 +1,21 @@
+# waipu.tv Box (SEI, model waipu.tv Box, device SEID00BWP, SDK 34, Android TV Leanback).
+# Facts from the TV report in issue #25: waiputv/SEID00BWP/SEID00BWP:14/UKG3.250115.001/2396:user/release-keys
+# Google Play services: yes. Stock launcher: com.google.android.tvlauncher; the waipu app stays.
+# Only the packages every Android TV image carries are listed: nothing vendor-specific is switched off.
+
+# Content, ads and recommendation rows
+com.google.android.tvrecommendations                # Home screen recommendation ad service
+com.google.android.leanbacklauncher.recommendations # Leanback recommendation rows
+
+# Telemetry and analytics
+com.google.android.feedback                         # Google feedback agent
+com.google.android.tv.bugreportsender               # Bug report uploader
+com.google.android.partnersetup                     # Partner attribution service
+
+# Preloaded apps
+com.google.android.play.games                       # Google Play Games
+com.google.android.music                            # Google Play Music (discontinued)
+com.google.android.videos                           # Google Play Movies & TV
+
+# Retail demo mode (optional)
+fusion.android.tv.demo                              # In-store retail demo app
