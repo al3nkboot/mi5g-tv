@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ما يقوله الستار على التلفاز بالعربية. الهاتف يرسل اسم المرحلة والمجموعة والأرقام فقط،
+     ولا يرسل نصاً أبداً؛ فالترجمة هنا في التطبيق. -->
+<resources>
+    <string name="app_name">تنظيف التلفاز</string>
+    <string name="caption">تنظيف التلفاز</string>
+    <string name="hint">أبقِ التلفاز قيد التشغيل. التفاصيل على جوالك.</string>
+    <string name="chip">نقطة استعادة</string>
+    <string name="all_clean">كل شيء نظيف.</string>
+
+    <string name="stage_scan">جارٍ حفظ نقطة استعادة…</string>
+    <string name="stage_restore_saved">حُفظت نقطة الاستعادة</string>
+    <string name="stage_off">الإيقاف جارٍ: %1$d من %2$d…</string>
+    <string name="stage_off_group">%1$s: %2$d من %3$d…</string>
+    <string name="stage_group_done">أُوقف %1$d</string>
+    <string name="stage_group_done_group">أُوقف %1$s (%2$d)</string>
+    <string name="stage_install">جارٍ تثبيت الشاشة الرئيسية الجديدة</string>
+    <string name="stage_installed">ثُبّتت الشاشة الرئيسية الجديدة</string>
+    <string name="stage_finale">التحويل إلى الرئيسية الجديدة</string>
+
+    <string name="group_adverts">الإعلانات</string>
+    <string name="group_tracking">التتبّع</string>
+    <string name="group_nobody">تطبيقات لم يطلبها أحد</string>
+    <string name="group_brand">إضافات %1$s</string>
+    <string name="group_brand_unknown">إضافات الصانع</string>
+    <string name="group_shop">المتجر ووضع العرض</string>
+    <string name="group_other">تطبيقات أخرى</string>
+</resources>

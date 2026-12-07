@@ -100,6 +100,7 @@ final class CurtainView extends View {
     private String pctText = "0%";
     private final String hint, brand, chip, allClean;
     private float chipTextW;
+    private boolean rtl;
 
     CurtainView(Context context, boolean motion, Host host, String hint, String brand, String chip, String allClean) {
         super(context);
@@ -329,6 +330,7 @@ final class CurtainView extends View {
         canvas.translate((getWidth() - W * s) / 2f, (getHeight() - H * s) / 2f);
         canvas.scale(s, s);
         canvas.clipRect(0, 0, W, H);
+        rtl = getLayoutDirection() == LAYOUT_DIRECTION_RTL;
 
         drawSilver(canvas, t);
         drawCards(canvas, t);
@@ -543,31 +545,43 @@ final class CurtainView extends View {
         }
     }
 
+    // A design x comes from the left; in RTL it comes from the right.
+    private float ax(float x) { return rtl ? W - x : x; }
+
+    // Text sits at a design x with an alignment (its edge); in RTL both the anchor and the edge flip,
+    // so a left-aligned line on the left becomes a right-aligned line on the right.
+    private void text(Canvas c, String s, float x, float y, Paint.Align edge) {
+        boolean right = edge == Paint.Align.RIGHT;
+        text.setTextAlign(rtl ? (right ? Paint.Align.LEFT : Paint.Align.RIGHT) : edge);
+        c.drawText(s, ax(x), y, text);
+    }
+
     private void drawFurniture(Canvas c, float t) {
-        // The caption, top left.
+        // The caption, top left (top right in RTL).
         text.setTypeface(regular);
         text.setTextSize(24f);
         text.setLetterSpacing(.22f);
-        text.setTextAlign(Paint.Align.LEFT);
         text.setColor(argb(.38f, 0xFFF5F5F7));
-        c.drawText(brand, 108f, BRAND_Y, text);
+        text(c, brand, 108f, BRAND_Y, Paint.Align.LEFT);
         text.setLetterSpacing(0f);
-        // The restore point chip, bottom left.
+        // The restore point chip, bottom left (bottom right in RTL).
         float chipIn = tween(t, chipAt, .4f, EASE) * (1f - tween(t, chipOutAt, .4f, EASE));
         if (chipIn > 0f) {
             float dy = 8f * (1f - tween(t, chipAt, .4f, EASE));
             c.save();
             c.translate(0, dy);
-            rect.set(108f, CHIP_TOP, 108f + 16f + 22f + 12f + chipTextW + 22f, CHIP_BOTTOM);
+            float cw = 16f + 22f + 12f + chipTextW + 22f;
+            float cx = rtl ? W - 108f - cw : 108f;
+            rect.set(cx, CHIP_TOP, cx + cw, CHIP_BOTTOM);
             stroke.setStrokeWidth(1.5f);
             stroke.setColor(argb(.45f * chipIn, WARM));
             c.drawRoundRect(rect, 25f, 25f, stroke);
-            drawTick(c, 135f, 843f, 22f, chipIn, 2f);
+            drawTick(c, ax(135f), 843f, 22f, chipIn, 2f);
             text.setTypeface(regular);
             text.setTextSize(22f);
             text.setLetterSpacing(.12f);
             text.setColor(argb(.9f * chipIn, WARM));
-            c.drawText(chip, 158f, 851f, text);
+            text(c, chip, 158f, 851f, Paint.Align.LEFT);
             text.setLetterSpacing(0f);
             c.restore();
         }
@@ -576,26 +590,26 @@ final class CurtainView extends View {
         if (shown <= 0f) return;
         if (stageDone) {
             float k = tween(t, stageDoneAt, .3f, EASE);
-            drawTick(c, 122f, 912f, 28f * lerp(.6f, 1f, k), shown * k, 2f);
+            drawTick(c, ax(122f), 912f, 28f * lerp(.6f, 1f, k), shown * k, 2f);
         }
         text.setTypeface(light);
         text.setTextSize(40f);
         text.setColor(argb(.92f * shown, 0xFFF5F5F7));
-        c.drawText(stageText, TEXT_X, TEXT_Y, text);
+        text(c, stageText, TEXT_X, TEXT_Y, Paint.Align.LEFT);
         float pct = fillNow(t);
         int p = Math.round(Float.isNaN(fillTo) ? 0 : fillTo);
         if (p != pctShown) { pctShown = p; pctText = p + "%"; }
         text.setTextSize(34f);
-        text.setTextAlign(Paint.Align.RIGHT);
         text.setColor(argb(.55f * shown, 0xFFF5F5F7));
-        c.drawText(pctText, BAND_X1, PCT_Y, text);
-        text.setTextAlign(Paint.Align.LEFT);
+        // The percent sits at the far end of the bar's track: right in LTR, left in RTL.
+        text(c, pctText, BAND_X1, PCT_Y, Paint.Align.RIGHT);
         rect.set(BAND_X0, LINE_Y, BAND_X1, LINE_Y + 4f);
         fill.setColor(argb(.10f * shown, 0xFFFFFFFF));
         c.drawRoundRect(rect, 2f, 2f, fill);
-        float end = BAND_X0 + (BAND_X1 - BAND_X0) * pct / 100f;
-        if (end > BAND_X0 + 1f) {
-            rect.set(BAND_X0, LINE_Y, end, LINE_Y + 4f);
+        // The bar grows away from the stage line: rightwards in LTR, leftwards in RTL.
+        float end = rtl ? BAND_X1 - (BAND_X1 - BAND_X0) * pct / 100f : BAND_X0 + (BAND_X1 - BAND_X0) * pct / 100f;
+        if (Math.abs(end - ax(BAND_X0)) > 1f) {
+            if (rtl) rect.set(end, LINE_Y, BAND_X1, LINE_Y + 4f); else rect.set(BAND_X0, LINE_Y, end, LINE_Y + 4f);
             fill.setColor(argb(shown, WARM));
             c.drawRoundRect(rect, 2f, 2f, fill);
         }
@@ -612,7 +626,7 @@ final class CurtainView extends View {
         c.drawCircle(end - 1f, LINE_Y + 2f + bop, 9f, fill);
         text.setTextSize(26f);
         text.setColor(argb(.42f * shown, 0xFFF5F5F7));
-        c.drawText(hint, BAND_X0, HINT_Y, text);
+        text(c, hint, BAND_X0, HINT_Y, Paint.Align.LEFT);
     }
 
     private void drawTick(Canvas c, float cx, float cy, float size, float a, float width) {
@@ -652,7 +666,7 @@ final class CurtainView extends View {
             text.setTypeface(light);
             text.setTextSize(84f);
             text.setColor(argb(in, 0xFFF5F5F7));
-            c.drawText(allClean, TEXT_X + 18f * (1f - in), CLEAN_Y, text);
+            text(c, allClean, TEXT_X + 18f * (1f - in), CLEAN_Y, Paint.Align.LEFT);
         }
         // Nothing covered it in time: a short fade to black, then the curtain finishes itself.
         float black = tween(t, finaleAt + 5.4f, .6f, EASE);

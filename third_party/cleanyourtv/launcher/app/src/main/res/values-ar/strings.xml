@@ -136,4 +136,21 @@
     <string name="mi5g_on">مفعّل</string>
     <string name="mi5g_off">متوقّف</string>
     <string name="mi5g_input_pin">فتح هذا المصدر عند تشغيل التلفاز</string>
+    <string name="last_opened">آخر فتح %1$s</string>
+    <string name="quick_apps">التطبيقات</string>
+    <string name="quick_apps_hint">إعادة التفعيل</string>
+    <string name="quick_network">الشبكة</string>
+    <string name="quick_picture">العرض</string>
+    <string name="race_finished">انتهى السباق</string>
+    <string name="race_kicker">الجولة %1$d · %2$s · %3$s</string>
+    <string name="race_kicker_no_place">الجولة %1$d · %2$s</string>
+    <string name="race_lights_out">تنطلق الأضواء بعد %1$s</string>
+    <string name="race_live">%1$s · مباشر</string>
+    <string name="race_next">%1$s بعد %2$s</string>
+    <string name="rows_below_dock_label">صفوف أسفل الشريط</string>
+    <string name="wallpaper_applied">غُيّرت الخلفية</string>
+    <string name="wallpaper_label">الخلفية</string>
+    <string name="wallpaper_none">بلا خلفية</string>
+    <string name="wallpaper_state">الخلفية: %1$s</string>
+    <string name="wallpaper_theme_default">الافتراضي للثيم</string>
 </resources>

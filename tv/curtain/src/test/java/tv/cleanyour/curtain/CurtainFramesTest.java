@@ -124,6 +124,48 @@ public class CurtainFramesTest {
         assertTrue(lit(b, 100, 880, 900, 940) > 0);
     }
 
+    // The warm pixels of the progress bar along one row band.
+    private static int warm(Bitmap b, int x0, int x1) {
+        int n = 0;
+        for (int y = 974; y < 982; y++) for (int x = x0; x < x1; x += 2) {
+            int c = b.getPixel(x, y);
+            if (((c >> 16) & 0xFF) > 170 && ((c >> 8) & 0xFF) > 110 && (c & 0xFF) < 150) n++;
+        }
+        return n;
+    }
+
+    // Arabic reads right to left: the caption, the stage line and the hint sit on the right, and the
+    // bar grows from the right instead of the left. The artwork itself stays where the mockup puts it.
+    @Test public void arabicReadsFromTheRight() throws Exception {
+        String hint = "أبقِ التلفاز قيد التشغيل. التفاصيل على جوالك.";
+        String brand = "تنظيف التلفاز";
+        CurtainView rtlView = new CurtainView(RuntimeEnvironment.getApplication(), false, () -> finished = true,
+            hint, brand, "نقطة استعادة", "كل شيء نظيف.");
+        rtlView.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        rtlView.measure(View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY));
+        rtlView.layout(0, 0, 1920, 1080);
+        play(rtlView, 13.9f);
+        Bitmap rtl = shot(rtlView, "c3-cleaning-ar");
+
+        CurtainView ltrView = new CurtainView(RuntimeEnvironment.getApplication(), false, () -> finished = true,
+            hint, brand, "نقطة استعادة", "كل شيء نظيف.");
+        ltrView.measure(View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY));
+        ltrView.layout(0, 0, 1920, 1080);
+        play(ltrView, 13.9f);
+        Bitmap ltr = shot(ltrView, "c3-cleaning-ar-ltr");
+
+        // The bar: filled on the left in LTR, on the right in RTL.
+        assertTrue("the bar fills from the right", warm(rtl, 1100, 1750) > 4 * warm(rtl, 160, 800));
+        assertTrue("and from the left in LTR", warm(ltr, 160, 800) > 4 * warm(ltr, 1100, 1750));
+        assertTrue(warm(rtl, 1100, 1750) + warm(ltr, 160, 800) > 20);
+        // The stage line and the hint: right in RTL, left in LTR.
+        assertTrue("the stage line is on the right", lit(rtl, 1300, 890, 1812, 1010) > lit(rtl, 120, 900, 900, 1010));
+        assertTrue("and on the left in LTR", lit(ltr, 120, 890, 900, 1010) > lit(ltr, 1300, 900, 1812, 1010));
+        // The caption: top right in RTL, top left in LTR.
+        assertTrue("the caption is on the right", lit(rtl, 1400, 50, 1812, 100) > lit(rtl, 100, 50, 520, 100));
+        assertTrue("and on the left in LTR", lit(ltr, 100, 50, 520, 100) > lit(ltr, 1400, 50, 1812, 100));
+    }
+
     @Test public void theFinaleEndsTheCurtainAfterSixSeconds() {
         CurtainView v = view(true);
         play(v, 28.4f + 5.9f);
