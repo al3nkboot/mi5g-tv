@@ -25,6 +25,7 @@ import tv.cleanyour.core.engine.StartRefusal
 import tv.cleanyour.core.engine.StartResult
 import tv.cleanyour.core.model.AdbError
 import tv.cleanyour.core.model.AdbException
+import tv.mi5g.adb.pairing.PairingResult
 import tv.cleanyour.core.model.ConnectionState
 import tv.cleanyour.core.model.DebugState
 import tv.cleanyour.core.model.DeviceFacts
@@ -111,11 +112,16 @@ enum class NothingWhy { NOTHING_PLANNED, KEPT_ON, STOPPED }
 
 // Presentation details the frozen SetupState has no field for (RFC-W8-2). Never a source of truth:
 // everything here is derived from the state, the plan, the draft or a live call.
+enum class PairingError { WrongCode, Unreachable, Protocol }
+
+fun interface PairingGateway { suspend fun pair(host: String, port: Int, code: String): PairingResult }
+
 data class SetupExtras(
     val tvName: String? = null,
     val chip: ChipState? = null,
     val sheet: Sheet? = null,                    // S1c on Welcome, Picker and OpenDoor
     val addressError: Boolean = false,
+    val pairingError: PairingError? = null,
     val card: StopCard? = null,                  // inline stops (TV not found, wrong network, identity, no shell v2)
     val allowRetries: Int = 0,
     val allowDenied: Boolean = false,
@@ -193,6 +199,7 @@ class SetupDeps(
     val savedWifi: SavedWifiOwners? = prober as? SavedWifiOwners,
     // STORES-PLAN 1: without add-ons (the Play build) Done offers no "Add a card".
     val store: StoreRules = StoreRules.FULL,
+    val pairing: PairingGateway = PairingGateway { _, _, _ -> PairingResult.Unreachable },
     // 0.3.2 B1: where the home screen switch decision is kept for the TV report; null keeps none.
     val homeDecisions: HomeDecisions? = null,
 )
@@ -328,6 +335,10 @@ class SetupMachine(
             if (!event.pairingCode.isNullOrBlank()) SetupState.PairingNeeded(manualTv(event.ip.trim()), event.port.toString(), event.pairingCode)
             else door(manualTv(event.ip.trim()))
         } else state
+        is SetupIntent.PairWireless -> if (isHomeAddress(event.ip) && (state is SetupState.Welcome || state is SetupState.Picker || state is SetupState.OpenDoor || state is SetupState.PairingNeeded)) {
+            manualPort = event.connectPort.coerceIn(1, 65535)
+            SetupState.PairingNeeded(manualTv(event.ip.trim()), event.pairingPort.toString(), event.code)
+        } else state
         is SetupIntent.ChangeFamily -> if (state is SetupState.OpenDoor) {
             val f = if (event.family in Families.all) event.family else Families.ofBrand(event.family)
             state.copy(family = f, banner = bannerFor(f, state.tv))
@@ -396,7 +407,7 @@ class SetupMachine(
 
     override fun handle(event: Any, before: SetupState, after: SetupState) {
         // A new door (another TV, a typed address, a fresh start) clears the retry brakes.
-        if (event is Ev.Door || event == SetupIntent.Start || event is SetupIntent.PickTv || event is SetupIntent.EnterAddress || event == Ev.Back || event == Ev.ToWelcome) {
+        if (event is Ev.Door || event == SetupIntent.Start || event is SetupIntent.PickTv || event is SetupIntent.EnterAddress || event is SetupIntent.PairWireless || event == Ev.Back || event == Ev.ToWelcome) {
             blocked = false; connectFailed = false
         }
         when (event) {
@@ -404,7 +415,23 @@ class SetupMachine(
                 // A typed address is the person's own choice, even one they said No to before.
                 if (isHomeAddress(event.ip)) rejected -= event.ip.trim()
                 mutableExtras.update {
-                    if (isHomeAddress(event.ip)) it.copy(sheet = null, addressError = false, card = null) else it.copy(addressError = true)
+                    if (isHomeAddress(event.ip)) it.copy(sheet = null, addressError = false, card = null, pairingError = null) else it.copy(addressError = true)
+                }
+            }
+            is SetupIntent.PairWireless -> {
+                if (isHomeAddress(event.ip)) rejected -= event.ip.trim()
+                mutableExtras.update {
+                    if (isHomeAddress(event.ip)) it.copy(sheet = null, addressError = false, card = null, pairingError = null) else it.copy(addressError = true)
+                }
+                if (isHomeAddress(event.ip)) scope.launch {
+                    val result = try { deps.pairing.pair(event.ip.trim(), event.pairingPort, event.code) }
+                        catch (e: Exception) { PairingResult.Protocol(e.message ?: "Pairing failed") }
+                    when (result) {
+                        is PairingResult.Paired -> send(SetupIntent.EnterAddress(event.ip.trim(), event.connectPort))
+                        PairingResult.WrongCode -> mutableExtras.update { it.copy(pairingError = PairingError.WrongCode) }
+                        PairingResult.Unreachable -> mutableExtras.update { it.copy(pairingError = PairingError.Unreachable) }
+                        is PairingResult.Protocol -> mutableExtras.update { it.copy(pairingError = PairingError.Protocol) }
+                    }
                 }
             }
             is SetupIntent.Open -> if (after !is SetupState.Found) mutableExtras.update { it.copy(sheet = event.sheet, addressError = false) }

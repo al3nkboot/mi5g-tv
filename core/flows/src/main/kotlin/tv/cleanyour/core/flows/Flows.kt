@@ -55,6 +55,7 @@ data class DoneSummary(val switchedOff: Int, val homeScreenOn: Boolean, val rest
 sealed interface RestartState { data class Restarting(val sinceMs: Long) : RestartState; data class Back(val afterMs: Long) : RestartState
     data class NotBack(val afterMs: Long) : RestartState }
 sealed interface SetupIntent { data object Start : SetupIntent; data class PickTv(val host: String) : SetupIntent; data class EnterAddress(val ip: String, val port: Int = 5555, val pairingCode: String? = null) : SetupIntent
+    data class PairWireless(val ip: String, val pairingPort: Int, val connectPort: Int = 5555, val code: String) : SetupIntent
     data class ChangeFamily(val family: String) : SetupIntent; data object AskTvAgain : SetupIntent; data object ConfirmIdentity : SetupIntent
     data class Keep(val pkg: PackageName, val keep: Boolean) : SetupIntent; data class SetDock(val dock: List<PackageName>) : SetupIntent
     data class SetTheme(val id: String) : SetupIntent; data class KeepDebuggingOn(val on: Boolean) : SetupIntent; data class Open(val sheet: Sheet?) : SetupIntent

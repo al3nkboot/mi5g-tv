@@ -5,6 +5,8 @@ dependencies {
     implementation(project(":core:model"))
     implementation(project(":adb:wire"))
     implementation(project(":adb:pairing"))
+    implementation(libs.conscrypt.android)
+    implementation(libs.bouncycastle.bcprov)
     implementation(project(":core:trust"))
     implementation(project(":core:registry"))
     implementation(libs.kotlinx.coroutines.core)

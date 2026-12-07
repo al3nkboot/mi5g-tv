@@ -137,7 +137,7 @@
 
     <!-- S2x Pairing needed (D9). The three commands are code and are not translated. -->
     <string name="pairing_title">This TV needs a pairing code</string>
-    <string name="pairing_body">This version can\'t type pairing codes yet; the next one will. If you have a computer, pair once with adb and run adb tcpip 5555, then come back; the phone takes it from there.</string>
+    <string name="pairing_body">Enter the pairing port and the 6-digit code shown on the TV, then connect. The phone pairs with the TV for you.</string>
     <string name="pairing_show_steps">Show me the computer steps</string>
     <string name="pairing_steps_title">Pair once from a computer</string>
     <string name="pairing_steps_intro">On the TV, open Developer options > Wireless debugging > Pair device with pairing code. Then run these three commands on the computer, one at a time.</string>
@@ -179,6 +179,9 @@
 
     <string name="pairing_port_label">Pairing port (for example 37123)</string>
     <string name="pairing_code_label">6-digit pairing code</string>
+    <string name="pairing_error_wrong_code">Wrong pairing code. Check the code on the TV and try again.</string>
+    <string name="pairing_error_unreachable">The TV is unreachable on that port. Make sure Wireless debugging is on and try again.</string>
+    <string name="pairing_error_timeout">Pairing timed out. Try again.</string>
     <string name="pairing_connect_now">Connect to TV now (port 5555)</string>
     <string name="door_tizen_webos_btn">Samsung Tizen and LG webOS ad block guide</string>
     <string name="door_tizen_webos_title">Samsung Tizen and LG webOS guide</string>

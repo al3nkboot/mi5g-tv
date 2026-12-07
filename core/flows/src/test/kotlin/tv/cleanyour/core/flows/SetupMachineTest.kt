@@ -1,5 +1,6 @@
 package tv.cleanyour.core.flows
 
+import tv.mi5g.adb.pairing.PairingResult
 import app.cash.turbine.test
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
@@ -1501,4 +1502,56 @@ class SetupMachineTest {
         assertTrue(setup.choices.installLauncher)
         assertNotNull(setup.config, "the look is planned")
     }
+    @Test fun pairWirelessWrongCodeStaysInPairingNeededAndSetsError() = runTest(timeout = 30.seconds) {
+        val h = Harness()
+        val gateway = PairingGateway { _, _, _ -> PairingResult.WrongCode }
+        val m = h.setup(backgroundScope, pairing = gateway)
+        m.dispatch(SetupIntent.EnterAddress(TYPED, 37123, "123456"))
+        settle()
+        assertIs<SetupState.PairingNeeded>(m.state.value)
+        m.dispatch(SetupIntent.PairWireless(TYPED, 37123, 5555, "123456"))
+        settle()
+        settle()
+        assertIs<SetupState.PairingNeeded>(m.state.value)
+        assertEquals(PairingError.WrongCode, m.extras.value.pairingError)
+    }
+
+    @Test fun pairWirelessUnreachableSetsDistinctError() = runTest(timeout = 30.seconds) {
+        val h = Harness()
+        val gateway = PairingGateway { _, _, _ -> PairingResult.Unreachable }
+        val m = h.setup(backgroundScope, pairing = gateway)
+        m.dispatch(SetupIntent.EnterAddress(TYPED, 37123, "123456"))
+        settle()
+        m.dispatch(SetupIntent.PairWireless(TYPED, 37123, 5555, "123456"))
+        settle()
+        settle()
+        assertIs<SetupState.PairingNeeded>(m.state.value)
+        assertEquals(PairingError.Unreachable, m.extras.value.pairingError)
+    }
+
+    @Test fun pairWirelessProtocolSetsThirdError() = runTest(timeout = 30.seconds) {
+        val h = Harness()
+        val gateway = PairingGateway { _, _, _ -> PairingResult.Protocol("boom") }
+        val m = h.setup(backgroundScope, pairing = gateway)
+        m.dispatch(SetupIntent.EnterAddress(TYPED, 37123, "123456"))
+        settle()
+        m.dispatch(SetupIntent.PairWireless(TYPED, 37123, 5555, "123456"))
+        settle()
+        settle()
+        assertIs<SetupState.PairingNeeded>(m.state.value)
+        assertEquals(PairingError.Protocol, m.extras.value.pairingError)
+    }
+
+    @Test fun pairWirelessSuccessReachesSameStateAsEnterAddress() = runTest(timeout = 30.seconds) {
+        val h = Harness()
+        val gateway = PairingGateway { _, _, _ -> PairingResult.Paired("tv-guid") }
+        val m = h.setup(backgroundScope, pairing = gateway)
+        m.dispatch(SetupIntent.EnterAddress(TYPED, 37123, "123456"))
+        settle()
+        m.dispatch(SetupIntent.PairWireless(TYPED, 37123, 5555, "123456"))
+        settle()
+        settle()
+        assertIs<SetupState.OpenDoor>(m.state.value)
+    }
+
 }

@@ -40,6 +40,7 @@ import tv.cleanyour.core.discovery.FoundTv
 import tv.cleanyour.core.flows.ChipState
 import tv.cleanyour.core.flows.DoorPhase
 import tv.cleanyour.core.flows.Families
+import tv.cleanyour.core.flows.PairingError
 import tv.cleanyour.core.flows.SetupActions
 import tv.cleanyour.core.flows.SetupExtras
 import tv.cleanyour.core.flows.SetupIntent
@@ -527,10 +528,19 @@ fun PairingScreen(state: SetupState.PairingNeeded, extras: SetupExtras, actions:
             ),
             Modifier.padding(top = 12.dp),
         )
+        extras.pairingError?.let { err ->
+            val msg = when (err) {
+                PairingError.WrongCode -> stringResource(R.string.pairing_error_wrong_code)
+                PairingError.Unreachable -> stringResource(R.string.pairing_error_unreachable)
+                PairingError.Protocol -> stringResource(R.string.pairing_error_timeout)
+            }
+            Body(msg, Modifier.padding(top = 8.dp))
+        }
         PrimaryButton(
             stringResource(R.string.pairing_connect_now),
-            { actions.intent(SetupIntent.EnterAddress(host)) },
+            { actions.intent(SetupIntent.PairWireless(host, pairPort.toInt(), 5555, pairCode)) },
             Modifier.padding(top = 16.dp),
+            enabled = pairPort.length >= 4 && pairCode.length == 6,
             guardObscured = false,
         )
         RemoteOnlyChoice(extras, actions)

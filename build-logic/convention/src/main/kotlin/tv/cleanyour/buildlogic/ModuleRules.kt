@@ -96,7 +96,7 @@ object ModuleRules {
         ":testing:fixtures" to coreCommon + "junit:junit" + "org.jetbrains.kotlinx:kotlinx-coroutines-test",
         ":testing:fake-adbd" to coreCommon + "com.squareup.okio:okio",
         ":e2e" to coreCommon + "junit:junit",
-        ":android:platform" to androidCommon + "org.bouncycastle:bcprov-jdk18on",
+        ":android:platform" to androidCommon + "org.bouncycastle:bcprov-jdk18on" + "org.conscrypt:conscrypt-android",
         ":android:work" to androidCommon,
         ":ui:design" to androidCommon,
         ":feature:connect" to androidCommon,
