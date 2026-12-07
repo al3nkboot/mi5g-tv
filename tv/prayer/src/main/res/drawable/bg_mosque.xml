@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mi5G 2.7: the mosque board — near-black ground with a thin gold frame, like مواقيتي على التلفاز. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#14110D" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <stroke android:width="2dp" android:color="#4DD4B26A" />
+            <solid android:color="#00000000" />
+        </shape>
+    </item>
+</layer-list>
