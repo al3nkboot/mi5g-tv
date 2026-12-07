@@ -18,8 +18,9 @@ jobs:
     timeout-minutes: 90
     env:
       # Nothing below is printed; the keystore is written outside the repository and removed with the
-      # runner. Leave the secrets unset to build unsigned.
-      CYT_RELEASE_KEYSTORE: ${{ secrets.CYT_RELEASE_KEYSTORE_BASE64 != '' && format('{0}/release.p12', runner.temp) || '' }}
+      # runner. Leave the secrets unset to build unsigned. The runner path cannot be named at job level
+      # (the runner context is not available there), so the steps that need it set it themselves.
+      HAS_RELEASE_KEY: ${{ secrets.CYT_RELEASE_KEYSTORE_BASE64 != '' }}
       CYT_RELEASE_KEYSTORE_PASSWORD: ${{ secrets.CYT_RELEASE_KEYSTORE_PASSWORD }}
       CYT_RELEASE_KEY_ALIAS: ${{ secrets.CYT_RELEASE_KEY_ALIAS }}
       CYT_RELEASE_KEY_PASSWORD: ${{ secrets.CYT_RELEASE_KEY_PASSWORD }}
@@ -33,7 +34,9 @@ jobs:
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v4
       - name: The key, when the secret is set
-        if: ${{ secrets.CYT_RELEASE_KEYSTORE_BASE64 != '' }}
+        if: env.HAS_RELEASE_KEY == 'true'
+        env:
+          CYT_RELEASE_KEYSTORE: ${{ runner.temp }}/release.p12
         run: |
           printf '%s' "${{ secrets.CYT_RELEASE_KEYSTORE_BASE64 }}" | base64 --decode > "$CYT_RELEASE_KEYSTORE"
           chmod 600 "$CYT_RELEASE_KEYSTORE"
@@ -50,6 +53,8 @@ jobs:
               sys.exit(f"the tag says {tag} and the build says {name}")
           PY
       - name: Build the release APK and the Play AAB
+        env:
+          CYT_RELEASE_KEYSTORE: ${{ runner.temp }}/release.p12
         run: ./gradlew :app:assembleFullRelease :app:bundlePlayRelease :app:checkApkSizeRelease --console=plain
       - name: Name the files the way the site and the release notes do
         run: |
