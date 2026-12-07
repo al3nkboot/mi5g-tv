@@ -79,4 +79,34 @@ object Issue033 {
         ),
         home = HomeResolution(personsLauncher, listOf(HomeClaimant(personsLauncher, 0), HomeClaimant(fallbackHome, -1000))),
     )
+
+    // #3: "Brand: TCL, Model: BeyondTV, Device: BeyondTV, Android: 11 (SDK 30)", exact profile
+    // tcl-50ep680, and HOME answered to "an app you installed (not named)" at priority 0 while
+    // com.gathin.tvhome sat beside it at the same priority. Every probe ended "plan refused".
+    val beyondTvHome = Component(PackageName("com.gathin.tvhome"), ".MainActivity")
+    val beyondTvFallback = Component(PackageName("com.tcl.keycustomfunctionservice"), ".FallbackHome")
+
+    fun beyondTvFacts(): DeviceFacts = Samples.miTvFacts().copy(
+        brand = "TCL", manufacturer = "TCL", model = "BeyondTV", device = "BeyondTV", sdk = 30, release = "11",
+        fingerprint = "TCL/BeyondTV/BeyondTV:11/PPR1.180610.011/AR05:user/release-keys", hasGms = true,
+    )
+
+    val beyondTvSystem: List<String> = listOf(
+        "android", "com.android.systemui", "com.android.tv.settings", "com.android.vending", "com.android.providers.tv",
+        "com.google.android.gms", "com.google.android.gsf", "com.google.android.katniss", "com.google.android.apps.mediashell",
+        "com.google.android.feedback", "com.google.android.partnersetup", "com.google.android.play.games",
+        "com.google.android.youtube.tv", "com.tcl.tv", "com.netflix.ninja",
+        beyondTvHome.pkg.value, beyondTvFallback.pkg.value,
+    )
+
+    fun beyondTvSnapshot(reason: SnapshotReason = SnapshotReason.BASELINE): Snapshot = Samples.snapshot(
+        facts = beyondTvFacts(), reason = reason,
+        packages = beyondTvSystem.associate { PackageName(it) to system() } + mapOf(
+            personsLauncher.pkg to theirs("Projectivy Launcher"),
+        ),
+        home = HomeResolution(personsLauncher, listOf(
+            HomeClaimant(personsLauncher, 0), HomeClaimant(beyondTvHome, 0),
+            HomeClaimant(beyondTvFallback, -999), HomeClaimant(fallbackHome, -1000),
+        )),
+    )
 }

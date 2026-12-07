@@ -1305,6 +1305,36 @@ class SetupMachineTest {
         assertTrue(h.logLines.none { it.startsWith("setup: plan refused") }, h.logLines.joinToString("\n"))
     }
 
+    // Issue #3 (TCL BeyondTV, SDK 30, exact profile tcl-50ep680): HOME answered to a launcher the
+    // person installed while com.gathin.tvhome sat beside it at priority 0. 1.4.0 refused the whole
+    // plan on every probe, so the clean-up never ran. Now the plan comes back without the home
+    // screen, says why, and offers the switch as the person's own choice.
+    @Test fun issue3ATclBeyondTvWithAChangedHomeGetsTheCleanUpAndTheChoice() = runTest(timeout = 30.seconds) {
+        val h = Harness()
+        h.sessions.allowPromptFor[HOST] = "AB:CD:7F:2A"
+        h.prober.facts = tv.cleanyour.testing.fixtures.Issue033.beyondTvFacts()
+        h.prober.snapshotFor = { r -> tv.cleanyour.testing.fixtures.Issue033.beyondTvSnapshot(r) }
+        val source = tv.cleanyour.core.spec.BundledProfileSource()
+        h.profiles.resolver = { f, _ -> source.resolveNow(f) }
+        val planner = tv.cleanyour.core.planner.DefaultPlanner(h.clock, tv.cleanyour.testing.fixtures.FakeIdGen(), tv.cleanyour.core.ops.ShellRenderer(),
+            tv.cleanyour.testing.fixtures.FakeConfigTransport(), "2.7.0")
+        h.planner.respond = { request, snap -> planner.plan(request, snap, h.facts, emptyList()) }
+        val m = h.setup(backgroundScope)
+        toFound(h, m)
+        val found = assertIs<SetupState.Found>(m.state.value, h.logLines.joinToString("\n"))
+        assertEquals(HomeBlock.HOME_CHANGED, m.extras.value.homeBlock)
+        assertFalse(m.extras.value.homePossible)
+        assertTrue(m.extras.value.canForceHome, "a Home the person chose is offered as their own choice, not refused")
+        val setup = h.planner.requests.filterIsInstance<PlanRequest.Setup>().last()
+        val exact = assertIs<tv.cleanyour.core.spec.ProfileResolution.Exact>(setup.resolution)
+        assertEquals("tcl-50ep680", exact.profile.id)
+        assertFalse(setup.choices.installLauncher)
+        assertTrue(found.plan.sections.isEmpty())
+        assertTrue(found.plan.steps.any { it.op is Op.Disable }, "the clean-up still runs")
+        assertTrue(h.logLines.none { it.startsWith("setup: plan refused") }, h.logLines.joinToString("\n"))
+        assertTrue(h.logLines.any { it == "setup: home switch blocked HOME_CHANGED" }, h.logLines.joinToString("\n"))
+    }
+
     // Any refusal with the home screen in the plan falls back to the clean-up alone; a refusal of the
     // clean-up itself says so (not "the TV stopped answering").
     @Test fun aRefusedPlanFallsBackToTheCleanUpThenSaysWhy() = runTest(timeout = 30.seconds) {
