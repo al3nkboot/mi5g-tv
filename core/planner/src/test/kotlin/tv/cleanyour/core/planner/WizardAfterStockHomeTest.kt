@@ -2,6 +2,8 @@ package tv.cleanyour.core.planner
 
 import tv.cleanyour.core.model.EnabledState
 import tv.cleanyour.core.model.Op
+import tv.cleanyour.core.model.Profile
+import tv.cleanyour.core.model.Quirk
 import tv.cleanyour.core.model.Prior
 import tv.cleanyour.core.ops.UndoOrder
 import tv.cleanyour.core.planner.PlannerFixtures.change
@@ -40,6 +42,21 @@ class WizardAfterStockHomeTest {
             .map { (it as? Op.Enable)?.pkg ?: (it as Op.DefaultState).pkg }
         assertTrue(stock.pkg in enables && wizard in enables, enables.toString())
         assertTrue(enables.indexOf(stock.pkg) < enables.indexOf(wizard), enables.toString())
+    }
+
+    // RF-PROFILES-63 P11: the profiles that report the wizard's RecoveryActivity taking Home and
+    // crash-looping the TV there carry WIZARD_FIRST, and only those switch the wizard off first.
+    @Test fun theTakeoverSwitchesTheWizardOffFirstOnlyWhereTheProfilesSaySo() {
+        fun order(p: Profile): Pair<Int, Int> {
+            val ops = plan(PlannerFixtures.setup(profile = p)).steps.map { it.op }
+            return ops.indexOf(Op.Disable(wizard)) to ops.indexOf(Op.Disable(stock.pkg))
+        }
+        val plain = order(PlannerFixtures.profile(quirks = setOf(Quirk.HOME_TAKEOVER_SETUPWRAITH), setupWraith = wizard))
+        assertTrue(plain.first > plain.second, plain.toString())   // upstream #3578: launcherx first
+
+        val medatek = order(PlannerFixtures.profile(quirks = setOf(Quirk.HOME_TAKEOVER_SETUPWRAITH, Quirk.WIZARD_FIRST), setupWraith = wizard))
+        assertTrue(medatek.first < medatek.second, medatek.toString())
+        assertTrue(medatek.first >= 0 && medatek.second >= 0, medatek.toString())
     }
 
     @Test fun undoLeavesTheWizardOffWhenAStockHomeStaysOff() {

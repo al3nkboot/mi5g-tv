@@ -94,6 +94,17 @@ class ProfilesTest {
         assertTrue(g10.groups.none { g -> g.packages.any { it.name == KnownLaunchers.SETUPWRAITH } })
     }
 
+    // Issue #23 (MiTV-MOOQ0: a frozen, portrait screen and no way back): the Xiaomi home screen
+    // draws the TV itself, so on this model it is a choice, never one of the rows Simple switches off.
+    @Test fun theMooq0PatchWallIsAChoice() {
+        val mooq = profile("xiaomi-mitv-mooq0")
+        val groups = mooq.groups.associateBy { it.id }
+        val optional = groups.getValue("ads-optional")
+        assertEquals(GroupDefault.ASK, optional.default)
+        assertEquals(listOf("com.mitv.tvhome.atv"), optional.packages.map { it.name.value })
+        assertTrue(groups.getValue("ads").packages.none { it.name.value == "com.mitv.tvhome.atv" })
+    }
+
     @Test fun theReferenceTvProfile() {
         val mi = profile("xiaomi-mitv-axso0")
         assertEquals(listOf("MiTV-AXSO0"), mi.match.models)

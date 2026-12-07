@@ -3222,7 +3222,8 @@
       "setupWraith": "com.google.android.tungsten.setupwraith",
       "quirks": [
         "WIRELESS_DEBUG_PAIRING_REQUIRED",
-        "HOME_TAKEOVER_SETUPWRAITH"
+        "HOME_TAKEOVER_SETUPWRAITH",
+        "WIZARD_FIRST"
       ],
       "neverDisable": [
         "com.google.android.apps.mediashell",
@@ -5497,7 +5498,8 @@
       "liveTv": null,
       "setupWraith": "com.google.android.tungsten.setupwraith",
       "quirks": [
-        "HOME_TAKEOVER_SETUPWRAITH"
+        "HOME_TAKEOVER_SETUPWRAITH",
+        "WIZARD_FIRST"
       ],
       "neverDisable": [
         "com.jmgo.hippo",
@@ -17425,7 +17427,8 @@
       "liveTv": "com.vt.tv.tvcenter",
       "setupWraith": "com.google.android.tungsten.setupwraith",
       "quirks": [
-        "HOME_TAKEOVER_SETUPWRAITH"
+        "HOME_TAKEOVER_SETUPWRAITH",
+        "WIZARD_FIRST"
       ],
       "neverDisable": [
         "com.vt.tv.tvcenter",
@@ -17657,7 +17660,8 @@
       "liveTv": null,
       "setupWraith": "com.google.android.tungsten.setupwraith",
       "quirks": [
-        "HOME_TAKEOVER_SETUPWRAITH"
+        "HOME_TAKEOVER_SETUPWRAITH",
+        "WIZARD_FIRST"
       ],
       "neverDisable": [
         "com.sdt.projector.observer",
@@ -18583,7 +18587,8 @@
       "liveTv": null,
       "setupWraith": "com.google.android.tungsten.setupwraith",
       "quirks": [
-        "HOME_TAKEOVER_SETUPWRAITH"
+        "HOME_TAKEOVER_SETUPWRAITH",
+        "WIZARD_FIRST"
       ],
       "neverDisable": [
         "com.xiaomi.android.tvsetup.partnercustomizer",
@@ -19604,6 +19609,10 @@
           "category": "screensaver",
           "ask": false
         },
+        "com.mitv.tvhome.atv": {
+          "category": "ads",
+          "ask": true
+        },
         "com.google.android.backdrop": {
           "category": "screensaver",
           "ask": false
@@ -20267,7 +20276,8 @@
       "liveTv": "com.mitv.livetv",
       "setupWraith": "com.google.android.tungsten.setupwraith",
       "quirks": [
-        "HOME_TAKEOVER_SETUPWRAITH"
+        "HOME_TAKEOVER_SETUPWRAITH",
+        "WIZARD_FIRST"
       ],
       "neverDisable": [
         "mitv.service",
