@@ -317,8 +317,8 @@ internal fun ColumnScope.CustomiseContent(
     val custom = state.level == Level.CUSTOM
     val keptText = stringResource(R.string.customise_snackbar_kept)
     val offText = stringResource(R.string.customise_snackbar_off)
-    val locales = LocalConfiguration.current.locales
-    val locale = if (locales.isEmpty) Locale.getDefault() else locales[0]
+    // The configuration is the observable source of the app's locale; the locale list is never empty.
+    val locale = LocalConfiguration.current.locales[0]
     SheetHeader(
         stringResource(R.string.customise_title),
         trailing = rememberEmphasis(msg(R.string.customise_live, "total" to total, "off" to off), "$off"),
