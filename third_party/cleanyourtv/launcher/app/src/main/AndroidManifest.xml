@@ -46,6 +46,11 @@
     </queries>
 
     <uses-permission android:name="android.permission.READ_TV_LISTINGS" />
+    <!-- 2.7 (issue #48): Continue Watching reads Watch Next, which some vendor firmware gates behind the
+         TV provider's EPG permission. It is a system permission: declaring it is honest, and the row
+         falls back with a stated reason when it is not granted (ContinueWatching.reason). -->
+    <uses-permission android:name="com.android.providers.tv.permission.READ_EPG_DATA"
+        tools:ignore="ProtectedPermissions" />
     <!-- 2.4: Keep screen awake (CaffeineService). -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />

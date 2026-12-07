@@ -9,12 +9,27 @@ import androidx.tvprovider.media.tv.TvContractCompat;
 import java.util.*;
 /** Local TV provider data only; querying and displaying it is opt-in. */
 final class ContinueWatching {
- static final String KEY="mi5g_continue_watching";
+ static final String KEY = "mi5g_continue_watching";
+ /** Watch Next needs this on vendor firmware (issue #48); it is a system permission, so it can be
+  *  declared but not granted to us. When it is missing the row stays off and [status] says why. */
+ static final String EPG = "com.android.providers.tv.permission.READ_EPG_DATA";
+ /** What the last read produced, so Settings can name the reason instead of the row vanishing. */
+ static final int OK = 0, EMPTY = 1, REFUSED = 2;
+ private static volatile int lastStatus = EMPTY;
  static boolean enabled(Context c){return c.getSharedPreferences(Config.SETTINGS_NAME,Context.MODE_PRIVATE).getBoolean(KEY,false);}
  static final class Item {
   final String title,pkg,uri;final long position,duration;
   Item(String t,String p,String u,long pos,long dur){title=t;pkg=p;uri=u;position=pos;duration=dur;}
   int progress(){return position>0&&duration>position?(int)Math.max(1,Math.min(99,position*100.0/duration)):-1;}
+ }
+ /** The state to show in Settings: on and working, on but the provider shows nothing, or refused. */
+ static int status(Context c){return enabled(c)?lastStatus:EMPTY;}
+ static String reason(Context c){
+  switch(status(c)){
+   case OK: return "ok";
+   case REFUSED: return "refused";
+   default: return "empty";
+  }
  }
  static List<Item> dedupe(List<Item> items){
   LinkedHashMap<String,Item> unique=new LinkedHashMap<>();
@@ -22,19 +37,30 @@ final class ContinueWatching {
   return new ArrayList<>(unique.values());
  }
  static List<Item> read(Context c){
-  List<Item> items=new ArrayList<>();
+  List<Item> items=new ArrayList<>();boolean refused=false;
   for(Uri source:new Uri[]{TvContractCompat.WatchNextPrograms.CONTENT_URI,TvContractCompat.PreviewPrograms.CONTENT_URI}){
    try(Cursor cursor=c.getContentResolver().query(source,null,null,null,null)){
-    int n=0;while(cursor!=null&&n++<100&&cursor.moveToNext()){
-     String title=str(cursor,"title"),pkg=str(cursor,"package_name"),uri=str(cursor,"intent_uri");
-     if(!HomeLayout.validPackage(pkg)||title.isEmpty()||uri.isEmpty())continue;
-     long pos=num(cursor,"last_playback_position_millis"),dur=num(cursor,"duration_millis");
-     if(source.equals(TvContractCompat.PreviewPrograms.CONTENT_URI) && (pos<=0 || (dur>0&&pos>=dur)))continue;
-     items.add(new Item(title.substring(0,Math.min(512,title.length())),pkg,uri,pos,dur));
-    }
-   }catch(RuntimeException ignored){} // Provider may not exist or may refuse access on vendor firmware.
+    items.addAll(rows(cursor,source.equals(TvContractCompat.PreviewPrograms.CONTENT_URI)));
+   }catch(SecurityException denied){refused=true;}
+   catch(RuntimeException ignored){} // Provider may not exist on vendor firmware.
   }
-  List<Item> out=dedupe(items);return out.subList(0,Math.min(12,out.size()));
+  List<Item> out=dedupe(items);
+  lastStatus=!out.isEmpty()?OK:(refused?REFUSED:EMPTY);
+  return out.subList(0,Math.min(12,out.size()));
+ }
+ /** Watch Next rows become cards; a Preview row only counts while it is part-watched. */
+ static List<Item> rows(Cursor cursor,boolean preview){
+  List<Item> items=new ArrayList<>();
+  if(cursor==null)return items;
+  int n=0;
+  while(n++<100&&cursor.moveToNext()){
+   String title=str(cursor,"title"),pkg=str(cursor,"package_name"),uri=str(cursor,"intent_uri");
+   if(!HomeLayout.validPackage(pkg)||title.isEmpty()||uri.isEmpty())continue;
+   long pos=num(cursor,"last_playback_position_millis"),dur=num(cursor,"duration_millis");
+   if(preview&&(pos<=0||(dur>0&&pos>=dur)))continue;
+   items.add(new Item(title.substring(0,Math.min(512,title.length())),pkg,uri,pos,dur));
+  }
+  return items;
  }
  private static String str(Cursor c,String key){int i=c.getColumnIndex(key);return i<0||c.isNull(i)?"":c.getString(i);}
  private static long num(Cursor c,String key){int i=c.getColumnIndex(key);return i<0||c.isNull(i)?0:c.getLong(i);}

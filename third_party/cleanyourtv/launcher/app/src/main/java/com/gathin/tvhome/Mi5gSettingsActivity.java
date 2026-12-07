@@ -77,7 +77,7 @@ public final class Mi5gSettingsActivity extends Activity {
                     try{startActivity(new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS));}catch(RuntimeException ignored){} build();
                 }).show();
         });
-        Rows.add(this,rows,R.drawable.ic_play,getString(R.string.mi5g_continue_watching),onOff(ContinueWatching.enabled(this)),()->{
+        Rows.add(this,rows,R.drawable.ic_play,getString(R.string.mi5g_continue_watching),continueSubtitle(),()->{
             if(!ContinueWatching.enabled(this) && checkSelfPermission("android.permission.READ_TV_LISTINGS")!=android.content.pm.PackageManager.PERMISSION_GRANTED){requestPermissions(new String[]{"android.permission.READ_TV_LISTINGS"},61);}
             else {getSharedPreferences(Config.SETTINGS_NAME,MODE_PRIVATE).edit().putBoolean(ContinueWatching.KEY,!ContinueWatching.enabled(this)).apply();build();}
         });
@@ -219,6 +219,16 @@ public final class Mi5gSettingsActivity extends Activity {
         if(request==61){boolean granted=grants.length>0&&grants[0]==android.content.pm.PackageManager.PERMISSION_GRANTED;
             getSharedPreferences(Config.SETTINGS_NAME,MODE_PRIVATE).edit().putBoolean(ContinueWatching.KEY,granted).apply();
             if(!granted)android.widget.Toast.makeText(this,R.string.mi5g_continue_permission,android.widget.Toast.LENGTH_LONG).show();build();}
+    }
+
+    /** 2.7: on/off, and when it is on but shows nothing, the reason instead of an empty row. */
+    private String continueSubtitle() {
+        if (!ContinueWatching.enabled(this)) return getString(R.string.mi5g_off);
+        switch (ContinueWatching.reason(this)) {
+            case "ok": return getString(R.string.mi5g_on);
+            case "refused": return getString(R.string.mi5g_cw_refused);
+            default: return getString(R.string.mi5g_cw_empty);
+        }
     }
 
     private String quietLabel() {
