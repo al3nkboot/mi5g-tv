@@ -8,6 +8,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import tv.cleanyour.adb.session.AdbSessionManager
 import tv.cleanyour.android.platform.AndroidCredentialGate
 import tv.cleanyour.android.platform.BundledAssets
@@ -53,6 +54,9 @@ import tv.cleanyour.core.flows.ScreenLock
 import tv.cleanyour.core.flows.SecureIdGen
 import tv.cleanyour.core.flows.SessionEnd
 import tv.cleanyour.core.flows.FlowLog
+import tv.cleanyour.core.flows.PairingGateway
+import tv.cleanyour.android.platform.AndroidPairingTls
+import tv.mi5g.adb.pairing.PairingClient
 import tv.cleanyour.core.flows.SetupDeps
 import tv.cleanyour.core.flows.SetupMachine
 import tv.cleanyour.core.flows.SetupStart
@@ -201,6 +205,12 @@ class AppGraph(context: Context, val appVersion: String = versionOf(context), va
         curtainPin = curtainPin,   // RFC-CURTAIN-1
         store = store.rules,       // STORES-PLAN 1
         homeDecisions = homeDecisions,   // 0.3.2 B1
+        // S2x: the phone pairs with the TV code over TLS, then connects on the connect port. The
+        // public key line is the app's own ADB key, so the TV remembers it after pairing.
+        pairing = PairingGateway { host, port, code ->
+            val keyLine = signer.get().publicKeyLine
+            withContext(Dispatchers.IO) { PairingClient(AndroidPairingTls(app)).pair(host, port, code, keyLine) }
+        },
     )
 
     val manageDeps = ManageDeps(
