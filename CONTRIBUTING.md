@@ -31,8 +31,25 @@ it the build stops and tells you to run `git submodule update --init`.
 | `./gradlew :app:assembleFullRelease :app:bundlePlayRelease :app:checkApkSizeRelease` | the release APK (full) and AAB (play) through R8, and the 8 MB size gate on both flavours |
 | `python3 -m unittest discover -s scripts/tests -p 'test_*.py'` | the tests of the release and redaction scripts |
 
-CI (`.github/workflows/pr.yml`) runs all of these on every push and pull request; please run at
-least `check` before opening one.
+CI (`.github/workflows/pr.yml`) runs `check`, the script tests and `:app:assembleDebug` on every push
+and pull request; please run at least `check` before opening one. `verifyRoborazziDebug` stays a local
+check: its goldens were recorded with one machine's fonts.
+
+`.github/workflows/release.yml` runs on a `v*` tag: it checks that the tag matches `versionName`,
+builds the full release APK and the Play AAB, and keeps them with their `SHA256SUMS` as artifacts of
+the run, then attaches them to the GitHub release of the tag. It signs only when these repository
+secrets are set, and stays a plain unsigned build when they are not:
+
+| Secret | What |
+| :- | :- |
+| `CYT_RELEASE_KEYSTORE_BASE64` | the release keystore (PKCS#12), base64 |
+| `CYT_RELEASE_KEYSTORE_PASSWORD` | its store password |
+| `CYT_RELEASE_KEY_ALIAS` | the key alias inside it |
+| `CYT_RELEASE_KEY_PASSWORD` | that key's password, if it differs |
+
+The values are never in the repository, and the file is written outside the checkout and gone with
+the runner. Without the secrets, the signed release is still made on the forge by
+`scripts/release-on-forge.sh`.
 
 ### Store flavours
 

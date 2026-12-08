@@ -1,0 +1,22 @@
+# MECOOL LEAP-S1 (SkyworthDigital, model LEAP-S1, device LAS, SDK 34, Android TV Leanback).
+# Facts from the TV report in issue #5: MECOOL/HP4035-Mecool/LAS:14/UKG3.240613.001/C1.4.1_20251218:user/release-keys
+# Google Play services: yes. Stock launcher: com.google.android.tvlauncher.
+# Only the packages every Android TV image carries are listed: nothing here was read off this box,
+# so nothing vendor-specific is switched off until a report names it.
+
+# Content, ads and recommendation rows
+com.google.android.tvrecommendations                # Home screen recommendation ad service
+com.google.android.leanbacklauncher.recommendations # Leanback recommendation rows
+
+# Telemetry and analytics
+com.google.android.feedback                         # Google feedback agent
+com.google.android.tv.bugreportsender               # Bug report uploader
+com.google.android.partnersetup                     # Partner attribution service
+
+# Preloaded apps
+com.google.android.play.games                       # Google Play Games
+com.google.android.music                            # Google Play Music (discontinued)
+com.google.android.videos                           # Google Play Movies & TV
+
+# Retail demo mode (optional)
+fusion.android.tv.demo                              # In-store retail demo app

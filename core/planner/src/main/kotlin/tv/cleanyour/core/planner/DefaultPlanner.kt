@@ -490,8 +490,15 @@ class DefaultPlanner(
             step(Op.StartActivity(launcher, wait = true), null, GROUP_HOME, "Starting the new home screen", FailurePolicy.CONTINUE)
             step(Op.Mkdir(RemoteDir.TMP), null, GROUP_HOME, "Preparing the safety timer", FailurePolicy.CONTINUE)
             val from = step(Op.ArmHomeWatchdog(stock, watchdogSeconds, token), null, GROUP_HOME, "Arming the safety timer", FailurePolicy.STOP_AND_ROLLBACK)
+            // RF-PROFILES-63 P11: on the profiles whose own report says so (WIZARD_FIRST), the wizard
+            // goes off first. Its RecoveryActivity claims Home at a higher priority than the stock
+            // launcher, so switching the launcher off first leaves Home on that activity, which
+            // restarts itself and can crash-loop the TV (afmu0, xiaomi-tv-a-pro-2026). Everywhere else
+            // the stock launcher goes first, as upstream #3578 decided.
+            val wizardFirst = wizard != null && profile != null && Quirk.WIZARD_FIRST in profile.quirks
+            if (wizardFirst) disable(wizard, GROUP_HOME, profile, FailurePolicy.STOP_AND_ROLLBACK, NARRATION_WIZARD)
             if (!keepStockEnabled) disable(stock.pkg, GROUP_HOME, profile, FailurePolicy.STOP_AND_ROLLBACK, "Switching off the TV's own home screen")
-            if (wizard != null) disable(wizard, GROUP_HOME, profile, FailurePolicy.STOP_AND_ROLLBACK, NARRATION_WIZARD)
+            if (wizard != null && !wizardFirst) disable(wizard, GROUP_HOME, profile, FailurePolicy.STOP_AND_ROLLBACK, NARRATION_WIZARD)
             step(Op.SetHome(launcher), Prior(home = snapshot.home.resolved), GROUP_HOME, "Making the new home screen the default", FailurePolicy.STOP_AND_ROLLBACK)
             val to = step(Op.VerifyHome(launcher), null, GROUP_HOME, "Checking the home screen", FailurePolicy.STOP_AND_ROLLBACK)
             step(Op.ConfirmHome(token), null, GROUP_HOME, "Confirming the new home screen", FailurePolicy.CONTINUE)
@@ -711,7 +718,12 @@ class DefaultPlanner(
                         if (pkg !in ourApps || !installed(pkg)) continue
                         if (pkg == launcher.pkg && !removeLauncher) continue
                         if (pkg == launcher.pkg && snapshot.home.resolved == launcher && (originalHome == null || originalHome == launcher)) {
-                            refuse("the new home screen is still in charge; the TV's own home screen must come back first"); continue
+                            // Issue #23: our home screen is still the TV's, and no record says which one it
+                            // had, so removing ours would leave the TV with nothing to start. Keep it and
+                            // go on: refusing the whole plan is what left that TV stuck with no way back,
+                            // when putting every other package, setting and file back was still possible.
+                            keepNames = (keepNames + name(pkg)).distinct()
+                            continue
                         }
                         step(Op.Uninstall(pkg), Prior(present = true), GROUP_UNDO, "Removing ${name(pkg)} from the TV", FailurePolicy.CONTINUE)
                     }

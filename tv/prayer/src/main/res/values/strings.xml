@@ -16,4 +16,7 @@
     <string name="connecting">جارٍ الاتصال: %1$s</string>
     <string name="playing">يُبث الآن: %1$s</string>
     <string name="stream_error">تعذّر تشغيل البث</string>
+    <string name="adhkar">Adhkar</string>
+    <string name="adhkar_source">Verbatim from Hisn al-Muslim, with the reference each one carries.</string>
+    <string name="adhkar_empty">The adhkar file could not be read.</string>
 </resources>

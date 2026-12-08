@@ -25,7 +25,7 @@ class ProfilesTest {
 
     @Test fun everyConvertedUpstreamExampleParsesWithCuratedMetadata() {
         assertEquals(504, upstream.size)   // pinned upstream v3.6.0; the Mi5G lists live in core/spec/mi5g-examples
-        assertEquals(275, examples.size)
+        assertEquals(283, examples.size)
         for (e in examples) {
             val profile = DebloatTxtParser.parse(e.debloatTxt, e.folder)
             assertEquals(e.folder, profile.id)
@@ -61,7 +61,7 @@ class ProfilesTest {
     @Test fun theUnconvertedListIsPinnedToTheSubmodule() {
         val meta = ProfileMeta.decode(File(Fixtures.repoRoot, "core/spec/src/main/resources/tv/cleanyour/core/spec/profile-meta.json").readText())
         assertEquals(upstream.map { it.folder }.filter { it !in meta.profiles }.toSet(), unconverted)
-        assertEquals(238, unconverted.size)
+        assertEquals(235, unconverted.size)
         val listed = unconvertedFile.readLines().filter { it.isNotBlank() && !it.startsWith("#") }
         assertEquals(listed.sorted(), listed, "one folder per line, sorted")
         assertTrue('\u2014' !in unconvertedFile.readText() && "-".repeat(2) !in unconvertedFile.readText())
@@ -92,6 +92,17 @@ class ProfilesTest {
         assertEquals(KnownLaunchers.SETUPWRAITH, g10.setupWraith)
         assertTrue(Quirk.HOME_TAKEOVER_SETUPWRAITH in g10.quirks)
         assertTrue(g10.groups.none { g -> g.packages.any { it.name == KnownLaunchers.SETUPWRAITH } })
+    }
+
+    // Issue #23 (MiTV-MOOQ0: a frozen, portrait screen and no way back): the Xiaomi home screen
+    // draws the TV itself, so on this model it is a choice, never one of the rows Simple switches off.
+    @Test fun theMooq0PatchWallIsAChoice() {
+        val mooq = profile("xiaomi-mitv-mooq0")
+        val groups = mooq.groups.associateBy { it.id }
+        val optional = groups.getValue("ads-optional")
+        assertEquals(GroupDefault.ASK, optional.default)
+        assertEquals(listOf("com.mitv.tvhome.atv"), optional.packages.map { it.name.value })
+        assertTrue(groups.getValue("ads").packages.none { it.name.value == "com.mitv.tvhome.atv" })
     }
 
     @Test fun theReferenceTvProfile() {

@@ -1,0 +1,58 @@
+{
+  "header": {
+    "competitions": [
+      {
+        "competitors": [
+          { "homeAway": "home", "team": { "id": "86", "displayName": "Real Madrid" }, "score": "2" },
+          { "homeAway": "away", "team": { "id": "83", "displayName": "Barcelona" }, "score": "1" }
+        ]
+      }
+    ]
+  },
+  "rosters": [
+    {
+      "team": { "id": "86", "displayName": "Real Madrid" },
+      "roster": [
+        {
+          "athlete": {
+            "id": "1", "displayName": "Vinícius Júnior", "jersey": "7",
+            "position": { "abbreviation": "LW" },
+            "headshot": { "href": "https://a.espncdn.com/i/headshots/soccer/players/full/1.png" }
+          },
+          "stats": [
+            { "name": "rating", "displayValue": "8.4" },
+            { "name": "totalGoals", "displayValue": "1" },
+            { "name": "shotsOnTarget", "displayValue": "3" }
+          ]
+        },
+        {
+          "athlete": { "id": "2", "displayName": "Jude Bellingham", "jersey": "5", "position": { "abbreviation": "CM" } },
+          "stats": [ { "name": "rating", "displayValue": "7.2" } ]
+        }
+      ]
+    },
+    {
+      "team": { "id": "83", "displayName": "Barcelona" },
+      "roster": [
+        {
+          "athlete": { "id": "3", "displayName": "Lamine Yamal", "jersey": "10", "position": { "abbreviation": "RW" } },
+          "stats": [ { "name": "rating", "displayValue": "7.9" } ]
+        }
+      ]
+    }
+  ],
+  "commentary": [
+    { "time": { "displayValue": "90'" }, "text": "صافرة النهاية." },
+    { "time": { "displayValue": "67'" }, "play": { "text": "هدف لريال مدريد." } },
+    { "time": { "displayValue": "66'" }, "text": "  " }
+  ],
+  "keyEvents": [
+    { "type": { "text": "Red Card" }, "team": { "id": "83" }, "clock": { "displayValue": "71'" } },
+    { "type": { "text": "Yellow Card" }, "team": { "id": "86" }, "clock": { "displayValue": "30'" } },
+    { "type": { "text": "Goal" }, "team": { "id": "86" }, "clock": { "displayValue": "12'" } }
+  ],
+  "headToHeadGames": [
+    { "seasonYear": 2025, "homeTeamId": "83", "awayTeamId": "86", "homeTeamScore": "1", "awayTeamScore": "3" },
+    { "seasonYear": 2024, "homeTeamId": "86", "awayTeamId": "83", "homeTeamScore": "2", "awayTeamScore": "2" }
+  ]
+}

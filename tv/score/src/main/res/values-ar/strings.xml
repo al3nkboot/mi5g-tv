@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">Mi5G Score</string>
     <!-- Mi5G 2.4 (M6) -->
     <string name="score_tab_tournaments">🏆 البطولات الكبرى</string>
     <string name="score_tournaments_head">🏆 كأس العالم والبطولات القارية وبطولات الأندية الكبرى: الجولة الحالية أو القادمة</string>

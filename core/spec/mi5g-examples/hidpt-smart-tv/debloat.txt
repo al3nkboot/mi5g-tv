@@ -1,0 +1,22 @@
+# HiDPT SMART_TV (Hi3751V350, SDK 31, the maker's own launcher com.cvte.tv.launcher.mars).
+# Facts from the TV report in issue #27: HiDPT/.../SMART_TV:12, stock home is the CVTE launcher at
+# priority 0, Android TV (Leanback) recommendation rows are present.
+# Only the packages every Android TV image carries are listed. The CVTE launcher is the TV's own home
+# screen and is never in this list.
+
+# Content, ads and recommendation rows
+com.google.android.tvrecommendations                # Home screen recommendation ad service
+com.google.android.leanbacklauncher.recommendations # Leanback recommendation rows
+
+# Telemetry and analytics
+com.google.android.feedback                         # Google feedback agent
+com.google.android.tv.bugreportsender               # Bug report uploader
+com.google.android.partnersetup                     # Partner attribution service
+
+# Preloaded apps
+com.google.android.play.games                       # Google Play Games
+com.google.android.music                            # Google Play Music (discontinued)
+com.google.android.videos                           # Google Play Movies & TV
+
+# Retail demo mode (optional)
+fusion.android.tv.demo                              # In-store retail demo app

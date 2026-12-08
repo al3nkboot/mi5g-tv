@@ -1,15 +1,22 @@
 package com.midroid.mi5gtv.matches;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import java.util.ArrayList;
 import java.util.List;
+import org.json.JSONArray;
 
-/** One match: goals, cards and substitutions, then the team statistics. */
+/**
+ * One match: the score with its red cards, the man of the match, both line-ups with photos, the
+ * commentary, the previous meetings, then goals, cards, substitutions and the team statistics.
+ */
 public class MatchActivity extends Activity {
     private final Handler main = new Handler(Looper.getMainLooper());
     private LinearLayout body;
@@ -35,33 +42,152 @@ public class MatchActivity extends Activity {
         if (slug == null || event == null || !slug.matches("[a-z0-9.]+") || !event.matches("\\d+")) { finish(); return; }
         new Thread(() -> {
             String json = Espn.get(Espn.SITE + slug + "/summary?event=" + event);
-            main.post(() -> show(json == null ? null : Espn.keyEvents(json), json == null ? null : Espn.stats(json)));
+            if (json == null) { main.post(() -> status.setText("لا يوجد اتصال بالإنترنت")); return; }
+            Loaded l = new Loaded();
+            l.live = Football.fromSummary(json);
+            l.red = Details.redCards(json);
+            l.events = Espn.keyEvents(json);
+            l.stats = Espn.stats(json);
+            l.squad = Details.rosters(json);
+            l.motm = Details.manOfTheMatch(json);
+            l.commentary = Details.commentary(json);
+            l.headToHead = Details.headToHead(json);
+            main.post(() -> show(l));
         }).start();
     }
 
-    void show(List<String> events, List<String[]> stats) {
+    static final class Loaded {
+        Football.Live live;
+        int[] red = new int[2];
+        List<String> events = new ArrayList<>(), commentary = new ArrayList<>(), headToHead = new ArrayList<>();
+        List<String[]> stats = new ArrayList<>();
+        List<Details.Player> squad = new ArrayList<>();
+        Details.Player motm;
+    }
+
+    void show(Loaded l) {
         body.removeAllViews();
-        if (events == null) { status.setText("لا يوجد اتصال بالإنترنت"); return; }
-        status.setText(events.isEmpty() && stats.isEmpty() ? "لا توجد تفاصيل لهذه المباراة بعد" : "");
-        if (!events.isEmpty()) body.addView(Screens.text(this, "أحداث المباراة", 19, 0xFFD4AF37, true));
-        for (String e : events) {
+        boolean empty = l.events.isEmpty() && l.stats.isEmpty() && l.squad.isEmpty()
+                && l.commentary.isEmpty() && l.headToHead.isEmpty();
+        status.setText(empty ? "لا توجد تفاصيل لهذه المباراة بعد" : "");
+
+        addScore(l);
+        addManOfTheMatch(l.motm);
+        addSquad(l.squad, l.motm);
+        section("التعليق", l.commentary);
+        section("المواجهات السابقة", l.headToHead);
+
+        if (!l.events.isEmpty()) body.addView(head("أحداث المباراة"));
+        for (String e : l.events) {
             TextView t = Screens.text(this, e, 17, 0xFFFFFFFF, false);
             t.setPadding(Screens.dp(this, 14), Screens.dp(this, 6), Screens.dp(this, 14), Screens.dp(this, 6));
             Screens.focusable(t);
             body.addView(t, gap());
         }
-        if (!stats.isEmpty()) {
-            TextView h = Screens.text(this, "الإحصائيات", 19, 0xFFD4AF37, true);
-            h.setPadding(0, Screens.dp(this, 14), 0, 0);
-            body.addView(h);
-        }
-        for (String[] s : stats) {
-            LinearLayout r = Screens.row(this, new String[]{s[1], s[0], s[2]}, new float[]{1, 2, 1}, 0xFFFFFFFF, false);
+        if (!l.stats.isEmpty()) body.addView(head("الإحصائيات"));
+        for (String[] s : l.stats) {
+            LinearLayout r = Screens.row(this, new String[] {s[1], s[0], s[2]}, new float[] {1, 2, 1}, 0xFFFFFFFF, false);
             Screens.focusable(r);
             body.addView(r, gap());
         }
         if (actions.getChildCount() > 0) actions.getChildAt(0).requestFocus();
-        else if (body.getChildCount() > 1) body.getChildAt(1).requestFocus();
+        else if (body.getChildCount() > 0) body.getChildAt(0).requestFocus();
+    }
+
+    /** The score, with one red-card count on each side when a side went a man down. */
+    private void addScore(Loaded l) {
+        if (l.live == null) return;
+        String score;
+        if ("pre".equals(l.live.state)) score = l.live.home + " × " + l.live.away;
+        else score = l.live.home + "  " + l.live.homeScore + " - " + l.live.awayScore + "  " + l.live.away;
+        if ("in".equals(l.live.state) && !l.live.clock.isEmpty()) score = score + "   " + l.live.clock;
+        if (l.red[0] > 0) score = score + "   🟥" + l.red[0] + " " + l.live.home;
+        if (l.red[1] > 0) score = score + "   🟥" + l.red[1] + " " + l.live.away;
+        TextView t = Screens.text(this, score, 22, 0xFFFFFFFF, true);
+        t.setPadding(Screens.dp(this, 14), Screens.dp(this, 6), Screens.dp(this, 14), Screens.dp(this, 10));
+        body.addView(t);
+    }
+
+    private void addManOfTheMatch(Details.Player p) {
+        if (p == null) return;
+        body.addView(head("⭐ لاعب المباراة"));
+        body.addView(playerRow(p, true), gap());
+    }
+
+    /** Both line-ups under their team names, the man of the match marked where he appears. */
+    private void addSquad(List<Details.Player> squad, Details.Player motm) {
+        if (squad.isEmpty()) return;
+        body.addView(head("التشكيلتان"));
+        String team = null;
+        for (Details.Player p : squad) {
+            if (!p.team.equals(team)) {
+                team = p.team;
+                TextView t = Screens.text(this, team, 17, 0xFFD4AF37, true);
+                t.setPadding(0, Screens.dp(this, 10), 0, Screens.dp(this, 2));
+                body.addView(t);
+            }
+            boolean star = motm != null && !motm.name.isEmpty() && motm.name.equals(p.name);
+            body.addView(playerRow(p, star), gap());
+        }
+    }
+
+    private LinearLayout playerRow(Details.Player p, boolean star) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setFocusable(true);
+        row.setClickable(true);
+        row.setPadding(Screens.dp(this, 12), Screens.dp(this, 4), Screens.dp(this, 12), Screens.dp(this, 4));
+        int px = Screens.dp(this, 40);
+        ImageView photo = new ImageView(this);
+        photo.setTag(p.photo);
+        photo.setBackground(Screens.round(this, 0x22FFFFFF, 0));
+        row.addView(photo, new LinearLayout.LayoutParams(px, px));
+        Photos.into(photo, p.photo, 96);
+        LinearLayout texts = new LinearLayout(this);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        texts.setPadding(Screens.dp(this, 12), 0, 0, 0);
+        texts.addView(Screens.text(this, (star ? "⭐ " : "") + p.line(), 16, 0xFFFFFFFF, star));
+        String tail = p.ratingText();
+        if (!tail.isEmpty()) {
+            texts.addView(Screens.text(this, "التقييم  " + tail, 14, 0xFFD4AF37, false));
+        }
+        row.addView(texts, new LinearLayout.LayoutParams(0, -2, 1f));
+        row.setOnClickListener(v -> openPlayer(p, star));
+        Screens.focusable(row);
+        return row;
+    }
+
+    private void openPlayer(Details.Player p, boolean star) {
+        Intent in = new Intent(this, PlayerActivity.class);
+        in.putExtra("name", p.name).putExtra("team", p.team).putExtra("jersey", p.jersey)
+                .putExtra("position", p.position).putExtra("photo", p.photo)
+                .putExtra("rating", p.ratingText()).putExtra("motm", star);
+        JSONArray stats = new JSONArray();
+        for (String[] s : p.stats) {
+            JSONArray pair = new JSONArray();
+            pair.put(s[0]);
+            pair.put(s[1]);
+            stats.put(pair);
+        }
+        in.putExtra("stats", stats.toString());
+        startActivity(in);
+    }
+
+    private void section(String title, List<String> lines) {
+        if (lines.isEmpty()) return;
+        body.addView(head(title));
+        for (String line : lines) {
+            TextView t = Screens.text(this, line, 16, 0xFFFFFFFF, false);
+            t.setPadding(Screens.dp(this, 14), Screens.dp(this, 5), Screens.dp(this, 14), Screens.dp(this, 5));
+            Screens.focusable(t);
+            body.addView(t, gap());
+        }
+    }
+
+    private TextView head(String title) {
+        TextView h = Screens.text(this, title, 19, 0xFFD4AF37, true);
+        h.setPadding(0, Screens.dp(this, 14), 0, Screens.dp(this, 4));
+        return h;
     }
 
     /** M6: remind me before kick-off (upcoming matches) and pin the score in a corner over any app (not finished). */

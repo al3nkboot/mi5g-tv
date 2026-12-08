@@ -37,6 +37,7 @@
             <meta-data android:name="cleanyourtv.card" android:resource="@xml/card" />
         </activity>
         <activity android:name=".MatchActivity" android:exported="false" />
+        <activity android:name=".PlayerActivity" android:exported="false" />
         <activity android:name=".StandingsActivity" android:exported="false" />
         <service android:name=".CornerService" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Live score corner card and kick-off reminder" />

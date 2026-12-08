@@ -54,6 +54,7 @@ androidx-profileinstaller = { module = "androidx.profileinstaller:profileinstall
 okio = { module = "com.squareup.okio:okio", version.ref = "okio" }
 bouncycastle-bcprov = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "bouncycastle" }
 conscrypt-openjdk = { module = "org.conscrypt:conscrypt-openjdk-uber", version.ref = "conscrypt" }
+conscrypt-android = { module = "org.conscrypt:conscrypt-android", version.ref = "conscrypt" }
 androidx-datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastore" }
 
 junit4 = { module = "junit:junit", version.ref = "junit4" }

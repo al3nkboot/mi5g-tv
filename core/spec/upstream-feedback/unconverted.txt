@@ -70,7 +70,6 @@ metz-43mub8000    # held back: no model/device key, a key another profile alread
 motorola-mt4310    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
 motorola-swtv-24ae-4k    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
 next-start-pro-4k    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
-nokia-atv-r2    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
 nokia-r4    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
 nokia-streaming-box-8000    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
 nokia-streaming-box-8010    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
@@ -229,12 +228,10 @@ xgimi-mogo-4-laser    # held back: no model/device key, a key another profile al
 xgimi-vibe-one    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
 xiaomi-mi-box-3    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
 xiaomi-mi-box-4s-pro-frozen    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
-xiaomi-mi-box-s-android12    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
 xiaomi-mitv-afmu1
 xiaomi-mitv-astp0    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
 xiaomi-mitv-axfr0    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
 xiaomi-mitv-axso2-android11
-xiaomi-mitv-ayfr0
 xiaomi-mitv-mftr0    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
 xiaomi-mitv-mooq2    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
 xiaomi-mitv-moor0    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header

@@ -1,0 +1,60 @@
+name: pr
+
+# Every push to main and every pull request: the same checks CONTRIBUTING.md asks for, on JDK 21, with
+# no key and no credential. The debug APKs are kept as artifacts for a look on a TV.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Module rules, unit tests, lint and the pin checks
+        run: ./gradlew check --console=plain
+      # The screenshot goldens carry the fonts of the machine that recorded them, so they are not a
+      # gate here: `./gradlew verifyRoborazziDebug` is the local check CONTRIBUTING.md asks for before
+      # a pull request that changes a screen, and the compare images land in build/outputs/roborazzi.
+      - name: The release and redaction scripts
+        run: python3 -m unittest discover -s scripts/tests -p 'test_*.py'
+
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Debug APKs of both store flavours
+        run: ./gradlew :app:assembleDebug --console=plain
+      - uses: actions/upload-artifact@v4
+        with:
+          name: debug-apks
+          path: |
+            app/build/outputs/apk/full/debug/*.apk
+            app/build/outputs/apk/play/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14

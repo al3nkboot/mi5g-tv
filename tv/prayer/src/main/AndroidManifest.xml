@@ -36,6 +36,7 @@
             <meta-data android:name="cleanyourtv.card" android:resource="@xml/card" />
         </activity>
         <activity android:name=".RadioActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".AdhkarActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity
             android:name=".AdhanActivity"
             android:exported="false"

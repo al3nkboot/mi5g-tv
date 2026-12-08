@@ -18,7 +18,7 @@ import static org.junit.Assert.*;
 public class Mi5g23ScreensTest {
  static void save(Activity a,String name)throws Exception{
   Mi5gScreensTest.save(a.getWindow().getDecorView(),name);
-  File out=new File("/workspace/mi5g-tv-shots/v230");out.mkdirs();
+  File out=new File("build/screens/v2.3");out.mkdirs();
   Files.copy(new File(Mi5gScreensTest.OUT,name+".png").toPath(),new File(out,name+".png").toPath(),StandardCopyOption.REPLACE_EXISTING);
  }
  static View find(View v,String text){

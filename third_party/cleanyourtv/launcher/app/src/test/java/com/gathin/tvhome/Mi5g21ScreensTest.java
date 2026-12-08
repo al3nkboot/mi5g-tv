@@ -15,7 +15,7 @@ import org.robolectric.annotation.GraphicsMode;
 public class Mi5g21ScreensTest {
  static void save(Activity a,String name)throws Exception{
   Mi5gScreensTest.save(a.getWindow().getDecorView(),name);
-  File out=new File("/workspace/out/mi5g-tv-2.1/screens");out.mkdirs();
+  File out=new File("build/screens/v2.1");out.mkdirs();
   Files.copy(new File(Mi5gScreensTest.OUT,name+".png").toPath(),new File(out,name+".png").toPath(),StandardCopyOption.REPLACE_EXISTING);
  }
  @Test public void deviceOn()throws Exception{MainActivity a=Robolectric.buildActivity(MainActivity.class).setup().get();View card=a.showDeviceOnForTest("جهاز الألعاب","HDMI 2");Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(300));card.animate().cancel();card.setAlpha(1f);save(a,"device_on_card_ar");a.finish();}

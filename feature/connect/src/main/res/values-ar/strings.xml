@@ -131,7 +131,7 @@
 
     <!-- S2x Pairing needed (D9). -->
     <string name="pairing_title">يحتاج هذا التلفاز إلى رمز إقران</string>
-    <string name="pairing_body">أدخل منفذ الإقران ورمز الإقران المكوّن من 6 أرقام المعروضين على شاشة التلفاز الآن، أو نفّذ أمر الإقران السريع عبر LADB / Bugjaeger / الحاسوب لتفعيل المنفذ 5555 والاتصال فورًا.</string>
+    <string name="pairing_body">أدخل منفذ الإقران ورمز الإقران المكوّن من ٦ أرقام المعروضين على شاشة التلفاز، ثم اضغط اتصال. يتولى التطبيق إقران الهاتف بالتلفاز.</string>
     <string name="pairing_show_steps">اعرض خطوات الحاسوب</string>
     <string name="pairing_steps_title">الإقران مرة واحدة من الحاسوب</string>
     <string name="pairing_steps_intro">على التلفاز، افتح خيارات المطور (Developer options) &gt; تصحيح الأخطاء اللاسلكي (Wireless debugging) &gt; إقران جهاز برمز الإقران (Pair device with pairing code). ثم نفّذ هذه الأوامر الثلاثة على الحاسوب واحدًا تلو الآخر.</string>
@@ -170,7 +170,10 @@
 
     <string name="pairing_port_label">منفذ الإقران (مثل 37123)</string>
     <string name="pairing_code_label">رمز الإقران من 6 أرقام</string>
-    <string name="pairing_connect_now">اتصال بالتلفاز الآن بعد الإقران (منفذ 5555)</string>
+    <string name="pairing_error_wrong_code">رمز الإقران غير صحيح. تحقق من الرمز على شاشة التلفاز وحاول مرة أخرى.</string>
+    <string name="pairing_error_unreachable">تعذّر الوصول إلى التلفاز على هذا المنفذ. تأكد من تفعيل تصحيح الأخطاء اللاسلكي وحاول مرة أخرى.</string>
+    <string name="pairing_error_timeout">لم يكتمل الإقران. تأكد أن الرمز والمنفذ صحيحان ثم حاول مرة أخرى.</string>
+    <string name="pairing_connect_now">إقران واتصال بالتلفاز الآن (منفذ 5555)</string>
     <string name="door_tizen_webos_btn">شاشات سامسونج Tizen و LG webOS (حجب الإعلانات + ريموت Wi-Fi)</string>
     <string name="door_tizen_webos_title">حجب الإعلانات على سامسونج Tizen و LG webOS</string>
     <string name="door_tizen_webos_body">تايزن و webOS لا يقبلان تنظيف ADB: هذا دليل فقط، بلا تعطيل ولا حذف ولا وحدات. إن كان جهاز أندرويد على HDMI فأضفه كتلفاز مستقل وخطته لا تُمس.

@@ -40,7 +40,17 @@ public class ScoreScreensTest {
                 .putExtra("title", "ليفربول 0 - 1 آرسنال").putExtra("league", "الدوري الإنجليزي");
         MatchActivity a = Robolectric.buildActivity(MatchActivity.class, i).setup().get();
         String j = EspnTest.res("summary.json");
-        a.show(Espn.keyEvents(j), Espn.stats(j));
+        MatchActivity.Loaded l = new MatchActivity.Loaded();
+        l.events = Espn.keyEvents(j);
+        l.stats = Espn.stats(j);
+        String d = EspnTest.res("summary-details.json");
+        l.live = Football.fromSummary(d);
+        l.red = Details.redCards(d);
+        l.squad = Details.rosters(d);
+        l.motm = Details.manOfTheMatch(d);
+        l.commentary = Details.commentary(d);
+        l.headToHead = Details.headToHead(d);
+        a.show(l);
         save(a.getWindow().getDecorView(), "score-match");
     }
 }

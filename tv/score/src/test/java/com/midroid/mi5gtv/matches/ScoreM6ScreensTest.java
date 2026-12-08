@@ -67,7 +67,7 @@ public class ScoreM6ScreensTest {
                 .putExtra("home", "الهلال").putExtra("away", "السد").putExtra("state", "pre")
                 .putExtra("kickoff", System.currentTimeMillis() + 86_400_000L);
         MatchActivity a = Robolectric.buildActivity(MatchActivity.class, i).setup().get();
-        a.show(Arrays.<String>asList(), Arrays.<String[]>asList());
+        a.show(new MatchActivity.Loaded());
         ScoreScreensTest.save(a.getWindow().getDecorView(), "m6-score-match-actions");
     }
 

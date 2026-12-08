@@ -105,6 +105,16 @@ class ModuleRulesTest {
         assertEquals(emptyList<String>(), ModuleRules.violations(tv.plus(ProjectEdge(":app", ":tv:curtain", "testImplementation"))))
     }
 
+    // A TV app's own allowlist is the one door a third-party library may come through: the prayer
+    // module's calculation library is named there, and nothing else in a TV app is.
+    @Test fun aTvAppTakesOnlyTheLibrariesItNames() {
+        val tv = clean().copy(modules = clean().modules + ModuleInfo(":tv:prayer", setOf("com.android.application")))
+        val named = tv.copy(externals = tv.externals + ExternalDep(":tv:prayer", "com.batoulapps.adhan:adhan", "implementation"))
+        assertEquals(emptyList<String>(), ModuleRules.violations(named))
+        val other = tv.copy(externals = tv.externals + ExternalDep(":tv:prayer", "com.squareup.okhttp3:okhttp", "implementation"))
+        assertTrue(other.toString(), ModuleRules.violations(other).single().contains("rule 7"))
+    }
+
     @Test fun encodeDecodeRoundTrip() {
         assertEquals(clean(), ModuleRules.decode(ModuleRules.encode(clean())).let { d ->
             d.copy(modules = d.modules.map { m -> m.copy(plugins = m.plugins.toSet()) })

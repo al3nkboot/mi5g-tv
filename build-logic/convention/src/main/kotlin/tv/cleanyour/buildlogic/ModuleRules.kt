@@ -96,7 +96,7 @@ object ModuleRules {
         ":testing:fixtures" to coreCommon + "junit:junit" + "org.jetbrains.kotlinx:kotlinx-coroutines-test",
         ":testing:fake-adbd" to coreCommon + "com.squareup.okio:okio",
         ":e2e" to coreCommon + "junit:junit",
-        ":android:platform" to androidCommon + "org.bouncycastle:bcprov-jdk18on",
+        ":android:platform" to androidCommon + "org.bouncycastle:bcprov-jdk18on" + "org.conscrypt:conscrypt-android",
         ":android:work" to androidCommon,
         ":ui:design" to androidCommon,
         ":feature:connect" to androidCommon,
@@ -125,6 +125,7 @@ object ModuleRules {
         "androidx.*:*",
         "com.android.tools.build:apksig",
         "org.bouncycastle:bcprov-jdk18on",
+        "org.conscrypt:conscrypt-openjdk-uber",
         "com.squareup.okio:okio",
     )
 
@@ -203,8 +204,14 @@ object ModuleRules {
 
         // Rule 6
         for (x in graph.externals) {
+            // Rule 7: a TV app stays free of third-party code unless its own allowlist names it (the
+            // prayer module's calculation library is the one standing exception, until the module
+            // moves to the app's own engine).
             if (isTvApp(x.module) && !isTestConfiguration(x.configuration)) {
-                out += "${x.module}: ${x.coordinate} (${x.configuration}): a TV app has no third-party dependency (rule 7)"
+                val own = allowedExternal[x.module] ?: emptySet()
+                if (own.none { matches(it, x.coordinate) }) {
+                    out += "${x.module}: ${x.coordinate} (${x.configuration}): a TV app has no third-party dependency (rule 7)"
+                }
                 continue
             }
             if (x.coordinate.startsWith("org.jetbrains.kotlin:")) continue

@@ -25,6 +25,8 @@ public class MainActivity extends Activity {
     private final TextView[] times = new TextView[Engine.COUNT];
     private final LinearLayout[] cards = new LinearLayout[Engine.COUNT];
     private ZonedDateTime clock;   // fixed time for screenshots; null = now
+    private TextView tickerText, tickerRef;
+    private java.util.List<Adhkar.Item> adhkar = new java.util.ArrayList<>();
 
     @Override
     protected void onCreate(Bundle b) {
@@ -34,17 +36,17 @@ public class MainActivity extends Activity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER_HORIZONTAL);
-        root.setBackgroundResource(R.drawable.bg_teal);
+        root.setBackgroundResource(R.drawable.bg_mosque);
         root.setPadding((int) (48 * dp), (int) (28 * dp), (int) (48 * dp), (int) (24 * dp));
         s = Settings.load(this);
-        root.addView(Ui.text(this, s.cityAr, 30, 0xFFD4AF37, cairo, true));
-        hijri = Ui.text(this, "", 18, 0xFFE6F4F1, cairo, false);
-        date = Ui.text(this, "", 15, 0xB3E6F4F1, cairo, false);
+        root.addView(Ui.text(this, s.cityAr, 30, 0xFFD4B26A, cairo, true));
+        hijri = Ui.text(this, "", 18, 0xFFEDE6D8, cairo, false);
+        date = Ui.text(this, "", 15, 0xFFB5AA95, cairo, false);
         root.addView(hijri);
         root.addView(date);
-        nextName = Ui.text(this, "", 22, 0xFFFFFFFF, cairo, false);
+        nextName = Ui.text(this, "", 22, 0xFFB5AA95, cairo, false);
         nextName.setPadding(0, (int) (18 * dp), 0, 0);
-        countdown = Ui.text(this, "", 64, 0xFFFFFFFF, cairo, true);
+        countdown = Ui.text(this, "", 64, 0xFFD4B26A, cairo, true);
         root.addView(nextName);
         root.addView(countdown);
         LinearLayout row = new LinearLayout(this);
@@ -55,8 +57,8 @@ public class MainActivity extends Activity {
             card.setOrientation(LinearLayout.VERTICAL);
             card.setGravity(Gravity.CENTER);
             card.setPadding((int) (10 * dp), (int) (10 * dp), (int) (10 * dp), (int) (10 * dp));
-            card.addView(Ui.text(this, Engine.NAMES_AR[i], 17, 0xFFE6F4F1, cairo, false));
-            times[i] = Ui.text(this, "", 24, 0xFFFFFFFF, cairo, true);
+            card.addView(Ui.text(this, Engine.NAMES_AR[i], 17, 0xFFB5AA95, cairo, false));
+            times[i] = Ui.text(this, "", 24, 0xFFEDE6D8, cairo, true);
             card.addView(times[i]);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1f);
             lp.setMargins((int) (6 * dp), 0, (int) (6 * dp), 0);
@@ -74,9 +76,24 @@ public class MainActivity extends Activity {
         buttons.addView(asr);
         buttons.addView(button(getString(R.string.radio), cairo, v -> startActivity(new Intent(this, RadioActivity.class))));
         buttons.addView(button(getString(R.string.test_adhan), cairo, v -> AdhanService.start(this, Engine.next(s, now()).prayer)));
+        buttons.addView(button(getString(R.string.adhkar), cairo, v -> startActivity(new Intent(this, AdhkarActivity.class))));
         LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-2, -2);
         bl.topMargin = (int) (22 * dp);
         root.addView(buttons, bl);
+        LinearLayout foot = new LinearLayout(this);
+        foot.setOrientation(LinearLayout.VERTICAL);
+        foot.setGravity(Gravity.CENTER);
+        tickerText = Ui.text(this, "", 16, 0xFFEDE6D8, cairo, false);
+        tickerText.setMaxLines(2);
+        tickerText.setGravity(Gravity.CENTER);
+        tickerRef = Ui.text(this, "", 12, 0xFFB5AA95, cairo, false);
+        tickerRef.setGravity(Gravity.CENTER);
+        foot.addView(tickerText);
+        foot.addView(tickerRef);
+        LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(-1, 0, 1f);
+        fl.topMargin = (int) (16 * dp);
+        root.addView(foot, fl);
+        adhkar = Adhkar.load(this);
         setContentView(root);
         buttons.getChildAt(0).requestFocus();
         Alarms.arm(this);
@@ -94,11 +111,11 @@ public class MainActivity extends Activity {
         t.setFocusable(true);
         t.setClickable(true);
         t.setOnClickListener(l);
-        GradientDrawable idle = round(0x33FFFFFF, 0), focus = round(0xFFD4AF37, 0);
+        GradientDrawable idle = round(0x26D4B26A, 0), focus = round(0xFFD4B26A, 0);
         t.setBackground(idle);
         t.setOnFocusChangeListener((v, f) -> {
             v.setBackground(f ? focus : idle);
-            ((TextView) v).setTextColor(f ? 0xFF0B2B29 : 0xFFFFFFFF);
+            ((TextView) v).setTextColor(f ? 0xFF14110D : 0xFFEDE6D8);
             v.animate().scaleX(f ? 1.06f : 1f).scaleY(f ? 1.06f : 1f).setDuration(150).start();
         });
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
@@ -127,12 +144,17 @@ public class MainActivity extends Activity {
         for (int i = 0; i < Engine.COUNT; i++) {
             times[i].setText(d[i].format(hm));
             boolean isNext = next.at.equals(d[i]);
-            cards[i].setBackground(round(isNext ? 0x40D4AF37 : 0x1FFFFFFF, isNext ? 0xFFD4AF37 : 0));
+            cards[i].setBackground(round(isNext ? 0x40D4B26A : 0x14D4B26A, isNext ? 0xFFD4B26A : 0));
         }
         nextName.setText(getString(R.string.next_prayer, Engine.NAMES_AR[next.prayer]));
         countdown.setText(Engine.countdown(Duration.between(n, next.at).getSeconds()));
         hijri.setText(Engine.hijri(s, n));
         date.setText(n.format(DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", new Locale("ar"))));
+        Adhkar.Item dhikr = Adhkar.today(adhkar, n.toLocalDate().toEpochDay());
+        if (dhikr != null) {
+            tickerText.setText(dhikr.text);
+            tickerRef.setText(dhikr.citation());
+        }
     }
 
     @Override protected void onResume() { super.onResume(); s = Settings.load(this); if (clock == null) handler.post(tick); else refresh(); }
