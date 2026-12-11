@@ -1,4 +1,5 @@
 import java.io.File
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
     id("cleanyourtv.android.compose")
@@ -23,7 +24,12 @@ val checkComposeStability by tasks.registering {
     description = "Fails when the Compose compiler reports an unstable :ui:design class."
     dependsOn("compileReleaseKotlin")
     val reports = layout.buildDirectory.dir("compose-reports")
-    val releaseClasses = layout.buildDirectory.dir("tmp/kotlin-classes/release")
+    // The release classes directory comes from the compile task itself, so a cache hit and a
+    // different AGP layout cannot point the check at the wrong place.
+    val releaseClasses = tasks.named("compileReleaseKotlin").flatMap {
+        (it as? KotlinCompile)?.destinationDirectory
+            ?: layout.buildDirectory.dir("tmp/kotlin-classes/release")
+    }
     doLast {
         // Every compilation of this module writes <module>-classes.txt into the same directory, so a
         // unit-test compile that ran later leaves test classes in it (ObscuredTouchTest, 8 Dec). Only
