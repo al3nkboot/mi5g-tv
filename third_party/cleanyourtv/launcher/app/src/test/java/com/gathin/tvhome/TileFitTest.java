@@ -69,4 +69,16 @@ public class TileFitTest {
         assertTrue(AppAdapter.tileWidthPx(INNER, GRID_H, 4, 1, false, true, D)
                 > AppAdapter.tileWidthPx(INNER, GRID_H, 4, 1, true, true, D));
     }
+
+    @Test
+    public void recentRowTilesKeepTheDockSizeAndItemWidth() {
+        // Issue #52: the recent-apps row divided the screen by 8 and each item was full width,
+        // so one small tile sat centred in half the screen. Row tiles are dock-sized, and an
+        // item is one tile plus its gap, never the whole row width.
+        int tile = AppAdapter.rowTileWidthPx(INNER, D);
+        assertEquals(AppAdapter.tileWidthPx(INNER, 4, D), tile);
+        assertTrue(tile > AppAdapter.tileWidthPx(INNER, 8, D));
+        assertEquals(tile + Math.round(12 * D), AppAdapter.rowItemWidthPx(tile, D));
+        assertTrue(AppAdapter.rowItemWidthPx(tile, D) < INNER / 2);
+    }
 }

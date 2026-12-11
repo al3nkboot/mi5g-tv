@@ -50,9 +50,11 @@ gradle_in() {   # gradle_in <dir> <args...>: the Gradle to run in that project
 }
 
 command -v apksigcopier >/dev/null || die "apksigcopier not found (Debian: apt-get install apksigcopier; else pip install apksigcopier)"
-[ -f "$LAUNCHER_SRC/app/build.gradle" ] || die "the upstream submodule is empty; run: git submodule update --init third_party/cleanyourtv"
+[ -f "$LAUNCHER_SRC/app/build.gradle" ] || die "the vendored launcher sources are missing under third_party/cleanyourtv/launcher"
 want_commit=$(sed -n 's/.*const val UPSTREAM_COMMIT = "\([0-9a-f]\{40\}\)".*/\1/p' "$PINS")
-if git -C third_party/cleanyourtv rev-parse HEAD >/dev/null 2>&1; then
+# 2.7.1: vendored tree, not a submodule: git -C would report this repository's HEAD. Only
+# enforce the upstream pin when third_party/cleanyourtv is its own git checkout.
+if [ -e third_party/cleanyourtv/.git ]; then
   have_commit=$(git -C third_party/cleanyourtv rev-parse HEAD)
   [ "$have_commit" = "$want_commit" ] || die "third_party/cleanyourtv is at $have_commit, the pin is $want_commit"
 fi

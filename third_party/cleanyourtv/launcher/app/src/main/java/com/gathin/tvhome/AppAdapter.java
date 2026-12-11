@@ -122,6 +122,19 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         return Math.round(tileWidthPx * DESIGN_H_DP / DESIGN_W_DP);
     }
 
+    /** 2.7.1 (issue #52): a horizontal row of tiles (RecentApps) sizes tiles like the 4-column dock,
+     *  not by dividing the screen by the number of recent apps. */
+    static int rowTileWidthPx(int innerWidthPx, float density) {
+        return tileWidthPx(innerWidthPx, 4, density);
+    }
+
+    /** Width of one item in a horizontal tile row: the tile plus the gap to the next tile. The item
+     *  layout is match_parent wide for the grid, so a horizontal RecyclerView would otherwise give
+     *  every tile a full-screen-width item with the tile centred in it (issue #52). */
+    static int rowItemWidthPx(int tileWidthPx, float density) {
+        return tileWidthPx + Math.round(12 * density);
+    }
+
     /** Height of one grid item: the tile, the name label under it and the item's own padding. */
     static int itemHeightPx(int tileHeightPx, float density) {
         return itemHeightPx(tileHeightPx, true, density);
@@ -202,6 +215,8 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     private final boolean animations;
     private final boolean advancedEffects;
     private final boolean showLibrary;
+    /** 2.7.1 (issue #52): no dock means a horizontal tile row (RecentApps), not the Home grid. */
+    private final boolean rowMode;
     /** Packages with a leanback entry at the last reload(): their tiles launch with the leanback category. */
     private Set<String> leanbackPackages = new HashSet<>();
     private final boolean showHomeSettings;
@@ -232,7 +247,8 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         this.animations = cfg.animations && !EffectsMode.lite(ctx);
         this.advancedEffects = cfg.animations && cfg.advancedEffects && !EffectsMode.lite(ctx);
         this.showHomeSettings = cfg.showHomeSettingsShortcut;
-        this.showLibrary = cfg.appLibrary;
+        this.rowMode = dockSize == 0;
+        this.showLibrary = cfg.appLibrary && !rowMode;
         this.reducedMotion = cfg.reducedMotion || EffectsMode.lite(ctx);
         this.rowsBelowDock = cfg.rowsBelowDock;
         this.dockTitle = cfg.dockTitle;
@@ -519,7 +535,8 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         float density = parent.getResources().getDisplayMetrics().density;
         int width = parent.getWidth() > 0 ? parent.getWidth() : parent.getMeasuredWidth();
         int inner = width - parent.getPaddingLeft() - parent.getPaddingRight();
-        int w = tileWidthPx(inner, parent.getHeight(), columns, rowsBelowDock + dockSize / columns - 1, dockTitle, dockRow, density), h = tileHeightPx(w);
+        int w = rowMode ? rowTileWidthPx(inner, density)
+                : tileWidthPx(inner, parent.getHeight(), columns, rowsBelowDock + dockSize / columns - 1, dockTitle, dockRow, density), h = tileHeightPx(w);
         w=Math.round(w*("s".equals(layout.options.iconSize)?0.75f:"l".equals(layout.options.iconSize)?1f:0.9f));
         h=tileHeightPx(w);
         View card = v.findViewById(R.id.card);
@@ -538,6 +555,13 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             v.setPadding(v.getPaddingLeft(), pad, v.getPaddingRight(), pad);
         }
         name.setLayoutParams(nameLp);
+        if (rowMode) {
+            // item_app is match_parent wide for the grid; in a horizontal row that made every tile a
+            // full-screen item with a small tile centred in it (issue #52, Sony).
+            ViewGroup.LayoutParams itemLp = v.getLayoutParams();
+            itemLp.width = rowItemWidthPx(w, density);
+            v.setLayoutParams(itemLp);
+        }
         return new Holder(v, listener, animations, advancedEffects, reducedMotion);
     }
 
@@ -567,7 +591,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         h.opts = layout.options;
         if ("never".equals(h.opts.names)) h.name.setVisibility(View.INVISIBLE);
         boolean focused = h.card.isFocused();   // a rebind after reload() can hit the focused tile
-        h.name.setAlpha(focused || "always".equals(h.opts.names) ? 1f : 0f);
+        h.name.setAlpha(rowMode || focused || "always".equals(h.opts.names) ? 1f : 0f);
         h.card.setForeground(focused && !"scale".equals(h.opts.focus) ? h.focusRing : null);
         h.card.setScaleX(focused && animations ? focusScale() : 1f);
         h.card.setScaleY(focused && animations ? focusScale() : 1f);

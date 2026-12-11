@@ -18,8 +18,9 @@ final class ContinueWatching {
  private static volatile int lastStatus = EMPTY;
  static boolean enabled(Context c){return c.getSharedPreferences(Config.SETTINGS_NAME,Context.MODE_PRIVATE).getBoolean(KEY,false);}
  static final class Item {
-  final String title,pkg,uri;final long position,duration;
-  Item(String t,String p,String u,long pos,long dur){title=t;pkg=p;uri=u;position=pos;duration=dur;}
+  final String title,pkg,uri,poster;final long position,duration;
+  Item(String t,String p,String u,long pos,long dur){this(t,p,u,pos,dur,"");}
+  Item(String t,String p,String u,long pos,long dur,String poster){title=t;pkg=p;uri=u;position=pos;duration=dur;this.poster=poster==null?"":poster;}
   int progress(){return position>0&&duration>position?(int)Math.max(1,Math.min(99,position*100.0/duration)):-1;}
  }
  /** The state to show in Settings: on and working, on but the provider shows nothing, or refused. */
@@ -58,7 +59,9 @@ final class ContinueWatching {
    if(!HomeLayout.validPackage(pkg)||title.isEmpty()||uri.isEmpty())continue;
    long pos=num(cursor,"last_playback_position_millis"),dur=num(cursor,"duration_millis");
    if(preview&&(pos<=0||(dur>0&&pos>=dur)))continue;
-   items.add(new Item(title.substring(0,Math.min(512,title.length())),pkg,uri,pos,dur));
+   // 2.7.1 (issue #52): the provider's poster art, so a card looks like the title, not a text chip.
+   String poster=str(cursor,"poster_art_uri");if(poster.isEmpty())poster=str(cursor,"thumbnail_uri");
+   items.add(new Item(title.substring(0,Math.min(512,title.length())),pkg,uri,pos,dur,poster));
   }
   return items;
  }
@@ -74,12 +77,34 @@ final class ContinueWatching {
   HorizontalScrollView scroll=new HorizontalScrollView(a);scroll.setHorizontalScrollBarEnabled(false);LinearLayout row=new LinearLayout(a);row.setLayoutDirection(View.LAYOUT_DIRECTION_LOCALE);scroll.addView(row);container.addView(scroll);
   float d=a.getResources().getDisplayMetrics().density;
   for(Item item:items){
-   LinearLayout card=new LinearLayout(a);card.setOrientation(LinearLayout.VERTICAL);card.setPadding((int)(12*d),(int)(6*d),(int)(12*d),(int)(6*d));card.setBackgroundResource(R.drawable.glass_panel);card.setFocusable(true);card.setClickable(true);
-   TextView title=new TextView(a);title.setText(item.title);title.setMaxLines(1);title.setEllipsize(android.text.TextUtils.TruncateAt.END);title.setTextSize(18);title.setTypeface(a.getResources().getFont(R.font.cairo));title.setTextColor(0xFFFFFFFF);card.addView(title);
+   LinearLayout card=new LinearLayout(a);card.setOrientation(LinearLayout.VERTICAL);card.setPadding((int)(8*d),(int)(8*d),(int)(8*d),(int)(8*d));card.setBackgroundResource(R.drawable.glass_panel);card.setFocusable(true);card.setClickable(true);
+   // 2.7.1 (issue #52): poster art at 16:9, the app banner/icon when the provider gave no poster.
+   ImageView art=new ImageView(a);art.setScaleType(ImageView.ScaleType.CENTER_CROP);art.setContentDescription(item.title);
+   card.addView(art,new LinearLayout.LayoutParams((int)(204*d),(int)(115*d)));
+   loadArt(a,art,item);
+   TextView title=new TextView(a);title.setText(item.title);title.setMaxLines(1);title.setEllipsize(android.text.TextUtils.TruncateAt.END);title.setTextSize(16);title.setTypeface(a.getResources().getFont(R.font.cairo));title.setTextColor(0xFFFFFFFF);title.setPadding(0,(int)(6*d),0,0);card.addView(title);
    if(item.progress()>=0){ProgressBar progress=new ProgressBar(a,null,android.R.attr.progressBarStyleHorizontal);progress.setMax(100);progress.setProgress(item.progress());card.addView(progress,new LinearLayout.LayoutParams(-1,(int)(8*d)));}
    card.setOnFocusChangeListener((v,f)->v.setBackgroundColor(f?0xFF0E6F66:0xFF12302E));
-   card.setOnClickListener(v->open(a,item));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams((int)(220*d),(int)(64*d));lp.setMargins((int)(4*d),0,(int)(4*d),0);row.addView(card,lp);
+   card.setOnClickListener(v->open(a,item));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams((int)(220*d),LinearLayout.LayoutParams.WRAP_CONTENT);lp.setMargins((int)(4*d),0,(int)(4*d),0);row.addView(card,lp);
   }
+ }
+ /** Poster from the provider URI, decoded off the UI thread at card size; banner/icon fallback. */
+ private static void loadArt(Activity a,ImageView art,Item item){
+  art.setTag(item.poster);
+  android.graphics.drawable.Drawable fallback=null;
+  try{fallback=a.getPackageManager().getApplicationBanner(item.pkg);}catch(Exception ignored){}
+  if(fallback==null)try{fallback=a.getPackageManager().getApplicationIcon(item.pkg);}catch(Exception ignored){}
+  if(fallback!=null)art.setImageDrawable(fallback);
+  if(item.poster.isEmpty())return;
+  new Thread(()->{
+   android.graphics.Bitmap bmp=null;
+   try(java.io.InputStream in=a.getContentResolver().openInputStream(Uri.parse(item.poster))){
+    if(in!=null){android.graphics.BitmapFactory.Options o=new android.graphics.BitmapFactory.Options();o.inSampleSize=2;bmp=android.graphics.BitmapFactory.decodeStream(in,null,o);}
+   }catch(Exception ignored){} // A poster that will not load leaves the banner/icon in place.
+   if(bmp==null)return;
+   android.graphics.Bitmap shown=bmp;
+   a.runOnUiThread(()->{if(item.poster.equals(art.getTag()))art.setImageBitmap(shown);});
+  },"Mi5gWatchNextArt").start();
  }
  private static void open(Context c,Item item){
   try{

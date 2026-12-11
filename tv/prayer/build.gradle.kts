@@ -8,8 +8,8 @@ android {
     namespace = "com.midroid.mi5gtv.prayer"
     defaultConfig {
         applicationId = "com.midroid.mi5gtv.prayer"
-        versionCode = 7
-        versionName = "2.2.0"
+        versionCode = 8
+        versionName = "2.3.0"
     }
     testOptions { unitTests { isIncludeAndroidResources = true } }
 }

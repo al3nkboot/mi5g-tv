@@ -4,7 +4,8 @@
 #
 #   scripts/build-launcher-on-forge.sh            # build twice, sign both, compare, copy into assets
 #
-# The upstream submodule must be checked out at PIN (third_party/cleanyourtv). Each build runs in a
+# third_party/cleanyourtv is a vendored tree in this repository (derived from upstream PIN);
+# when it is a git checkout instead, it must be at PIN and clean. Each build runs in a
 # fresh copy of the sources and a throwaway eclipse-temurin:21-jdk container (upstream uses AGP 8.5
 # and Gradle 8.9; JDK 21 as F-Droid's buildserver uses, and launcher 2.5 builds byte for byte the same
 # on 17 and 21) under the same host lock as scripts/build-on-forge.sh. Reproducibility: upstream's
@@ -30,9 +31,15 @@ RUN_ID="cyt-launcher-$(date +%Y%m%d%H%M%S)-$$"
 OUT="android/platform/src/main/assets/bundled/cleanyourtv-launcher.apk"
 CMDLINE_TOOLS="https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip"
 
-head=$(git -C third_party/cleanyourtv rev-parse HEAD)
-[ "$head" = "$PIN" ] || { echo "third_party/cleanyourtv is at $head, expected $PIN" >&2; exit 1; }
-[ -z "$(git -C third_party/cleanyourtv status --porcelain)" ] || { echo "submodule has local changes" >&2; exit 1; }
+# 2.7.1: the tree is vendored, so git -C third_party/cleanyourtv would report this repository's
+# HEAD, not the upstream pin. Only enforce PIN when it really is a separate git checkout.
+if [ -e third_party/cleanyourtv/.git ]; then
+  head=$(git -C third_party/cleanyourtv rev-parse HEAD)
+  [ "$head" = "$PIN" ] || { echo "third_party/cleanyourtv is at $head, expected $PIN" >&2; exit 1; }
+  [ -z "$(git -C third_party/cleanyourtv status --porcelain)" ] || { echo "submodule has local changes" >&2; exit 1; }
+else
+  [ -f third_party/cleanyourtv/launcher/app/build.gradle ] || { echo "vendored launcher sources missing" >&2; exit 1; }
+fi
 [ -r "$SECRETS/launcher-release.p12" ] && [ -r "$SECRETS/keystore-password.txt" ] || { echo "launcher key not found in $SECRETS" >&2; exit 1; }
 
 forge_init
@@ -46,7 +53,7 @@ trap cleanup EXIT INT TERM
 # One build in a fresh copy of the launcher sources and a fresh container.
 build() {
   local name=$1 dir="$REMOTE_DIR/$1"
-  echo "==> rsync launcher sources at ${PIN:0:7} to $FORGE:$dir"
+  echo "==> rsync launcher sources (vendored, from upstream ${PIN:0:7}) to $FORGE:$dir"
   "${SSH[@]}" "mkdir -p '$dir'" </dev/null
   rsync -az --delete -e "ssh -i $SSH_KEY -o BatchMode=yes" \
     --exclude .gradle/ --exclude build/ --exclude local.properties \

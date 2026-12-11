@@ -59,7 +59,7 @@ final class RecentApps {
         RecyclerView rv = new RecyclerView(a);
         rv.setLayoutManager(new LinearLayoutManager(a, LinearLayoutManager.HORIZONTAL, false));
         rv.setHasFixedSize(true);
-        AppAdapter adapter = new AppAdapter(a, new AppAdapter.TileListener() { }, 8, 0, Config.load(a));
+        AppAdapter adapter = new AppAdapter(a, new AppAdapter.TileListener() { }, 4, 0, Config.load(a));
         adapter.reloadRecent(pkgs);
         rv.setAdapter(adapter);
         container.addView(rv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
