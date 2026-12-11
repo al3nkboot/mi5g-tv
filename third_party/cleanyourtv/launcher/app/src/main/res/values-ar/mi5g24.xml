@@ -101,7 +101,7 @@
     <string name="mi5g_cc_recent_apps">المفتوحة مؤخرًا</string>
     <string name="mi5g_cc_no_recent">تظهر هنا التطبيقات التي تفتحها من الرئيسية.</string>
     <!-- Mi5G 2.5 (issue 48): recently used apps row on Home -->
-    <string name="mi5g_recent_apps">فتحتها أخيرًا</string>
+    <string name="mi5g_recent_apps">المفتوحة مؤخرًا</string>
     <string name="mi5g_recently_used">تابع المشاهدة</string>
     <string name="mi5g_recent_apps_row">تابع المشاهدة</string>
     <string name="mi5g_continue_watching_apps">تابع المشاهدة</string>
