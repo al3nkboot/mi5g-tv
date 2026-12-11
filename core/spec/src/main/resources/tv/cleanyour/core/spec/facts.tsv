@@ -357,6 +357,7 @@ com.haier.apps	Haier Apps	Haier app promo page	ads
 com.haier.emanual	Haier e-manual	On-screen user manual	preloads
 com.haier.launcher.haiermatrix	Haier content launcher	Zeasn content screen with promos	ads
 com.haier.oemtabprovider	Haier home tab	Haier tab on the Google TV home	ads
+com.haier.overseastv.bluetoothspeaker	Haier Bluetooth speaker	TV as a Bluetooth speaker	other
 com.haier.sharetv.webview	Haier share web view	Web view for Haier's share service	casting
 com.haier.tvhousekeeper	Haier TV housekeeper	Cleaner app	brand
 com.haier.yudee.tv	Haier share	Shares phone media to the TV	casting
@@ -459,6 +460,7 @@ com.mediatek.autopair	MediaTek remote pairing	Pairs and wakes the remote	system
 com.mediatek.dialservice	DIAL service	Lets phone apps find the TV to cast	casting
 com.mediatek.dtv.tvinput.atsctuner	ATSC tuner input	Antenna TV tuner (North America)	other
 com.mediatek.hotkey.dispatcher	MediaTek hotkeys	Remote hotkeys including Source	system
+com.mediatek.miracast	MediaTek Miracast	Phone screen mirroring	casting
 com.mediatek.network	MediaTek network monitor	Network monitor, needed by the system	system
 com.mediatek.testpq	Picture test tool	MediaTek picture quality tool	other
 com.mediatek.tv.agent	MediaTek TV agent	Power, HbbTV and keys	system

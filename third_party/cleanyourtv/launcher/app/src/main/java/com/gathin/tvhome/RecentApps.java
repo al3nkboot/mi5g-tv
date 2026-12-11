@@ -16,6 +16,8 @@ import java.util.List;
 
 /** Mi5G 2.5 (issue 48): the apps Home opened most recently, as a row above the app grid. */
 final class RecentApps {
+    static final String KEY = "mi5g_recent_apps_row";
+
     private RecentApps() { }
 
     /** The packages to show, newest first, already filtered for installed/enabled apps. */
@@ -39,8 +41,9 @@ final class RecentApps {
     }
 
     static boolean enabled(Context ctx) {
-        // Default ON; no separate switch for now.
-        return true;
+        // Default ON (2.7.2: Settings can turn the row off).
+        return ctx.getSharedPreferences(Config.SETTINGS_NAME, Context.MODE_PRIVATE)
+                .getBoolean(KEY, true);
     }
 
     static void refresh(Activity a, LinearLayout container) {

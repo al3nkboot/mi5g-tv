@@ -1,0 +1,37 @@
+# Amazon AFTGAZL (device gazelle, Fire OS on Android 9, SDK 28).
+# Facts from the TV report in issue #46: Amazon/gazelle/gazelle:9/PS7717.5746N/0036408029696:user/amz-p,release-keys
+# Google Play services: no. Stock home: com.amazon.tv.launcher (Fire TV; it stays).
+# Every package below was already switched off on the reporter's unit in the report.
+
+# Amazon telemetry, metrics and ACR
+com.amazon.client.metrics.api
+com.amazon.dp.logger
+com.amazon.hybridadidservice
+com.amazon.livedeviceservice
+com.amazon.neo.minerva
+com.amazon.neo.minerva.logcat
+com.amazon.perfc
+com.amazon.perfcollection
+com.amazon.privacypassservice
+com.amazon.tv.acr
+com.amazon.tv.developer.dataservice
+com.amazon.tv.fw.metrics
+com.amazon.wirelessmetrics.service
+com.amazon.ceviche
+com.amazon.kso.blackbird
+com.amazon.sneakpeek
+
+# Ads, promos, notices and tutorials
+com.amazon.media.recommendations
+com.amazon.providers.contentsupport
+com.amazon.shoptv.client
+com.amazon.shoptv.firetv.client
+com.amazon.storm.lightning.tutorial
+com.amazon.systemnotices
+com.amazon.tmm.tutorial
+com.amazon.tv.releasenotes
+com.amazon.uxnotification
+
+# Printing
+com.android.printspooler
+com.android.bips

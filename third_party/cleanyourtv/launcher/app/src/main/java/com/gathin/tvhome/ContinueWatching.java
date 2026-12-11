@@ -106,10 +106,43 @@ final class ContinueWatching {
    a.runOnUiThread(()->{if(item.poster.equals(art.getTag()))art.setImageBitmap(shown);});
   },"Mi5gWatchNextArt").start();
  }
- private static void open(Context c,Item item){
+ /** The provider's intent, confined to the row's own package; null when nothing safe to launch.
+  *  2.7.2: component, extras, action, categories, flags and type are kept as published (extras
+  *  included, nested intents and all — they go to the publishing app's own exported activity);
+  *  a component naming another package is stripped, URI grants and clip data never pass. */
+ static Intent intentFor(Item item){
   try{
-   Intent parsed=Intent.parseUri(item.uri,Intent.URI_INTENT_SCHEME);Uri data=parsed.getData();if(data==null||data.getScheme()==null)return;
-   String scheme=data.getScheme().toLowerCase(Locale.ROOT);if(Arrays.asList("file","javascript","data","intent").contains(scheme))return;
+   Intent parsed=Intent.parseUri(item.uri,Intent.URI_INTENT_SCHEME);
+   Uri data=parsed.getData();
+   String scheme=data==null||data.getScheme()==null?"":data.getScheme().toLowerCase(Locale.ROOT);
+   if(Arrays.asList("file","javascript","data","intent").contains(scheme))return null;
+   ComponentName comp=parsed.getComponent();
+   if(comp!=null&&!item.pkg.equals(comp.getPackageName()))parsed.setComponent(null); // not its own app: drop, fall back below
+   if(parsed.getComponent()==null&&(data==null||scheme.isEmpty()))return null;         // nothing to aim at
+   if(parsed.getAction()==null&&data!=null)parsed.setAction(Intent.ACTION_VIEW);
+   parsed.setSelector(null); // first: setPackage throws while a selector is set (2.7.2 review)
+   parsed.setPackage(item.pkg);
+   // Keep the app's own flags (CLEAR_TOP etc.) but never hand out URI grants or clip data.
+   parsed.setFlags((parsed.getFlags()&~(Intent.FLAG_GRANT_READ_URI_PERMISSION
+       |Intent.FLAG_GRANT_WRITE_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
+       |Intent.FLAG_GRANT_PREFIX_URI_PERMISSION))|Intent.FLAG_ACTIVITY_NEW_TASK);
+   parsed.setClipData(null);
+   return parsed;
+  }catch(Exception ignored){return null;}
+ }
+ private static boolean launchable(Context c,Intent intent){
+  android.content.pm.ResolveInfo ri=c.getPackageManager().resolveActivity(intent,0);
+  return ri!=null&&ri.activityInfo!=null&&ri.activityInfo.exported;
+ }
+ static void open(Context c,Item item){
+  Intent intent=intentFor(item);
+  if(intent!=null&&launchable(c,intent)){try{c.startActivity(intent);return;}catch(Exception ignored){}}
+  // Fallback: exactly the pre-2.7.2 behaviour.
+  try{
+   Uri data=Intent.parseUri(item.uri,Intent.URI_INTENT_SCHEME).getData();
+   if(data==null||data.getScheme()==null)return;
+   String scheme=data.getScheme().toLowerCase(Locale.ROOT);
+   if(Arrays.asList("file","javascript","data","intent").contains(scheme))return;
    Intent view=new Intent(Intent.ACTION_VIEW,data).setPackage(item.pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
    if(view.resolveActivity(c.getPackageManager())!=null)c.startActivity(view);
   }catch(Exception ignored){}

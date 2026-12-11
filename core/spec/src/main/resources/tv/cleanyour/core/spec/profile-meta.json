@@ -450,6 +450,55 @@
       },
       "packages": {}
     },
+    "amazon-fire-tv-aftgazl": {
+      "match": {
+        "models": [
+          "AFTGAZL"
+        ],
+        "devices": [
+          "gazelle"
+        ],
+        "brand": "Amazon",
+        "sdkMin": 28,
+        "sdkMax": 28,
+        "fingerprintPrefix": "Amazon/gazelle/gazelle:9"
+      },
+      "platform": "FIRE_OS",
+      "stockLaunchers": [
+        "com.amazon.tv.launcher"
+      ],
+      "liveTv": "com.amazon.tv.livetv",
+      "setupWraith": null,
+      "quirks": [],
+      "neverDisable": [
+        "com.amazon.tv.livetv",
+        "com.amazon.wifilocker",
+        "com.amazon.franktvinput",
+        "com.amazon.autopairservice"
+      ],
+      "suggestedDock": [],
+      "tested": {
+        "by": "Facts from the TV report in issue #46; every listed package was already off on the reporter's unit",
+        "firmware": "PS7717.5746N",
+        "daysLivedWith": null,
+        "rebootTested": false
+      },
+      "groups": {
+        "Amazon telemetry, metrics and ACR": {
+          "category": "tracking",
+          "ask": false
+        },
+        "Ads, promos, notices and tutorials": {
+          "category": "ads",
+          "ask": false
+        },
+        "Printing": {
+          "category": "other",
+          "ask": false
+        }
+      },
+      "packages": {}
+    },
     "amazon-fire-tv-afttiff43": {
       "match": {
         "models": [
@@ -3700,6 +3749,75 @@
       },
       "packages": {}
     },
+    "haier-matrixtv-de": {
+      "match": {
+        "models": [
+          "Haier MatrixTV DE",
+          "Haier MatrixTV EE"
+        ],
+        "devices": [
+          "omonia"
+        ],
+        "brand": "Haier",
+        "sdkMin": 34,
+        "sdkMax": 34,
+        "fingerprintPrefix": null
+      },
+      "platform": "GOOGLE_TV",
+      "stockLaunchers": [
+        "com.google.android.apps.tv.launcherx"
+      ],
+      "liveTv": "com.mediatek.tv.oneworld.tvcenter",
+      "setupWraith": "com.google.android.tungsten.setupwraith",
+      "quirks": [
+        "HOME_TAKEOVER_SETUPWRAITH"
+      ],
+      "neverDisable": [
+        "com.mediatek.tv.oneworld.tvcenter",
+        "com.mediatek.tis",
+        "com.haier.appmanager.dispatcher",
+        "com.haier.tv.hmagicboard"
+      ],
+      "suggestedDock": [],
+      "tested": {
+        "by": "Upstream list tested on the MatrixTV DE (same omonia board); EE facts from the TV report in issue #16",
+        "firmware": "UKN2.241219.053",
+        "daysLivedWith": null,
+        "rebootTested": true
+      },
+      "groups": {
+        "Haier content, IoT, cleaner, e-manual": {
+          "category": "brand",
+          "ask": false
+        },
+        "Telemetry, partner rows, retail demo, preloads": {
+          "category": "tracking",
+          "ask": false
+        },
+        "Google TV home handover. Check the Wi-Fi note above before disabling it.": {
+          "category": "home",
+          "ask": false
+        }
+      },
+      "packages": {
+        "com.google.android.marvin.talkback": {
+          "category": "accessibility",
+          "ask": true
+        },
+        "com.haier.overseastv.bluetoothspeaker": {
+          "category": "other",
+          "ask": true
+        },
+        "com.mediatek.tv.retaildemo": {
+          "category": "demo",
+          "ask": false
+        },
+        "com.mediatek.tv.launcher.partner": {
+          "category": "ads",
+          "ask": false
+        }
+      }
+    },
     "hidpt-smart-tv": {
       "match": {
         "models": [
@@ -6369,6 +6487,47 @@
       },
       "packages": {}
     },
+    "mecool-km2-plus": {
+      "match": {
+        "models": [
+          "4K Android TV Box"
+        ],
+        "devices": [
+          "YYC"
+        ],
+        "brand": "MECOOL",
+        "sdkMin": 34,
+        "sdkMax": 34,
+        "fingerprintPrefix": "MECOOL/HP4414-MECOOL/YYC:14"
+      },
+      "platform": "ANDROID_TV",
+      "stockLaunchers": [
+        "com.google.android.tvlauncher"
+      ],
+      "liveTv": null,
+      "setupWraith": "com.google.android.tungsten.setupwraith",
+      "quirks": [
+        "HOME_TAKEOVER_SETUPWRAITH"
+      ],
+      "neverDisable": [
+        "com.sdt.globalkey",
+        "com.sdt.mecoolrcupair"
+      ],
+      "suggestedDock": [],
+      "tested": {
+        "by": "Upstream list for this box and build; facts from the TV report in issue #32",
+        "firmware": "UKG3.250826.001",
+        "daysLivedWith": null,
+        "rebootTested": false
+      },
+      "groups": {
+        "Stock recommendations and ads": {
+          "category": "ads",
+          "ask": false
+        }
+      },
+      "packages": {}
+    },
     "mecool-leap-s1": {
       "match": {
         "models": [
@@ -6613,6 +6772,63 @@
           "ask": true
         }
       }
+    },
+    "my-android-tv-tokyo": {
+      "match": {
+        "models": [
+          "Android TV"
+        ],
+        "devices": [
+          "tokyo"
+        ],
+        "brand": "My",
+        "sdkMin": 30,
+        "sdkMax": 30,
+        "fingerprintPrefix": "My/Ata/tokyo:11"
+      },
+      "platform": "ANDROID_TV",
+      "stockLaunchers": [
+        "com.google.android.tvlauncher"
+      ],
+      "liveTv": "com.mediatek.wwtv.tvcenter",
+      "setupWraith": null,
+      "quirks": [],
+      "neverDisable": [
+        "com.mediatek.wwtv.tvcenter",
+        "com.mediatek.tvinput",
+        "com.vestel.tv.keycontroller",
+        "com.vestel.tv.rcupdater"
+      ],
+      "suggestedDock": [],
+      "tested": {
+        "by": "Facts from the TV report in issue #21; only packages read off this TV",
+        "firmware": "RTOC.250820.001",
+        "daysLivedWith": null,
+        "rebootTested": false
+      },
+      "groups": {
+        "Content, ads and recommendation rows": {
+          "category": "ads",
+          "ask": false
+        },
+        "Telemetry and analytics": {
+          "category": "tracking",
+          "ask": false
+        },
+        "Preloaded apps": {
+          "category": "preloads",
+          "ask": false
+        },
+        "Retail demo mode (optional)": {
+          "category": "demo",
+          "ask": false
+        },
+        "Voice assistant": {
+          "category": "voice",
+          "ask": false
+        }
+      },
+      "packages": {}
     },
     "next-nek7": {
       "match": {
@@ -7263,6 +7479,76 @@
         },
         "Stock Android TV launcher, replaced by launcher/": {
           "category": "other",
+          "ask": false
+        }
+      },
+      "packages": {}
+    },
+    "oboni-ai-pont-alimos": {
+      "match": {
+        "models": [
+          "AI PONT"
+        ],
+        "devices": [
+          "alimos"
+        ],
+        "brand": "oboni",
+        "sdkMin": 34,
+        "sdkMax": 34,
+        "fingerprintPrefix": "oboni/GTVU64OB/alimos:14"
+      },
+      "platform": "GOOGLE_TV",
+      "stockLaunchers": [
+        "com.google.android.apps.tv.launcherx"
+      ],
+      "liveTv": "com.mediatek.tv.oneworld.tvcenter",
+      "setupWraith": "com.google.android.tungsten.setupwraith",
+      "quirks": [
+        "HOME_TAKEOVER_SETUPWRAITH"
+      ],
+      "neverDisable": [
+        "com.mediatek.tv.oneworld.tvcenter",
+        "com.mediatek.tis",
+        "com.mediatek.dtv.tvinput.dvbtuner"
+      ],
+      "suggestedDock": [],
+      "tested": {
+        "by": "Facts from the TV report in issue #2; package list is the tested Changhong AI PONT family list limited to packages in the report",
+        "firmware": "UKN6.260116.094",
+        "daysLivedWith": null,
+        "rebootTested": false
+      },
+      "groups": {
+        "Telemetry and analytics": {
+          "category": "tracking",
+          "ask": false
+        },
+        "Changhong store and help": {
+          "category": "brand",
+          "ask": false
+        },
+        "Preloaded apps": {
+          "category": "preloads",
+          "ask": false
+        },
+        "Voice assistant": {
+          "category": "voice",
+          "ask": false
+        },
+        "Accessibility helpers": {
+          "category": "accessibility",
+          "ask": false
+        },
+        "Casting and mirroring": {
+          "category": "casting",
+          "ask": false
+        },
+        "Photo screensaver": {
+          "category": "screensaver",
+          "ask": false
+        },
+        "Software updates": {
+          "category": "updates",
           "ask": false
         }
       },
@@ -13334,6 +13620,59 @@
           "ask": true
         }
       }
+    },
+    "strong-yyc": {
+      "match": {
+        "models": [
+          "4K Android TV Box"
+        ],
+        "devices": [
+          "YYC"
+        ],
+        "brand": "Strong",
+        "sdkMin": 34,
+        "sdkMax": 34,
+        "fingerprintPrefix": "Strong/HP4423-STRONG/YYC:14"
+      },
+      "platform": "ANDROID_TV",
+      "stockLaunchers": [
+        "com.google.android.tvlauncher"
+      ],
+      "liveTv": null,
+      "setupWraith": "com.google.android.tungsten.setupwraith",
+      "quirks": [
+        "HOME_TAKEOVER_SETUPWRAITH"
+      ],
+      "neverDisable": [
+        "com.sdt.globalkey",
+        "com.droidlogic.tvinput"
+      ],
+      "suggestedDock": [],
+      "tested": {
+        "by": "Facts from the TV report in issue #33; only packages read off this box",
+        "firmware": "UKG3.250115.001",
+        "daysLivedWith": null,
+        "rebootTested": false
+      },
+      "groups": {
+        "Content, ads and recommendation rows": {
+          "category": "ads",
+          "ask": false
+        },
+        "Telemetry and analytics": {
+          "category": "tracking",
+          "ask": false
+        },
+        "Factory test leftovers": {
+          "category": "demo",
+          "ask": false
+        },
+        "Preloaded apps": {
+          "category": "preloads",
+          "ask": false
+        }
+      },
+      "packages": {}
     },
     "tcl-40s5400a": {
       "match": {

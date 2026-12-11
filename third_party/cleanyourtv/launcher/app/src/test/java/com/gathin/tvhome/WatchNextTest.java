@@ -2,8 +2,15 @@ package com.gathin.tvhome;
 
 import static org.junit.Assert.*;
 
+import android.content.ComponentName;
 import android.content.Context;
+import android.content.Intent;
+import android.content.pm.ActivityInfo;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageInfo;
+import android.content.pm.ResolveInfo;
 import android.database.MatrixCursor;
+import android.net.Uri;
 import java.util.List;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -78,5 +85,145 @@ public class WatchNextTest {
   @Test public void epgPermissionIsTheOneNamedInTheCatalogue() {
     // The name is the contract with the TV provider, not a local choice.
     assertEquals("com.android.providers.tv.permission.READ_EPG_DATA", ContinueWatching.EPG);
+  }
+
+  // 2.7.2: open() keeps the provider's intent (component/extras/action/...), confined to the
+  // row's package. Test URIs round-trip a real intent, as the publishing app writes them.
+  private static String uri(Intent i) { return i.toUri(Intent.URI_INTENT_SCHEME); }
+  private static ContinueWatching.Item item(String uri) {
+    return new ContinueWatching.Item("Show", "com.example.tv", uri, 0, 0);
+  }
+  private static Intent player() {
+    return new Intent("com.example.PLAY")
+        .setComponent(new ComponentName("com.example.tv", "com.example.tv.PlayerActivity"))
+        .setDataAndType(Uri.parse("https://example.com/1"), "video/mp4")
+        .addCategory(Intent.CATEGORY_DEFAULT)
+        .putExtra("contentId", "42").putExtra("position", 123L);
+  }
+
+  @Test public void openIntentKeepsComponentAndExtras() {
+    Intent out = ContinueWatching.intentFor(item(uri(player())));
+    assertNotNull(out);
+    assertEquals(new ComponentName("com.example.tv", "com.example.tv.PlayerActivity"), out.getComponent());
+    assertEquals("com.example.PLAY", out.getAction());
+    assertEquals(Uri.parse("https://example.com/1"), out.getData());
+    assertEquals("video/mp4", out.getType());
+    assertTrue(out.hasCategory(Intent.CATEGORY_DEFAULT));
+    assertEquals("42", out.getStringExtra("contentId"));
+    assertEquals(123L, out.getLongExtra("position", -1L));
+    assertEquals("com.example.tv", out.getPackage());
+    assertTrue((out.getFlags() & Intent.FLAG_ACTIVITY_NEW_TASK) != 0);
+  }
+
+  @Test public void componentOnlyIntentIsLaunchable() {
+    // No data at all: the pre-2.7.2 open() dropped these, so the card was always dead.
+    Intent in = new Intent().setComponent(
+        new ComponentName("com.example.tv", "com.example.tv.PlayerActivity"))
+        .putExtra("contentId", "42");
+    Intent out = ContinueWatching.intentFor(item(uri(in)));
+    assertNotNull(out);
+    assertEquals("com.example.tv.PlayerActivity", out.getComponent().getClassName());
+    assertEquals("42", out.getStringExtra("contentId"));
+    assertNull(out.getData());
+  }
+
+  @Test public void dataOnlyIntentStillViews() {
+    Intent out = ContinueWatching.intentFor(item("https://example.com/1"));
+    assertNotNull(out);
+    assertNull(out.getComponent());
+    assertEquals(Intent.ACTION_VIEW, out.getAction());
+    assertEquals(Uri.parse("https://example.com/1"), out.getData());
+    assertEquals("com.example.tv", out.getPackage());
+  }
+
+  @Test public void foreignComponentIsStrippedToViewFallback() {
+    Intent in = new Intent().setComponent(new ComponentName("com.other.tv", "com.other.tv.Player"))
+        .setData(Uri.parse("https://example.com/1")).putExtra("contentId", "42");
+    Intent out = ContinueWatching.intentFor(item(uri(in)));
+    assertNotNull(out);
+    assertNull(out.getComponent());
+    assertEquals("com.example.tv", out.getPackage());
+    assertEquals(Intent.ACTION_VIEW, out.getAction());
+    // A foreign component with no data leaves nothing to aim at.
+    Intent bare = new Intent().setComponent(new ComponentName("com.other.tv", "com.other.tv.Player"));
+    assertNull(ContinueWatching.intentFor(item(uri(bare))));
+  }
+
+  @Test public void blockedSchemesStayBlocked() {
+    Intent bare = new Intent(Intent.ACTION_VIEW, Uri.parse("file:///etc/passwd"));
+    assertNull(ContinueWatching.intentFor(item(uri(bare))));
+    // Even aimed at the row's own exported activity, the blocklist does not weaken.
+    Intent aimed = new Intent(Intent.ACTION_VIEW, Uri.parse("file:///etc/passwd"))
+        .setComponent(new ComponentName("com.example.tv", "com.example.tv.PlayerActivity"));
+    assertNull(ContinueWatching.intentFor(item(uri(aimed))));
+  }
+
+  @Test public void grantFlagsAndSelectorAreStripped() {
+    Intent in = player().addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+        | Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+    in.setSelector(new Intent(Intent.ACTION_VIEW, Uri.parse("https://other.example/")));
+    Intent out = ContinueWatching.intentFor(item(uri(in)));
+    assertNotNull(out);
+    assertEquals(0, out.getFlags() & (Intent.FLAG_GRANT_READ_URI_PERMISSION
+        | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+        | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
+        | Intent.FLAG_GRANT_PREFIX_URI_PERMISSION));
+    assertTrue((out.getFlags() & Intent.FLAG_ACTIVITY_CLEAR_TOP) != 0);
+    assertNull(out.getSelector());
+    assertNull(out.getClipData());
+  }
+
+  @Test public void garbageUriIsNull() {
+    assertNull(ContinueWatching.intentFor(item("not an intent")));
+    assertNull(ContinueWatching.intentFor(item("")));
+  }
+
+  private void installPlayer(boolean exported) {
+    PackageInfo pi = new PackageInfo();
+    pi.packageName = "com.example.tv";
+    pi.applicationInfo = new ApplicationInfo();
+    pi.applicationInfo.packageName = pi.packageName;
+    pi.applicationInfo.nonLocalizedLabel = "Example TV";
+    pi.applicationInfo.enabled = true;
+    ActivityInfo ai = new ActivityInfo();
+    ai.packageName = pi.packageName;
+    ai.name = "com.example.tv.PlayerActivity";
+    ai.exported = exported;
+    ai.applicationInfo = pi.applicationInfo;
+    pi.activities = new ActivityInfo[] {ai};
+    Shadows.shadowOf(ctx().getPackageManager()).installPackage(pi);
+    ResolveInfo ri = new ResolveInfo();
+    ri.activityInfo = ai;
+    Shadows.shadowOf(ctx().getPackageManager())
+        .addResolveInfoForIntent(ContinueWatching.intentFor(item(uri(player()))), ri);
+  }
+
+  @Test public void openStartsTheProviderIntent() {
+    installPlayer(true);
+    ContinueWatching.open(ctx(), item(uri(player())));
+    Intent started = Shadows.shadowOf(RuntimeEnvironment.getApplication()).getNextStartedActivity();
+    assertNotNull(started);
+    assertEquals(new ComponentName("com.example.tv", "com.example.tv.PlayerActivity"),
+        started.getComponent());
+    assertEquals("42", started.getStringExtra("contentId"));
+  }
+
+  @Test public void openFallsBackWhenTargetNotExported() {
+    installPlayer(false);
+    // The package's plain VIEW handler, which the pre-2.7.2 behaviour would have used.
+    ResolveInfo ri = new ResolveInfo();
+    ri.activityInfo = new ActivityInfo();
+    ri.activityInfo.packageName = "com.example.tv";
+    ri.activityInfo.name = "com.example.tv.MainActivity";
+    ri.activityInfo.exported = true;
+    Intent view = new Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com/1"))
+        .setPackage("com.example.tv");
+    Shadows.shadowOf(ctx().getPackageManager()).addResolveInfoForIntent(view, ri);
+    ContinueWatching.open(ctx(), item(uri(player())));
+    Intent started = Shadows.shadowOf(RuntimeEnvironment.getApplication()).getNextStartedActivity();
+    assertNotNull(started);
+    assertEquals(Intent.ACTION_VIEW, started.getAction());
+    assertEquals(Uri.parse("https://example.com/1"), started.getData());
+    assertNull(started.getStringExtra("contentId"));   // the fallback carries no extras
   }
 }

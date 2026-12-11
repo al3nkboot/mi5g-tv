@@ -1,0 +1,21 @@
+# Strong 4K Android TV Box (SkyworthDigital, model 4K Android TV Box, device YYC, SDK 34,
+# Android TV Leanback).
+# Facts from the TV report in issue #33: Strong/HP4423-STRONG/YYC:14/UKG3.250115.001/C1.2.7_20250822:user/release-keys
+# Google Play services: yes. Stock launcher: com.google.android.tvlauncher.
+# Only packages read off this box are listed; several were already off in the report.
+
+# Content, ads and recommendation rows
+com.google.android.tvrecommendations
+
+# Telemetry and analytics
+com.google.android.feedback
+com.google.android.partnersetup
+com.android.tv.feedbackconsent
+
+# Factory test leftovers
+com.oem.qa
+com.sdt.producttest
+
+# Preloaded apps
+com.google.android.play.games
+com.android.printspooler

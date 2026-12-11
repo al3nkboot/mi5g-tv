@@ -389,6 +389,13 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // dock_title false: the name above the dock (and the cinematic lines under it) never shows; the glow
         // still follows the dock.
         if (!cfg.dockTitle) hero.setVisibility(View.GONE);
+        // 2.7.2: the continue row binds off-thread after onResume, and either row can appear or
+        // vanish without a focus change; re-check the shelf guard whenever a row's height settles.
+        View.OnLayoutChangeListener rowsMoved = (v, l, t, r, b, ol, ot, orr, ob) -> {
+            if (b - t != ob - ot) v.post(this::reevaluateHero);
+        };
+        findViewById(R.id.recentAppsRow).addOnLayoutChangeListener(rowsMoved);
+        findViewById(R.id.continueRow).addOnLayoutChangeListener(rowsMoved);
         greeting = findViewById(R.id.greeting);
         clockBlock = findViewById(R.id.leftBlock);
         View bar=findViewById(R.id.topButtons);
@@ -1428,7 +1435,26 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
     }
 
+    /** Re-runs the dock focus evaluation after a home row appears or vanishes (async bind, toggle).
+     *  The grid shrinks/grows with the rows, so the dock geometry is recomputed, not replayed;
+     *  scrolling the grid does not change row heights, so this cannot retrigger itself. */
+    private void reevaluateHero() {
+        if (isDestroyed() || !dockRow || adapter == null || adapter.appCount() == 0 || libraryFocusPending) return;
+        int pos = Math.max(0, Math.min(lastFocused, adapter.appCount() - 1));
+        if (pos >= DOCK) return;                       // shelf only exists over the dock
+        RecyclerView.ViewHolder vh = grid.findViewHolderForAdapterPosition(pos);
+        View card = vh == null ? null : vh.itemView.findViewById(R.id.card);
+        if (card == null || card.getWidth() <= 0 || !card.isFocused()) return;
+        onTileFocused(pos, card);
+    }
+
     // ---- top shelf -------------------------------------------------------------------------------
+
+    /** Whether the shelf at shelfY clears the home rows' bottom edge by the 8dp margin. */
+    static boolean heroFits(float shelfY, float rowsBottom, float density) {
+        // No rows on screen means no overdraw to avoid, whatever the shelf's own y.
+        return rowsBottom <= 0f || shelfY >= rowsBottom + 8 * density;
+    }
 
     private void showHero(int position, float dockTopInRoot) {
         String label = adapter.labelAt(position);
@@ -1437,7 +1463,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // Issue 52 follow-up: with the recent row and the continue row both
         // visible the shelf would draw over the cards. The focused dock tile
         // already shows its name, so the shelf simply stays hidden then.
-        if (y < rowsBottomInRoot() + 8 * density) {
+        if (!heroFits(y, rowsBottomInRoot(), density)) {
             hero.animate().cancel();
             hero.setAlpha(0f);
             heroShown = false;

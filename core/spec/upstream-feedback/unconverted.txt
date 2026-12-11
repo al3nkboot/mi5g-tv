@@ -42,7 +42,6 @@ grundig-50gfu7850b    # held back: no model/device key, a key another profile al
 grundig-50vlx22ldlbv    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
 grundig-kunyang    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
 haier-matrixtv-be    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
-haier-matrixtv-de    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
 hikeen-smart-rtd285o    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
 hisense-65d62qh    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
 hisense-fire-tv-55qd6qf    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
@@ -65,7 +64,6 @@ magcubic-hy300-pro-plus    # held back: no model/device key, a key another profi
 marq-4k-android-tv    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
 master-g-2k-atv-martin    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
 master-g-2k-smart-tv-jordanfarias    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
-mecool-km2-plus    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
 metz-43mub8000    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
 motorola-mt4310    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
 motorola-swtv-24ae-4k    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header

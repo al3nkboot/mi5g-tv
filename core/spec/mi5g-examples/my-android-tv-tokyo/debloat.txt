@@ -1,0 +1,21 @@
+# My Android TV (Vestel board, model Android TV, device tokyo, SDK 30, Android TV Leanback).
+# Facts from the TV report in issue #21: My/Ata/tokyo:11/RTOC.250820.001/13968254:user/release-keys
+# Google Play services: yes. Stock launcher: com.google.android.tvlauncher (already off on the
+# reporter's set). Live TV: com.mediatek.wwtv.tvcenter. Only packages read off this TV are listed.
+
+# Content, ads and recommendation rows
+com.google.android.tvrecommendations
+
+# Telemetry and analytics
+com.google.android.feedback
+com.google.android.partnersetup
+com.vestel.vestelreporter
+
+# Preloaded apps
+com.vestel.tv.eib
+
+# Retail demo mode (optional)
+fusion.android.tv.demo
+
+# Voice assistant
+com.google.android.katniss

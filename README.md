@@ -12,9 +12,9 @@
 
 ---
 
-## 📥 التحميل المباشر (أحدث إصدار `v2.6.0`)
+## 📥 التحميل المباشر (أحدث إصدار `v2.7.1`)
 
-- **[تحميل تطبيق الهاتف Mi5G TV v2.6.0 (APK)](https://github.com/al3nkboot/mi5g-tv/releases/download/v2.6.0/Mi5G-TV-v2.6.0.apk)**
+- **[تحميل تطبيق الهاتف Mi5G TV v2.7.1 (APK)](https://github.com/al3nkboot/mi5g-tv/releases/download/v2.7.1/Mi5G-TV-v2.7.1.apk)**
 - رابط دائم لآخر إصدار: [Mi5G-TV.apk](https://github.com/al3nkboot/mi5g-tv/releases/latest/download/Mi5G-TV.apk)
 - كود تطبيق Downloader: `2592729`
 - بصمة التوقيع (SHA-256): `c1f317965f154fe5e79fe7483abd5dd5dec7df57d87f3a645a5fd12f39a5480c`
@@ -58,7 +58,7 @@
 ## ✨ أبرز المميزات
 
 ### 1. 🧹 تنظيف التلفاز وإيقاف الإعلانات بأمان
-- إيقاف تطبيقات الإعلانات والتتبع والعروض الترويجية المدمجة في النظام بدون حذف أي بيانات، مع دعم **283 ملف تعريف** يغطي **504 أجهزة** من 104 ماركة (Sony, TCL, Xiaomi Mi TV, Hisense, Philips, Thomson/Kodak, Chromecast وغيرها).
+- إيقاف تطبيقات الإعلانات والتتبع والعروض الترويجية المدمجة في النظام بدون حذف أي بيانات، مع دعم **289 ملف تعريف** يغطي **504 أجهزة** من 101 ماركة (Sony, TCL, Xiaomi Mi TV, Hisense, Philips, Thomson/Kodak, Chromecast وغيرها).
 - **نقطة استعادة تلقائية:** يحفظ التطبيق نسخة احتياطية كاملة قبل أي تعديل، لتتمكن من استرجاع حالة المصنع بضغطة زر واحدة متى شئت.
 
 ### 2. 🏠 شاشة رئيسية نظيفة ودعم منصات البث العربية
@@ -99,7 +99,7 @@
 
 ## 🆕 الجديد في Mi5G TV 2.6
 
-- **تغطية أجهزة أوسع بكثير:** 504 جهازاً و283 ملف تعريف من 104 ماركة، بدل 178 جهازاً و152 ملفاً.
+- **تغطية أجهزة أوسع بكثير:** 504 جهازاً و275 ملف تعريف من 99 ماركة، بدل 178 جهازاً و152 ملفاً.
 - **بوابات أمان في المولّد:** لا يُوقف أي ملف تعريف شاشة رئيسية أو بثاً تلفزيونياً أو حزمة وصول أو ريموت، وما يُحتجز يُكتب سببه.
 - **أوصاف حزم حقيقية:** 432 حزمة بوصف مأخوذ من كاتب القائمة الأصلية، بدل وصف مولّد.
 - **الثيمات من 12 إلى 33**، مع مجموعات صور تتناوب، وحقوق كل صورة محفوظة معها.
@@ -153,7 +153,7 @@
 
 **Mi5G TV** (`com.midroid.mi5gtv`) is an Arabic-first Android TV & Google TV cleaner, remote toolkit, and app manager over Wi-Fi (ADB).
 
-- **Debloat & Clean Home Screen:** Safely disables vendor bloatware and ad rows across 283 TV profiles covering 504 devices from 104 brands, with a one-tap restore point.
+- **Debloat & Clean Home Screen:** Safely disables vendor bloatware and ad rows across 289 TV profiles covering 504 devices from 101 brands, with a one-tap restore point.
 - **Speed Boost & Quick Cast:** Live RAM/storage monitor, cache trim + background force-stop, animation speed toggle (`0.5x` / `0x` / `1x`), URL/photo/video casting, and remote APK installer.
 - **Full TV App Manager:** Launch, Force Stop, Clear Cache/Data, Uninstall, and pull APK backups from TV to phone.
 - **5 Bundled TV Modules:** Built-in AdGuard DNS switcher, Prayer Times & Weather, TV Speedtest, TV File Manager, and Today's Matches (`tv-matches`) with full Android TV Leanback banner support.
@@ -165,7 +165,7 @@
 - **New in 2.2.0:** optional ignore channel keys on Home; optional clear Settings task on gear; clearer Inputs status when focused; Gulf debloat profile refresh from CleanYourTV (MIT); Google TV main-user install fix with clearer failure messages.
 - **New in 2.1.1:** crash fixes for denying the notification permission during cleanup and for opening Customise on Android 15 (OnePlus 13).
 - **New in 2.1:** everything prepared since v1.6.0, including the new phone remote and Wireless Debugging pairing, arrange-Home from the phone via QR, HDMI device-on cards, city screensaver, Mawaqiti (including Shafi/Hanafi Asr) and Mi5G Score on the TV, optional Continue Watching, QR file transfer, and clearer GAORUI and update checks.
-- **Download:** [Mi5G-TV-v2.6.0.apk](https://github.com/al3nkboot/mi5g-tv/releases/download/v2.6.0/Mi5G-TV-v2.6.0.apk), or the permanent latest link [Mi5G-TV.apk](https://github.com/al3nkboot/mi5g-tv/releases/latest/download/Mi5G-TV.apk). Downloader code `2592729`. Signer SHA-256 `c1f317965f154fe5e79fe7483abd5dd5dec7df57d87f3a645a5fd12f39a5480c`.
+- **Download:** [Mi5G-TV-v2.7.1.apk](https://github.com/al3nkboot/mi5g-tv/releases/download/v2.7.1/Mi5G-TV-v2.7.1.apk), or the permanent latest link [Mi5G-TV.apk](https://github.com/al3nkboot/mi5g-tv/releases/latest/download/Mi5G-TV.apk). Downloader code `2592729`. Signer SHA-256 `c1f317965f154fe5e79fe7483abd5dd5dec7df57d87f3a645a5fd12f39a5480c`.
 - **Credits:** Clean Your TV (udhaykumarbala, Gathin), tvOS-Launcher (Apache-2.0), OmarchyTV, talkies (TechPP), tv-vibehack (Gathin), Aerial TV (pengchujin), ZXing, adhan-java, GeoNames and the fonts.
 - **Open Shelf (GPL-3.0, wingedpanther)** is an external optional app, downloaded from its own GitHub releases only when you ask for it; Mi5G TV does not include its code.
 
