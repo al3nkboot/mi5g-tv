@@ -18,6 +18,8 @@ object DeviceProfiles {
         "xiaomi-mi-box-s-2nd-gen" to "Xiaomi TV Box S الجيل الثاني",
         "ikon-ik-e500ff" to "Ikon IK-E500FF",
         "stctv-box-sei" to "STC TV Box",
+        "mecool-km2-plus" to "MECOOL KM2 Plus",
+        "strong-yyc" to "Strong 4K Android TV Box",
     )
 
     fun label(profileId: String, model: String): String = LABELS[profileId] ?: model

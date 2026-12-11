@@ -1,0 +1,37 @@
+# oboni AI PONT (Changhong, model AI PONT, device alimos, SDK 34, Google TV).
+# Facts from the TV report in issue #2: oboni/GTVU64OB/alimos:14/UKN6.260116.094/15456914:user/release-keys
+# Google Play services: yes. Stock launcher: com.google.android.apps.tv.launcherx.
+# Live TV: com.mediatek.tv.oneworld.tvcenter. Package list is the tested Changhong
+# AI PONT family list (CHiQ GTVU65) limited to packages read off this TV in the report.
+
+# Telemetry and analytics
+com.google.android.feedback
+com.google.android.partnersetup
+com.android.tv.feedbackconsent
+tv.anoki.acr.anokiacroptin
+
+# Changhong store and help
+com.homwee.store
+com.homwee.help
+
+# Preloaded apps
+com.google.android.play.games
+com.google.android.youtube.tvmusic
+
+# Voice assistant
+com.google.android.katniss
+
+# Accessibility helpers
+com.google.android.marvin.talkback
+
+# Casting and mirroring
+com.homwee.mmp.screenshare
+com.homwee.multiscreenshare
+com.mediatek.miracast
+
+# Photo screensaver
+com.google.android.apps.tv.dreamx
+
+# Software updates
+com.homwee.upgrade
+com.homwee.dmt.upgrade

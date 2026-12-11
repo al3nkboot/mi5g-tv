@@ -81,6 +81,9 @@ public final class Mi5gSettingsActivity extends Activity {
             if(!ContinueWatching.enabled(this) && checkSelfPermission("android.permission.READ_TV_LISTINGS")!=android.content.pm.PackageManager.PERMISSION_GRANTED){requestPermissions(new String[]{"android.permission.READ_TV_LISTINGS"},61);}
             else {getSharedPreferences(Config.SETTINGS_NAME,MODE_PRIVATE).edit().putBoolean(ContinueWatching.KEY,!ContinueWatching.enabled(this)).apply();build();}
         });
+        Rows.add(this,rows,R.drawable.ic_recent,getString(R.string.mi5g_recent_apps),onOff(RecentApps.enabled(this)),()->{
+            getSharedPreferences(Config.SETTINGS_NAME,MODE_PRIVATE).edit().putBoolean(RecentApps.KEY,!RecentApps.enabled(this)).apply();build();
+        });
         Rows.add(this,rows,R.drawable.ic_apps,getString(R.string.mi5g_grid),null,()->startActivity(new Intent(this,GridSettingsActivity.class)));
         // Mi5G 2.0.2
         Rows.add(this, rows, R.drawable.ic_input, getString(R.string.mi5g_device_on_row),
