@@ -1,0 +1,1 @@
+2.7.1: fixes the Home recent row showing one small tile centred on half the screen (Sony report #52); Continue Watching cards now show poster art; bundled TV packs updated: watch-next reason, score line-ups and player pages, prayer mosque board and adhkar, Arabic curtain and launcher.

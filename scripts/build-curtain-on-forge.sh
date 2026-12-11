@@ -31,7 +31,7 @@ UNSIGNED="tv/curtain/build/outputs/apk/release/curtain-release-unsigned.apk"
 CMDLINE_TOOLS="https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip"
 
 [ -r "$SECRETS/launcher-release.p12" ] && [ -r "$SECRETS/keystore-password.txt" ] || { echo "launcher key not found in $SECRETS" >&2; exit 1; }
-[ -f third_party/cleanyourtv/README.md ] || { echo "upstream submodule is empty; run: git submodule update --init third_party/cleanyourtv" >&2; exit 1; }
+[ -f third_party/cleanyourtv/README.md ] || { echo "vendored upstream tree is missing under third_party/cleanyourtv" >&2; exit 1; }
 EPOCH=$(git log -1 --format=%ct)
 EXPECTED_SIGNER=$(sed -n '/^object PinnedLauncher/,/^}/s/.*const val SIGNER_SHA256 = "\([0-9a-f]\{64\}\)".*/\1/p' core/trust/src/main/kotlin/tv/cleanyour/core/trust/Pins.kt | head -1)
 [ -n "$EXPECTED_SIGNER" ] || { echo "PinnedLauncher.SIGNER_SHA256 not found" >&2; exit 1; }

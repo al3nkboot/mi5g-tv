@@ -58,6 +58,23 @@ public class WatchNextTest {
     assertEquals("empty", ContinueWatching.reason(ctx()));
   }
 
+  @Test public void posterArtIsReadForTheCard() {
+    // 2.7.1 (issue #52): cards show the provider poster, thumbnail as the fallback column.
+    String[] cols = {"title", "package_name", "intent_uri",
+        "last_playback_position_millis", "duration_millis", "poster_art_uri", "thumbnail_uri"};
+    MatrixCursor c = new MatrixCursor(cols);
+    c.addRow(new Object[] {"Poster Show", "com.example.tv", "https://example.com/p", 10L, 100L,
+        "content://posters/1", "content://thumbs/1"});
+    c.addRow(new Object[] {"Thumb Show", "com.example.tv", "https://example.com/t", 10L, 100L,
+        "", "content://thumbs/2"});
+    c.addRow(new Object[] {"Bare Show", "com.example.tv", "https://example.com/b", 10L, 100L, "", ""});
+    List<ContinueWatching.Item> items = ContinueWatching.rows(c, false);
+    assertEquals(3, items.size());
+    assertEquals("content://posters/1", items.get(0).poster);
+    assertEquals("content://thumbs/2", items.get(1).poster);
+    assertEquals("", items.get(2).poster);
+  }
+
   @Test public void epgPermissionIsTheOneNamedInTheCatalogue() {
     // The name is the contract with the TV provider, not a local choice.
     assertEquals("com.android.providers.tv.permission.READ_EPG_DATA", ContinueWatching.EPG);

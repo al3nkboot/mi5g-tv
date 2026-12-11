@@ -1434,6 +1434,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         String label = adapter.labelAt(position);
         int color = adapter.ambientColorAt(position);
         float y = dockTopInRoot - 14 * density - 26 * density - hero.getHeight();
+        // Issue 52 follow-up: with the recent row and the continue row both
+        // visible the shelf would draw over the cards. The focused dock tile
+        // already shows its name, so the shelf simply stays hidden then.
+        if (y < rowsBottomInRoot() + 8 * density) {
+            hero.animate().cancel();
+            hero.setAlpha(0f);
+            heroShown = false;
+            return;
+        }
         boolean changed = !label.contentEquals(heroName.getText());
         if (cinematic) showHeroArt(position);
 
@@ -1488,6 +1497,23 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         } else {
             hero.setY(y);
         }
+    }
+
+    /** Bottom edge of the home rows (recent, continue) in root coordinates, or 0 when both hide. */
+    private float rowsBottomInRoot() {
+        View root = (View) hero.getParent();
+        if (root == null) return 0f;
+        int[] rootLoc = new int[2];
+        root.getLocationOnScreen(rootLoc);
+        float bottom = 0f;
+        for (int id : new int[] {R.id.recentAppsRow, R.id.continueRow}) {
+            View row = findViewById(id);
+            if (row == null || row.getVisibility() != View.VISIBLE) continue;
+            int[] loc = new int[2];
+            row.getLocationOnScreen(loc);
+            bottom = Math.max(bottom, loc[1] - rootLoc[1] + row.getHeight());
+        }
+        return bottom;
     }
 
     /** The shelf's text for this dock app: its name and, on the cinematic shelf, "Last opened" and the dots. */
