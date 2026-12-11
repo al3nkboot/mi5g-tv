@@ -29,10 +29,10 @@ object PinnedLauncher {
     const val ASSET_NAME = "cleanyourtv-launcher.apk"
     const val UPSTREAM_COMMIT = "9071ec8d2f41826778f6b4c7f5f42dadc22f5b22"
     const val PACKAGE = "com.gathin.tvhome"
-    const val VERSION_CODE = 14L
-    const val VERSION_NAME = "2.12-mi5g"
+    const val VERSION_CODE = 15L
+    const val VERSION_NAME = "2.13-mi5g"
     const val SIZE = 901609L
-    const val SHA256 = "32157a435cfc94faef4152c3db1f9d5da80b3097c124df1043a61d70f682bf1d"
+    const val SHA256 = "0e40b268de3e8a2cfc531edb40bce5045384cbf19f3d91f8f6017ad1d2c4971d"
     // SHA-256 of the signing certificate (DER): the Mi5G release key, v2 and v3.
     const val SIGNER_SHA256 = "c1f317965f154fe5e79fe7483abd5dd5dec7df57d87f3a645a5fd12f39a5480c"
     // The 1.x signer ("O=cleanyourtv, CN=Clean Your TV launcher") of the launcher and the curtain.
@@ -49,10 +49,10 @@ object PinnedCurtain {
     const val PACKAGE = "tv.cleanyour.curtain"
     const val ACTIVITY = ".CurtainActivity"
     const val RECEIVER = ".CueReceiver"
-    const val VERSION_CODE = 1L
-    const val VERSION_NAME = "0.1"
-    const val SIZE = 70_246L
-    const val SHA256 = "ea3c2559ac561c9549f5da18ba6f4eba724579a13064b00fa36e543f6389cf63"
+    const val VERSION_CODE = 2L
+    const val VERSION_NAME = "0.2"
+    const val SIZE = 70_051L
+    const val SHA256 = "ac77f7032e9934b989d77bde415c1bbd7fef59eb72993f866b7ec8bb45eb1566"
     const val SIGNER_SHA256 = PinnedLauncher.SIGNER_SHA256
 }
 

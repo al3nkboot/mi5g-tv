@@ -1452,7 +1452,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     /** Whether the shelf at shelfY clears the home rows' bottom edge by the 8dp margin. */
     static boolean heroFits(float shelfY, float rowsBottom, float density) {
-        return shelfY >= rowsBottom + 8 * density;
+        // No rows on screen means no overdraw to avoid, whatever the shelf's own y.
+        return rowsBottom <= 0f || shelfY >= rowsBottom + 8 * density;
     }
 
     private void showHero(int position, float dockTopInRoot) {

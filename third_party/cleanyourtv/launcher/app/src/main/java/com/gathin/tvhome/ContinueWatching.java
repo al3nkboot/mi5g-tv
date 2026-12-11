@@ -120,8 +120,8 @@ final class ContinueWatching {
    if(comp!=null&&!item.pkg.equals(comp.getPackageName()))parsed.setComponent(null); // not its own app: drop, fall back below
    if(parsed.getComponent()==null&&(data==null||scheme.isEmpty()))return null;         // nothing to aim at
    if(parsed.getAction()==null&&data!=null)parsed.setAction(Intent.ACTION_VIEW);
+   parsed.setSelector(null); // first: setPackage throws while a selector is set (2.7.2 review)
    parsed.setPackage(item.pkg);
-   parsed.setSelector(null);
    // Keep the app's own flags (CLEAR_TOP etc.) but never hand out URI grants or clip data.
    parsed.setFlags((parsed.getFlags()&~(Intent.FLAG_GRANT_READ_URI_PERMISSION
        |Intent.FLAG_GRANT_WRITE_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION

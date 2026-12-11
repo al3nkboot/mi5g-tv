@@ -19,11 +19,15 @@ class SeedIndexTest {
     @Test fun seedVerifiesAgainstTheCompiledRoot() {
         val verdict = TrustRoots.indexVerifier().verify(index, indexSig, keys, keysSig, null, MinisignIndexVerifier.VERIFY_IGNORING_EXPIRY)
         val ok = verdict as? IndexVerdict.Ok ?: error("seed does not verify: $verdict")
-        assertEquals(11, ok.index.sequence)
-        // 2.4: prayer 2.2.0 / versionCode 7 (per-prayer offsets and alerts, separate Fajr adhan).
+        assertEquals(12, ok.index.sequence)
+        // 2.7.2: prayer 2.3.0 / versionCode 8 (Hijri occasions and the evening reminder).
         val prayer = ok.index.modules.first { it.id == "prayer-weather" }.versions.single()
-        assertEquals(7L, prayer.versionCode)
-        assertEquals(Sha256("bbcabb48567c3de5da15bfac9fad5cbd815380b2896f8825ec6a8f9d81725fcf"), prayer.artifact.sha256)
+        assertEquals(8L, prayer.versionCode)
+        assertEquals(Sha256("6c9fc53c4037d13bebd0610d02766501d7ca5a1fb35235c778b79394c2e2cdf0"), prayer.artifact.sha256)
+        // 2.7.2: Score 2.2.0 / versionCode 5 (formations and the player page).
+        val score = ok.index.modules.first { it.id == "tv-matches" }.versions.single()
+        assertEquals(5L, score.versionCode)
+        assertEquals(Sha256("8dab7bdd518af18005bf12311b54ab621dc09d213dccb8b7bdf29c8e5b70bee1"), score.artifact.sha256)
         assertEquals(listOf("adguard-dns", "prayer-weather", "tv-speedtest", "tv-files", "tv-matches", "retro"), ok.index.modules.map { it.id })
         val retro = ok.index.modules.first { it.id == "retro" }
         assertEquals("retro", retro.id)

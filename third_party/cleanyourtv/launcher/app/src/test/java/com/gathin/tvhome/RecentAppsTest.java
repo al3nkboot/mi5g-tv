@@ -27,7 +27,7 @@ public class RecentAppsTest {
   private Context ctx() { return RuntimeEnvironment.getApplication(); }
 
   private void setRow(boolean on) {
-    ctx().getSharedPreferences(Config.SETTINGS_NAME, Context.MODE_PRIVATE)
+    ctx().getSharedPreferences(com.gathin.tvhome.Config.SETTINGS_NAME, Context.MODE_PRIVATE)
         .edit().putBoolean(RecentApps.KEY, on).apply();
   }
 
