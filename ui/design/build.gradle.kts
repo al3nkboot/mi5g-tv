@@ -1,3 +1,5 @@
+import java.io.File
+
 plugins {
     id("cleanyourtv.android.compose")
     id("cleanyourtv.android.roborazzi")
@@ -31,7 +33,7 @@ val checkComposeStability by tasks.registering {
             .filter { it.isFile && it.extension == "class" }
             .map {
                 it.relativeTo(releaseRoot).path.removeSuffix(".class")
-                    .replace(java.io.File.separatorChar, '.')
+                    .replace(File.separatorChar, '.')
             }
             .toSet()
         require(present.isNotEmpty()) { "no release classes under $releaseRoot" }
