@@ -1,0 +1,15 @@
+# Nokia Streaming Box 8000 (device HND, SEI Robotics, Android TV 14, SDK 34).
+# Facts from the TV report in issue #4: Nokia/SEI600NK/HND:14/UKG3.240613.001, stock home is
+# com.google.android.tvlauncher at HOME priority 2.
+# Recognition only: this firmware refuses every pm disable/hide/uninstall for system apps
+# ("This command is illegal!"), and the stock home cannot be replaced, so nothing here is
+# switched off by default. The group below is opt-in (ask) and lists only packages that were
+# already off on the reporter's unit. A suspend-based cleanup is a backlog feature, not promised.
+
+# Already off on the reporter's unit (optional)
+com.amazon.amazonvideo.livingroom   # Prime Video, already off in the report
+com.google.android.play.games        # Google Play Games, already off in the report
+com.google.android.youtube.tvmusic   # YouTube Music, already off in the report
+com.netflix.ninja                    # Netflix, already off in the report
+com.google.android.tv.axel           # Google TV Axel service, already off in the report
+com.nes.seilivetv                    # NES live TV, already off in the report
