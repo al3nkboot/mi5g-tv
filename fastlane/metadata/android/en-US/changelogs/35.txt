@@ -1,0 +1,1 @@
+2.7.3: Home on HiDPT TVs stays on the chosen launcher after reboot (#57); recognition-only profile for the Nokia Streaming Box 8000 (#4), every group asks first, 290 profiles total; CI names failing tests as annotations. Not tested on a real TV yet.
