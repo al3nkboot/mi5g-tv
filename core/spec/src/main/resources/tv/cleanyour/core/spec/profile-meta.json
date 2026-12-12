@@ -3833,7 +3833,7 @@
       },
       "platform": "ANDROID_TV",
       "stockLaunchers": [
-        "com.google.android.tvlauncher"
+        "com.cvte.tv.launcher.mars"
       ],
       "liveTv": null,
       "setupWraith": null,

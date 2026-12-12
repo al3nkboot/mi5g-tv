@@ -138,6 +138,14 @@ class ProfilesTest {
         assertEquals(DebloatTxt.sha256(examples.first { it.folder == "xiaomi-mitv-axso0" }.debloatTxt), mi.sourceSha256)
     }
 
+    // Issue #57: the HiDPT's own CVTE home was unknown, so the switch blocked HOME_CHANGED and
+    // the Home button went back to the maker's launcher after reboot. The profile must name it.
+    @Test fun theHidptProfileNamesItsCvteHome() {
+        val hidpt = BundledProfileSource.bundled.profiles.first { it.id == "hidpt-smart-tv" }
+        assertEquals(listOf(KnownLaunchers.CVTE_MARS), hidpt.stockLaunchers)
+        assertTrue(KnownLaunchers.CVTE_MARS !in KnownLaunchers.generic)
+    }
+
     @Test fun setupwraithAndStockLaunchersLeaveTheGroups() {
         val g05 = profile("tcl-g05-google-tv")
         assertEquals(Platform.GOOGLE_TV, g05.platform)
