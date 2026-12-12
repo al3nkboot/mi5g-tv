@@ -5,6 +5,7 @@ import org.gradle.api.Project
 import org.gradle.api.artifacts.ExternalModuleDependency
 import org.gradle.api.artifacts.ProjectDependency
 import org.gradle.api.provider.ListProperty
+import org.gradle.api.tasks.Exec
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.TaskAction
 import tv.cleanyour.buildlogic.ExternalDep
@@ -25,9 +26,27 @@ class RootConventionPlugin : Plugin<Project> {
             description = "Fails when a module edge breaks the ARCHITECTURE 1.3 rules (layers, features, test scope, allowlist)."
         }
 
+        // Job logs need admin rights, so a red check was a mystery to everyone else. This
+        // finalizer turns the JUnit and lint XML reports into public ::error annotations
+        // (scripts/ci-name-failures.py); it never fails the build itself. It hangs off every
+        // project's check so it still runs when a module's tests fail, which is exactly when
+        // the names are needed. The workflow step that was meant to do this could not be
+        // pushed (no workflows permission), so the build does it instead.
+        val nameFailures = target.tasks.register("nameCiFailures", Exec::class.java) {
+            group = "verification"
+            description = "Names failing tests and lint errors as GitHub annotations."
+            workingDir = target.rootDir
+            commandLine("python3", "scripts/ci-name-failures.py")
+            isIgnoreExitValue = true
+            outputs.upToDateWhen { false }
+        }
+
         target.gradle.projectsEvaluated {
             val graph = collect(target)
             check.configure { encodedGraph.set(ModuleRules.encode(graph)) }
+            for (p in target.allprojects) {
+                p.tasks.matching { it.name == "check" }.configureEach { finalizedBy(nameFailures) }
+            }
         }
 
         target.tasks.named("check") {
