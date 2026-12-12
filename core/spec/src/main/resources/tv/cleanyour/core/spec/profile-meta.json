@@ -3833,7 +3833,7 @@
       },
       "platform": "ANDROID_TV",
       "stockLaunchers": [
-        "com.google.android.tvlauncher"
+        "com.cvte.tv.launcher.mars"
       ],
       "liveTv": null,
       "setupWraith": null,
@@ -7167,6 +7167,61 @@
           "ask": true
         }
       }
+    },
+    "nokia-streaming-box-8000": {
+      "match": {
+        "models": [
+          "Nokia Streaming Box 8000"
+        ],
+        "devices": [
+          "HND"
+        ],
+        "brand": "Nokia",
+        "sdkMin": 34,
+        "sdkMax": 34,
+        "fingerprintPrefix": "Nokia/SEI600NK/HND:14/"
+      },
+      "platform": "ANDROID_TV",
+      "stockLaunchers": [
+        "com.google.android.tvlauncher"
+      ],
+      "liveTv": null,
+      "setupWraith": null,
+      "quirks": [
+        "STOCK_LAUNCHER_KEEP_ENABLED"
+      ],
+      "neverDisable": [
+        "com.google.android.tvlauncher",
+        "com.nes.coreservice",
+        "com.nes.tvglobalkeyhandler",
+        "com.android.tv.settings"
+      ],
+      "suggestedDock": [],
+      "tested": {
+        "by": "Upstream list tested on a real unit; facts from the TV report in issue #4; recognition only, the firmware refuses pm disable and the stock home cannot be replaced, so every group is opt-in",
+        "firmware": "UKG3.240613.001",
+        "daysLivedWith": null,
+        "rebootTested": false
+      },
+      "groups": {
+        "Telemetry, feedback and ad measurement": {
+          "category": "tracking",
+          "ask": true
+        },
+        "Content and ad services": {
+          "category": "ads",
+          "ask": true
+        },
+        "Factory/test leftovers and preloads nobody uses on a TV": {
+          "category": "preloads",
+          "ask": true
+        },
+        "Off by choice": {
+          "category": "other",
+          "ask": true
+        }
+      },
+      "packages": {}
     },
     "nonete-portable-projector-h726": {
       "match": {
