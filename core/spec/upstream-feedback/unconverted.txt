@@ -69,7 +69,6 @@ motorola-mt4310    # held back: no model/device key, a key another profile alrea
 motorola-swtv-24ae-4k    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
 next-start-pro-4k    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
 nokia-r4    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
-nokia-streaming-box-8000    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
 nokia-streaming-box-8010    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
 oneplus-tv-cebu    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
 oneplus-tv-dosa    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header

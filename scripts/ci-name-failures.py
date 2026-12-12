@@ -2,9 +2,11 @@
 """Name what failed in `./gradlew check`, as GitHub annotations.
 
 Job logs need admin rights, so a red check used to be a mystery to everyone
-else. This runs only on failure (see .github/workflows/pr.yml) and turns the
+else. This runs after every check from the Gradle finalizer (see
+build-logic/convention/src/main/kotlin/RootConventionPlugin.kt) and turns the
 JUnit and lint XML reports Gradle already wrote into ::error annotations,
-which are public on the check run. It never fails the job itself.
+which are public on the check run. It prints nothing when the reports are
+clean, and it never fails the job itself.
 """
 import glob
 import os
@@ -62,9 +64,6 @@ def main():
     lints = lint_errors()
     for file, line, issue_id, message in lints:
         print(f"::error title=Lint {escape(issue_id)}::{escape(f'{file}:{line} — {message}')}")
-    if not tests and not lints:
-        print("::error title=check failed::No failing unit test or lint error in the reports; "
-              "the failure is in module rules, a pin check, or compilation. See the job log.")
     return 0
 
 

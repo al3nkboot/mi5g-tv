@@ -517,6 +517,7 @@ com.mxtech.videoplayer.television	MX Player	Video player and streaming app	strea
 com.nagra.ion.claroco	Claro TV	Operator TV app (Colombia)	streaming
 com.nbcuni.telemundostation.houston.firetv	Telemundo Houston	Local Telemundo station app	streaming
 com.nes.dvb.playtest	DVB playback test	Factory test for the TV tuner	demo
+com.nes.leanbacklauncher.partnercustomizer	Nokia home partner config	Shop and Discover rows on the Nokia stock home	ads
 com.netflix.ninja	Netflix	Films and series	streaming
 com.netflix.tokenmanager	Netflix token service	Partner sign-in token service used only by Netflix	streaming
 com.newtv.cboxtv	CCTV NewTV	Chinese TV streaming app	streaming

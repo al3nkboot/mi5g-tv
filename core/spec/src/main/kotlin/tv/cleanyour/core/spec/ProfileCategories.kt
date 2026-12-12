@@ -89,8 +89,11 @@ object KnownLaunchers {
     val LEANBACK = Component(PackageName("com.google.android.leanbacklauncher"), ".MainActivity")
     val LAUNCHERX = Component(PackageName("com.google.android.apps.tv.launcherx"), ".home.HomeActivity")
     val FIRE_TV = Component(PackageName("com.amazon.tv.launcher"), ".ui.HomeActivity_vNext")
+    // CVTE's own home on HiDPT sets (issues #27, #57): named only by that profile, never generic,
+    // so an unknown TV handing HOME to it is still treated as the person's choice.
+    val CVTE_MARS = Component(PackageName("com.cvte.tv.launcher.mars"), ".ui.home.HomeActivity")
 
-    val byPackage: Map<PackageName, Component> = listOf(TVLAUNCHER, LEANBACK, LAUNCHERX, FIRE_TV).associateBy { it.pkg }
+    val byPackage: Map<PackageName, Component> = listOf(TVLAUNCHER, LEANBACK, LAUNCHERX, FIRE_TV, CVTE_MARS).associateBy { it.pkg }
 
     // What an unknown model may hand HOME back to (ProfileResolution.None and the sure sets).
     val generic: List<Component> = listOf(TVLAUNCHER, LEANBACK, LAUNCHERX)
