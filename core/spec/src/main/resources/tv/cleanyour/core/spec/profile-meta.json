@@ -3833,7 +3833,7 @@
       },
       "platform": "ANDROID_TV",
       "stockLaunchers": [
-        "com.google.android.tvlauncher"
+        "com.cvte.tv.launcher.mars"
       ],
       "liveTv": null,
       "setupWraith": null,
@@ -7167,6 +7167,49 @@
           "ask": true
         }
       }
+    },
+    "nokia-streaming-box-8000": {
+      "match": {
+        "models": [
+          "Nokia Streaming Box 8000"
+        ],
+        "devices": [
+          "HND"
+        ],
+        "brand": "Nokia",
+        "sdkMin": 34,
+        "sdkMax": 34,
+        "fingerprintPrefix": "Nokia/SEI600NK/HND:14/"
+      },
+      "platform": "ANDROID_TV",
+      "stockLaunchers": [
+        "com.google.android.tvlauncher"
+      ],
+      "liveTv": null,
+      "setupWraith": null,
+      "quirks": [
+        "STOCK_LAUNCHER_KEEP_ENABLED"
+      ],
+      "neverDisable": [
+        "com.google.android.tvlauncher",
+        "com.nes.coreservice",
+        "com.nes.tvglobalkeyhandler",
+        "com.android.tv.settings"
+      ],
+      "suggestedDock": [],
+      "tested": {
+        "by": "Facts from the TV report in issue #4; recognition only, the firmware refuses pm disable and the stock home cannot be replaced",
+        "firmware": "UKG3.240613.001",
+        "daysLivedWith": null,
+        "rebootTested": false
+      },
+      "groups": {
+        "Already off on the reporter's unit (optional)": {
+          "category": "preloads",
+          "ask": true
+        }
+      },
+      "packages": {}
     },
     "nonete-portable-projector-h726": {
       "match": {

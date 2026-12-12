@@ -58,7 +58,7 @@
 ## ✨ أبرز المميزات
 
 ### 1. 🧹 تنظيف التلفاز وإيقاف الإعلانات بأمان
-- إيقاف تطبيقات الإعلانات والتتبع والعروض الترويجية المدمجة في النظام بدون حذف أي بيانات، مع دعم **289 ملف تعريف** يغطي **504 أجهزة** من 101 ماركة (Sony, TCL, Xiaomi Mi TV, Hisense, Philips, Thomson/Kodak, Chromecast وغيرها).
+- إيقاف تطبيقات الإعلانات والتتبع والعروض الترويجية المدمجة في النظام بدون حذف أي بيانات، مع دعم **290 ملف تعريف** يغطي **504 أجهزة** من 101 ماركة (Sony, TCL, Xiaomi Mi TV, Hisense, Philips, Thomson/Kodak, Chromecast وغيرها).
 - **نقطة استعادة تلقائية:** يحفظ التطبيق نسخة احتياطية كاملة قبل أي تعديل، لتتمكن من استرجاع حالة المصنع بضغطة زر واحدة متى شئت.
 
 ### 2. 🏠 شاشة رئيسية نظيفة ودعم منصات البث العربية
@@ -153,7 +153,7 @@
 
 **Mi5G TV** (`com.midroid.mi5gtv`) is an Arabic-first Android TV & Google TV cleaner, remote toolkit, and app manager over Wi-Fi (ADB).
 
-- **Debloat & Clean Home Screen:** Safely disables vendor bloatware and ad rows across 289 TV profiles covering 504 devices from 101 brands, with a one-tap restore point.
+- **Debloat & Clean Home Screen:** Safely disables vendor bloatware and ad rows across 290 TV profiles covering 504 devices from 101 brands, with a one-tap restore point.
 - **Speed Boost & Quick Cast:** Live RAM/storage monitor, cache trim + background force-stop, animation speed toggle (`0.5x` / `0x` / `1x`), URL/photo/video casting, and remote APK installer.
 - **Full TV App Manager:** Launch, Force Stop, Clear Cache/Data, Uninstall, and pull APK backups from TV to phone.
 - **5 Bundled TV Modules:** Built-in AdGuard DNS switcher, Prayer Times & Weather, TV Speedtest, TV File Manager, and Today's Matches (`tv-matches`) with full Android TV Leanback banner support.

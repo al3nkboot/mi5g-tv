@@ -25,7 +25,7 @@ class ProfilesTest {
 
     @Test fun everyConvertedUpstreamExampleParsesWithCuratedMetadata() {
         assertEquals(504, upstream.size)   // pinned upstream v3.6.0; the Mi5G lists live in core/spec/mi5g-examples
-        assertEquals(289, examples.size)
+        assertEquals(290, examples.size)
         for (e in examples) {
             val profile = DebloatTxtParser.parse(e.debloatTxt, e.folder)
             assertEquals(e.folder, profile.id)
@@ -136,6 +136,24 @@ class ProfilesTest {
         assertEquals("Adverts and sponsored rows", byId.getValue("ads").title)
         assertEquals("Xiaomi extras", byId.getValue("brand").title)
         assertEquals(DebloatTxt.sha256(examples.first { it.folder == "xiaomi-mitv-axso0" }.debloatTxt), mi.sourceSha256)
+    }
+
+    // Issue #57: the HiDPT's own CVTE home was unknown, so the switch blocked HOME_CHANGED and
+    // the Home button went back to the maker's launcher after reboot. The profile must name it.
+    @Test fun theHidptProfileNamesItsCvteHome() {
+        val hidpt = BundledProfileSource.bundled.profiles.first { it.id == "hidpt-smart-tv" }
+        assertEquals(listOf(KnownLaunchers.CVTE_MARS), hidpt.stockLaunchers)
+        assertTrue(KnownLaunchers.CVTE_MARS !in KnownLaunchers.generic)
+    }
+
+    // Issue #4: the Nokia Streaming Box 8000 firmware refuses every pm disable and its stock
+    // home cannot be replaced, so its profile is recognition only: no group disables by default.
+    @Test fun theNokia8000ProfileIsRecognitionOnly() {
+        val nokia = BundledProfileSource.bundled.profiles.first { it.id == "nokia-streaming-box-8000" }
+        assertTrue(nokia.groups.all { it.default == GroupDefault.ASK })
+        assertTrue(Quirk.STOCK_LAUNCHER_KEEP_ENABLED in nokia.quirks)
+        assertTrue(p("com.google.android.tvlauncher") in nokia.neverDisable)
+        assertEquals(listOf("HND"), nokia.match.devices)
     }
 
     @Test fun setupwraithAndStockLaunchersLeaveTheGroups() {
