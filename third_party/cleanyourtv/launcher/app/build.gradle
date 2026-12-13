@@ -11,8 +11,8 @@ android {
         applicationId providers.gradleProperty('launcherApplicationId').getOrElse('com.gathin.tvhome')
         minSdk 26
         targetSdk 34
-        versionCode 15
-        versionName '2.13-mi5g'   // Mi5G 2.7.2
+        versionCode 16
+        versionName '2.14-mi5g'   // Mi5G 2.8.0
     }
 
     buildTypes {
