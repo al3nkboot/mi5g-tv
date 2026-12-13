@@ -20,6 +20,8 @@ public class Context {
 
     public File getExternalFilesDir(String type) { return externalFilesDir; }
 
+    public String getPackageName() { return "com.gathin.tvhome"; }
+
     public Resources getResources() { return resources; }
 
     public SharedPreferences getSharedPreferences(String name, int mode) {

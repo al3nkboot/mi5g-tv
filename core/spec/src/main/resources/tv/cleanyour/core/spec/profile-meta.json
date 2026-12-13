@@ -21292,9 +21292,7 @@
     },
     "hisense-55d3kh": {
       "match": {
-        "models": [
-          "VIDAA_TV"
-        ],
+        "models": [],
         "devices": [
           "MT9603"
         ],
