@@ -24,8 +24,8 @@ class ProfilesTest {
     private fun profile(folder: String) = DebloatTxtParser.parse(examples.first { it.folder == folder }.debloatTxt, folder)
 
     @Test fun everyConvertedUpstreamExampleParsesWithCuratedMetadata() {
-        assertEquals(504, upstream.size)   // pinned upstream v3.6.0; the Mi5G lists live in core/spec/mi5g-examples
-        assertEquals(290, examples.size)
+        assertEquals(542, upstream.size)   // v3.6.0 folders plus the 38 new v3.7.0 folders; the Mi5G lists live in core/spec/mi5g-examples
+        assertEquals(326, examples.size)
         for (e in examples) {
             val profile = DebloatTxtParser.parse(e.debloatTxt, e.folder)
             assertEquals(e.folder, profile.id)
@@ -61,7 +61,7 @@ class ProfilesTest {
     @Test fun theUnconvertedListIsPinnedToTheSubmodule() {
         val meta = ProfileMeta.decode(File(Fixtures.repoRoot, "core/spec/src/main/resources/tv/cleanyour/core/spec/profile-meta.json").readText())
         assertEquals(upstream.map { it.folder }.filter { it !in meta.profiles }.toSet(), unconverted)
-        assertEquals(232, unconverted.size)
+        assertEquals(234, unconverted.size)
         val listed = unconvertedFile.readLines().filter { it.isNotBlank() && !it.startsWith("#") }
         assertEquals(listed.sorted(), listed, "one folder per line, sorted")
         assertTrue('\u2014' !in unconvertedFile.readText() && "-".repeat(2) !in unconvertedFile.readText())
@@ -156,6 +156,32 @@ class ProfilesTest {
         assertEquals(listOf("HND"), nokia.match.devices)
     }
 
+    // Upstream v3.7.0 sync (2026-12-13): 36 of the 38 new folders ship recognition-first. Every group
+    // asks, so Simple switches nothing off on a TV nobody here has field-tested yet.
+    @Test fun theV37ProfilesAreOptInOnly() {
+        val ids = listOf(
+            "benq-e65-730", "benq-gp520", "bpl-32h-e5341", "dangbei-atom", "formuler-z10-neo",
+            "glofiish-ix40", "haier-h75s5ug", "hisense-40a4h", "hisense-40e2f", "hisense-55d3kh",
+            "hisense-65u8h", "homatics-box-4k-v2", "homatics-box-r-4k-plus", "jvc-4k-isdb-ktc-hongkong",
+            "jvc-lt-39vah3055", "kagis-4k-android-tv-yeongdeungpo", "kivi-43u740nb", "mecool-km2",
+            "metz-40mtc6120z", "nvidia-shield-tv-2015", "philips-24na-4k", "philips-75pus8303",
+            "skyworth-8n05-q30", "skyworth-swtv-22ae-fhd-android11", "sony-kd-43x8200e",
+            "supersonic-sc-4350gtv", "tcl-43p7l", "tcl-43s434", "tcl-55c765",
+            "tcl-85qm7k-google-tv", "thomson-65qg7c14", "thomson-atv-r1",
+            "verizon-stream-tv-gen2", "walton-gsmart-2ktv", "wimius-g2", "xiaomi-mi-4k-laser-projector-150",
+        )
+        assertEquals(36, ids.size)   // tcl-50ep660 and tcl-55q9k are parked in unconverted.txt: no key tells them from a shipped twin
+        for (id in ids) {
+            val pr = BundledProfileSource.bundled.profiles.first { it.id == id }
+            assertTrue(pr.groups.all { it.default != GroupDefault.DISABLE }, "$id has a default-off group")
+        }
+        // The sets whose firmware refuses a home swap keep their stock home protected.
+        for (id in listOf("skyworth-8n05-q30", "formuler-z10-neo", "verizon-stream-tv-gen2")) {
+            val pr = BundledProfileSource.bundled.profiles.first { it.id == id }
+            assertTrue(Quirk.STOCK_LAUNCHER_KEEP_ENABLED in pr.quirks, id)
+        }
+    }
+
     @Test fun setupwraithAndStockLaunchersLeaveTheGroups() {
         val g05 = profile("tcl-g05-google-tv")
         assertEquals(Platform.GOOGLE_TV, g05.platform)
@@ -208,7 +234,8 @@ class ProfilesTest {
         val none = BundledProfileSource.bundled.profiles.filter { it.stockLaunchers.isEmpty() && it.platform != Platform.FIRE_OS && it.platform != Platform.TCL_CN }
         assertEquals(
         setOf(
-            "alwtniet-hy320-mini", "artel-43d1200b", "challenger-32t22bt", "dialog-viu-sei103dl",
+            "alwtniet-hy320-mini", "benq-e65-730", "formuler-z10-neo", "glofiish-ix40", "hisense-40a4h",
+            "hisense-40e2f", "hisense-55d3kh", "skyworth-8n05-q30", "verizon-stream-tv-gen2", "artel-43d1200b", "challenger-32t22bt", "dialog-viu-sei103dl",
             "ffalcon-peng6-55s375c", "formovie-theater-koroli", "freebox-player-pop", "google-tv-streamer-4k-kirkwood",
             "haier-hra962x2", "haier-l55f5", "hisense-65e5h", "hisense-85e7q", "hisense-amlogict963-android9",
             "hisense-e5q-pro", "homeplus-stb-6252c", "hotack-l018", "kalley-43g200", "ktc-4k-smart-tv-hongkong",

@@ -283,12 +283,24 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             RecentApps.refresh(MainActivity.this, findViewById(R.id.recentAppsRow));   // Mi5G 2.5 (issue 48)
         }
     };
+    // Upstream wait_storage (#4843) and the user-unlocked rebuild (#4893): tiles for apps on
+    // adopted USB storage only appear once the storage mounts, and a cold boot can draw Home
+    // before the user is unlocked with a single tile. Rebuild when either lands.
+    private final IntentFilter storageFilter = new IntentFilter();
+    private final BroadcastReceiver storageReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            reloadApps(false);
+            if (appLibrary != null) appLibrary.refresh();
+        }
+    };
     // Right after boot the clock is often wrong until network time arrives; don't wait a minute to catch up.
     private final IntentFilter timeFilter = new IntentFilter(Intent.ACTION_TIME_CHANGED);
     private final BroadcastReceiver timeReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
             updateClockVisibility();
+            if (Intent.ACTION_USER_UNLOCKED.equals(intent.getAction())) reloadApps(false);
         }
     };
     private final Runnable minuteTick = new Runnable() {
@@ -646,7 +658,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         packageFilter.addAction(Intent.ACTION_PACKAGE_REMOVED);
         packageFilter.addAction(Intent.ACTION_PACKAGE_CHANGED);
         packageFilter.addDataScheme("package");
+        storageFilter.addAction(Intent.ACTION_MEDIA_MOUNTED);
+        storageFilter.addDataScheme("file");
         timeFilter.addAction(Intent.ACTION_TIMEZONE_CHANGED);
+        timeFilter.addAction(Intent.ACTION_USER_UNLOCKED);
 
         ConnectivityManager cm = getSystemService(ConnectivityManager.class);
         TvInputManager tim = (TvInputManager) getSystemService(TV_INPUT_SERVICE);
@@ -691,9 +706,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             registerReceiver(packageReceiver, packageFilter, Context.RECEIVER_NOT_EXPORTED);
             registerReceiver(timeReceiver, timeFilter, Context.RECEIVER_NOT_EXPORTED);
+            registerReceiver(storageReceiver, storageFilter, Context.RECEIVER_NOT_EXPORTED);
         } else {
             registerReceiver(packageReceiver, packageFilter);
             registerReceiver(timeReceiver, timeFilter);
+            registerReceiver(storageReceiver, storageFilter);
         }
         updateClockVisibility();
     }
@@ -871,6 +888,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (handedOver) return;
         unregisterReceiver(packageReceiver);
         unregisterReceiver(timeReceiver);
+        unregisterReceiver(storageReceiver);
         handler.removeCallbacks(clockCheck);
         // Mi5G 2.5 (CYT 4ed3bacc idea): drop heavy tile/icon bitmaps while Home is in the background.
         if (adapter != null) adapter.clear();

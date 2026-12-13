@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Resources;
 import android.graphics.Color;
+import android.os.Environment;
 import android.util.Log;
 
 import org.json.JSONArray;
@@ -160,6 +161,13 @@ final class Config {
 
     /** The folder the theme tools push into; null when external storage is unavailable. */
     static File dir(Context ctx) {
+        // Upstream #4868: getExternalFilesDir() walks every storage volume and can hang for
+        // ~90 s at boot when a read-only NTFS USB drive is mounted. The primary folder is a
+        // fixed path, so use it directly when it already exists and only ask the system
+        // (which also creates it) when it does not.
+        File primary = new File(Environment.getExternalStorageDirectory(),
+                "Android/data/" + ctx.getPackageName() + "/files");
+        if (primary.isDirectory()) return primary;
         return ctx.getExternalFilesDir(null);
     }
 

@@ -68,6 +68,10 @@ object Denylist {
         // 2.0.1: CTV / MediaTek generic boxes (GAORUI m7332): the stock home and boot app; it also
         // starts the TV's inputs at boot, so it is never switched off on an unknown model.
         "com.ctv.android.tvboot" to "it is the TV's own home and boot app on CTV / MediaTek boxes",
+        // Upstream v3.7.0 safety: Coocaa boot hard-depends on its stock home, and an Amlogic
+        // box must always keep a Home (the mbox launcher is that fallback).
+        "com.tianci.movieplatform" to "it is the Coocaa home screen this TV boots into",
+        "com.droidlogic.mboxlauncher" to "it is the Amlogic home screen this box falls back to",
     )
 
     val prefixes: Map<String, String> = linkedMapOf(
