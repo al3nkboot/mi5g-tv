@@ -22,17 +22,17 @@ object TrustRoots {
 
 // The launcher APK bundled in the phone app (D13, Q1): upstream github.com/Gathin23/cleanyourtv at
 // tag v2.5.0 (MIT), commit 9071ec8, plus the Mi5G 2.0 changes in third_party/cleanyourtv/launcher
-// (tile menu, Control Center, button mapper, media pill, clock; Mi5G 2.2 channel-key and settings-clear toggles; Mi5G 2.3 helper revival after standby, Home lock, CEC switch; Mi5G 2.4 family quiz, kids profile with PIN, time-of-day order, Advanced page; Mi5G 2.5 recents row, safe page, stock-home re-check). `assembleRelease`, re-signed with the
+// (tile menu, Control Center, button mapper, media pill, clock; Mi5G 2.2 channel-key and settings-clear toggles; Mi5G 2.3 helper revival after standby, Home lock, CEC switch; Mi5G 2.4 family quiz, kids profile with PIN, time-of-day order, Advanced page; Mi5G 2.5 recents row, safe page, stock-home re-check; Mi5G 2.8 upstream 3.7 storage/unlock rebuild, Coocaa and Amlogic home guard). `assembleRelease`, re-signed with the
 // Mi5G release key (the original launcher key is not available), so SIGNER_SHA256 changed in 2.0. The verifyLauncherPin task (part of
 // :core:trust check and of :android:platform preBuild) fails the build when the asset differs.
 object PinnedLauncher {
     const val ASSET_NAME = "cleanyourtv-launcher.apk"
     const val UPSTREAM_COMMIT = "9071ec8d2f41826778f6b4c7f5f42dadc22f5b22"
     const val PACKAGE = "com.gathin.tvhome"
-    const val VERSION_CODE = 15L
-    const val VERSION_NAME = "2.13-mi5g"
+    const val VERSION_CODE = 16L
+    const val VERSION_NAME = "2.14-mi5g"
     const val SIZE = 901609L
-    const val SHA256 = "0e40b268de3e8a2cfc531edb40bce5045384cbf19f3d91f8f6017ad1d2c4971d"
+    const val SHA256 = "226a7fbe648a19b997ba1b9efee4140e3c5fcfac6f8f07e90277876df44b9d6f"
     // SHA-256 of the signing certificate (DER): the Mi5G release key, v2 and v3.
     const val SIGNER_SHA256 = "c1f317965f154fe5e79fe7483abd5dd5dec7df57d87f3a645a5fd12f39a5480c"
     // The 1.x signer ("O=cleanyourtv, CN=Clean Your TV launcher") of the launcher and the curtain.
