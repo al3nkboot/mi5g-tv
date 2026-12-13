@@ -9,7 +9,7 @@ import java.util.*;
 /** Opt-in package-only Home fallback. It never reads window text or changes installed packages. */
 public final class FastHomeService extends AccessibilityService {
  static final String KEY="mi5g_fast_home";
- static final Set<String> STOCK=new HashSet<>(Arrays.asList("com.google.android.tvlauncher","com.google.android.apps.tv.launcherx","com.google.android.leanbacklauncher","com.mitv.tvhome","com.tcl.launcher","com.tcl.tvhome","com.android.tvlauncher"));
+ static final Set<String> STOCK=new HashSet<>(Arrays.asList("com.google.android.tvlauncher","com.google.android.apps.tv.launcherx","com.google.android.leanbacklauncher","com.mitv.tvhome","com.tcl.launcher","com.tcl.tvhome","com.android.tvlauncher","com.tianci.movieplatform","com.droidlogic.mboxlauncher"));
  private long last=-5000;
  /** stock_home_redirect re-check: how long after a redirect the helper looks again, and how many times at most. */
  static final long REDIRECT_RECHECK_MS = 1200L;

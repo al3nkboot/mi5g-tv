@@ -35,6 +35,17 @@ work. The full licence texts are linked or included below.
    (commit f63a1ebcdcd63aae1ec1b6f62aa4d2a6858c116b) into third_party/cleanyourtv/examples: mediatek-m7332, redmi-mitv-antl0, xiaomi-f2-fire-tv-aftma2857f, xiaomi-mi-box-s-2nd-gen, xiaomi-mi-tv-4a, xiaomi-mitv-aesp0, xiaomi-mitv-afmu0, xiaomi-mitv-afmu1, xiaomi-mitv-astr0, xiaomi-mitv-axso1, xiaomi-mitv-axso2, xiaomi-mitv-axso2-android11, xiaomi-mitv-ayfr0, xiaomi-mitv-mftr0-android14, xiaomi-mitv-moeu0, xiaomi-mitv-mooq0, xiaomi-mitv-moor2, xiaomi-mitv-mssp2, xiaomi-mitv-mssp2-android11. The
    pinned upstream commit stays 294d3d5 (partial refresh; the vendored set is not the full upstream tree).
 
+   Upstream v3.7.0 sync (2026-12-13, tag v3.7.0 commit e48b61303a96f5b1af30b9b879355d3d8863c72a):
+   the 38 new examples folders (542 total, was 504) were copied into third_party/cleanyourtv/examples.
+   36 ship as profiles with every group opt-in until a Mi5G field report confirms them; tcl-50ep660
+   and tcl-55q9k are parked in core/spec/upstream-feedback/unconverted.txt because no match key tells
+   them from a shipped twin. The rest of the vendored tree (launcher base v2.5.0 plus Mi5G changes,
+   themes) is unchanged, so the pinned upstreamCommit in profile-meta.json stays f63a1eb. Launcher
+   safety fixes ported by hand from upstream after v2.5.0: the read-only USB boot hang (#4868),
+   wait_storage tile return (#4843), the user-unlocked rebuild (#4893), and Coocaa/Amlogic stock
+   home protection (v3.7.0 notes). The bundled launcher APK is not rebuilt here; that stays with
+   the maintainer signing step.
+
      MIT License
 
      Copyright (c) 2026 Gathin

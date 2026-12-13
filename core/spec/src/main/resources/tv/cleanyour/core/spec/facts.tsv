@@ -1491,3 +1491,81 @@ uk.co.freeview.stv	Freeview Stv	7. Unused mobile and wearable AOSP subsystems (v
 uk.co.freeview.systemdistributor	Freeview Systemdistributor	7. Unused mobile and wearable AOSP subsystems (verified on V728)	other
 uk.co.freeview.uktv	Freeview Uktv	7. Unused mobile and wearable AOSP subsystems (verified on V728)	other
 umc.com.emanual	Emanual	on-screen e-manual	preloads
+android.autoinstalls.config.caixun	Caixun partner installs	Installs partner apps without asking	ads
+com.aispeech.dui.dds.tvassistant	AISpeech TV assistant	Voice assistant service	voice
+com.android.dreams.phototable	Photo Table	Photo screensaver	screensaver
+com.android.soundrecorder	Sound Recorder	Voice recording app	preloads
+com.android.wechathci	WeChat HCI	WeChat interaction service	other
+com.arris.arus.usbinstaller	ARRIS USB installer	Installs apps from USB storage	brand
+com.arris.disablepaiapps	ARRIS app disabler	Tool that disables preinstalled apps	brand
+com.arris.gtvs	ARRIS Google TV service	Vendor Google TV service shim	brand
+com.arris.oemdata	ARRIS OEM data	Vendor data collection service	tracking
+com.arris.setup	ARRIS setup	Vendor setup wizard	brand
+com.arris.upnpapp	ARRIS UPnP	UPnP helper service	brand
+com.bajintech.karaok	Karaoke	Preloaded karaoke app	preloads
+com.broadcom.dnyhelper	Broadcom DNS helper	Chipset DNS helper service	system
+com.broadcom.nrdphelper	Broadcom NRDP helper	Netflix platform helper service	system
+com.coocaa.app_browser	Coocaa app browser	Promoted app browser	ads
+com.coocaa.educate	Coocaa education	Kids and education channel	preloads
+com.coocaa.mall	Coocaa mall	Shopping portal	ads
+com.coocaa.messageprovider	Coocaa messages	Message and push provider	ads
+com.coocaa.os.customerservice	Coocaa support	Remote support and help	brand
+com.coocaa.sysreport	Coocaa system report	Usage reporting service	tracking
+com.coocaa.tvpitv	Coocaa shopping channel	Shopping channel app	ads
+com.cvte.tv.cvte_help	CVTE help	Vendor help app	brand
+com.cvte.tv.hisenseproductregister	Hisense registration	Product registration at setup	brand
+com.cvte.tv.infoprovider	CVTE info provider	Device info and telemetry service	tracking
+com.dangbei.lerad.videoposter	Dangbei video poster	Local video player and poster wall	preloads
+com.dangs.factorytest	Factory test	Factory test triggered by USB storage	demo
+com.dianshiyouhua	TV optimiser	Preloaded cleaner app	demo
+com.google.android.apps.turbo	Device Health Services	Google device health service	system
+com.google.android.instantapps.supervisor	Instant Apps supervisor	Google Instant Apps service	system
+com.google.android.printservice.recommendation	Print service recommendation	Recommends print services	ads
+com.google.android.tvsetup.partnercustomizer	Setup partner customizer	Partner pages in the setup wizard	ads
+com.hikeen.guide	Hikeen guide	Vendor guide app	brand
+com.hisense.childlock	Hisense child lock	Parental lock app	brand
+com.hisense.hitv.payment	Hisense payment	Content payment service	brand
+com.hisense.horizontalassistantmenu	Hisense assistant menu	Assistant menu service	voice
+com.hisense.msvoicetome	Hisense voice	Voice service	voice
+com.hisense.multiscreen.screenhelper	Hisense multi-screen	Multi-screen helper service	casting
+com.hisense.nas.pt	Hisense NAS client	Vendor NAS client	brand
+com.hisense.nasservice	Hisense NAS service	Vendor NAS background service	brand
+com.hisense.pcm.share	Hisense PC share	PC screen sharing	casting
+com.hisense.prism	Hisense Prism	Analytics and content recognition	tracking
+com.hisense.tv.aivirtualassistant	Hisense AI assistant	AI virtual assistant	voice
+com.hisense.tv.dlna	Hisense DLNA	DLNA media renderer	casting
+com.hisense.tv.videochat	Hisense video chat	Preloaded video chat app	preloads
+com.hisense.vidaaassistant	VIDAA assistant	Voice assistant service	voice
+com.hisense.voicecontrol	Hisense voice control	Voice control service	voice
+com.hispeech.ai.area	HiSpeech AI	Voice AI service	voice
+com.intelligent.speech	Intelligent speech	Speech engine service	voice
+com.keylab.speech.core.vidaa	VIDAA speech core	Speech recognition core	voice
+com.likhtar.home	Likhtar home	Vendor home screen app	home
+com.mediatek.support.webview	MediaTek WebView support	Chipset WebView support service	system
+com.ms.ucast.ucastapp	UCast	Screen casting app	casting
+com.ms.weshare	WeShare	Screen sharing app	casting
+com.nes.bugreportsender	NES bug reports	Sends bug reports to the vendor	tracking
+com.omni.simplesetup	Simple setup	Setup wizard	brand
+com.qq.cleaning	QQ cleaner	Preloaded cleaner app	demo
+com.realtek.media.player	Realtek media player	Vendor media player	preloads
+com.sdmc.bluetoothspeaker	Bluetooth speaker mode	Use the projector as a Bluetooth speaker	brand
+com.skyworth.skymarket	Skyworth market	Vendor app market	preloads
+com.skyworth.smarthome_tv	Skyworth smart home	Smart home hub app	brand
+com.svox.pico	Pico TTS	Text to speech engine	accessibility
+com.tellybean.kahuna.client	Tellybean	Video calling app	preloads
+com.tianci.autoinstaller	Tianci autoinstaller	Silently installs promoted apps	ads
+com.tianci.family.photograph	Family photograph	Family photo album app	preloads
+com.tianci.push	Tianci push	Push service with usage analytics	tracking
+com.tongji.cesu	Statistics agent	Usage statistics service	tracking
+com.uei.quicksetsetup	UEI remote setup	Remote control setup wizard	brand
+com.verizon.qlv.launcher	Verizon home	Operator home screen	home
+jp.co.sharp.av.android.asia.epoplauncher	Sharp e-POP launcher	Retail store display launcher	demo
+org.droidtv.nettvapp3093	ARD Mediathek	German public TV streaming app	streaming
+org.droidtv.nettvapp4105	NewMoove	Fitness streaming app	streaming
+org.droidtv.nettvapp4470	Flimmit	Austrian film streaming app	streaming
+org.xwalk.core	Crosswalk runtime	Web runtime library	system
+tv.formuler.helpcenter	Formuler help center	Vendor help app	brand
+tv.formuler.service.networkstorage.real	Formuler network storage	Network storage service	brand
+tv.formuler.siptv.leanbacklauncher.real	Formuler home	Vendor home screen	home
+yo.app	Yo app	Preloaded app	preloads
+com.vt.eula	EULA screen	Licence agreement screen	brand

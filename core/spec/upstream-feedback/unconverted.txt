@@ -156,6 +156,7 @@ tcl-43p615    # held back: no model/device key, a key another profile already cl
 tcl-43s450f-ca    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
 tcl-43s5400a    # parked: same C06 family as tcl-40s5400a; Mi5G 2.2 Gulf refresh left it unconverted to avoid a silent resolver tie (add fingerprint to unpark)
 tcl-50c725k    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
+tcl-50ep660    # parked: same model, device and AP06 fingerprint as tcl-beyondtv-rt2851, so no match key tells them apart; synced from upstream v3.7.0, needs the set fingerprint or a distinguishing key
 tcl-50j7000a    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
 tcl-50p615    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
 tcl-50s434    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
@@ -168,6 +169,7 @@ tcl-55p638    # held back: no model/device key, a key another profile already cl
 tcl-55p8ls    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
 tcl-55q6cx1    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
 tcl-55q7d-pro-google-tv    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
+tcl-55q9k    # parked: same device tcl_mt5879_cn and SDK as tcl-q10g-pro with no stated fingerprint; synced from upstream v3.7.0, needs ro.build.fingerprint to tell the builds apart
 tcl-55s450g    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
 tcl-55s546-us    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header
 tcl-58s571f-fire-tv    # held back: no model/device key, a key another profile already claims, or the list switches off a launcher, Live TV or an accessibility package; each needs a person to read the header

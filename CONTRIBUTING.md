@@ -28,7 +28,7 @@ it the build stops and tells you to run `git submodule update --init`.
 | `./gradlew check` | the module graph rules, the build-logic tests, every unit test (the app's on both store flavours), Android Lint and the pin checks |
 | `./gradlew verifyRoborazziDebug` | the screenshot tests against the committed goldens |
 | `./gradlew :app:assembleDebug` | debug APKs of both flavours in `app/build/outputs/apk/full/debug/` and `.../play/debug/` |
-| `./gradlew :app:assembleFullRelease :app:bundlePlayRelease :app:checkApkSizeRelease` | the release APK (full) and AAB (play) through R8, and the 8 MB size gate on both flavours |
+| `./gradlew :app:assembleFullRelease :app:bundlePlayRelease :app:checkApkSizeRelease` | the release APK (full) and AAB (play) through R8, and the size gate on both flavours (64 MiB, set in gradle.properties: the APK bundles theme wallpapers and the signed TV packs) |
 | `python3 -m unittest discover -s scripts/tests -p 'test_*.py'` | the tests of the release and redaction scripts |
 
 CI (`.github/workflows/pr.yml`) runs `check`, the script tests and `:app:assembleDebug` on every push
