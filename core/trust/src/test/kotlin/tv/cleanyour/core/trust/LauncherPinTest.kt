@@ -45,7 +45,7 @@ class LauncherPinTest {
         val artifact = BundledLauncherPin(OneBlob(PinnedLauncher.ASSET_NAME, bytes)).bundled()
         assertEquals(PackageName("com.gathin.tvhome"), artifact.pkg)
         assertEquals(16L, artifact.versionCode)
-        assertEquals("2.14-mi5g", artifact.versionName)
+        assertEquals("2.15-mi5g", artifact.versionName)
         assertEquals(Sha256(PinnedLauncher.SHA256), artifact.sha256)
         assertEquals(Sha256(PinnedLauncher.SIGNER_SHA256), artifact.signer)
         assertEquals(artifact.sha256, artifact.blob.sha256)
