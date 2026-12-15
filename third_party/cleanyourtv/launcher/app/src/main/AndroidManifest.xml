@@ -66,8 +66,13 @@
         android:allowBackup="false"
         android:localeConfig="@xml/locales_config">
 
+        <!-- Issue #57: directBootAware so this Home is a claimant at power-on, before the user
+             unlocks. CVTE firmware (HiDPT SMART_TV) starts Home before unlock and only a
+             direct-boot-aware home can win that start; MainActivity waits on a black screen for
+             ACTION_USER_UNLOCKED before reading any of its settings. -->
         <activity
             android:name=".MainActivity"
+            android:directBootAware="true"
             android:exported="true"
             android:launchMode="singleTask"
             android:stateNotNeeded="true"
@@ -86,9 +91,10 @@
                  MAIN + HOME + COMMON_HOME (ro.CVT_EN_COMMON_HOME_INTENT=1 on this family), an intent
                  the plain HOME filter above never matches, so the stock CVTE home took Home back
                  after every reboot while plain HOME still resolved to Mi5G in-session. This second
-                 filter makes Mi5G a claimant for that intent too, at the stock priority 0 and with
-                 no directBootAware claim: the stock home stays enabled (disabling it can boot-loop
-                 the board) and the owner binds Mi5G once with Always in the home picker. -->
+                 filter makes Mi5G a claimant for that intent too, at the stock priority 0: the
+                 stock home stays enabled (disabling it can boot-loop the board) and the owner
+                 binds Mi5G once with Always in the home picker. COMMON_HOME alone only fixes the
+                 Home key; the power-on start also needs directBootAware above. -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.HOME" />

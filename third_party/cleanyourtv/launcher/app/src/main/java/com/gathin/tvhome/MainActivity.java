@@ -41,6 +41,7 @@ import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.os.UserManager;
 import android.provider.Settings;
 import android.text.SpannableString;
 import android.text.Spanned;
@@ -98,6 +99,19 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     static int DOCK = 4;
     /** 2.4 M2: Home handed over to the TV's own home screen in onCreate (SafeMode); nothing else was set up. */
     private boolean handedOver;
+    /** Issue #57: started before the user unlocked (direct boot); black screen only, nothing else was set up. */
+    private boolean waitingForUnlock;
+    private boolean unlockReceiverRegistered;
+    private final BroadcastReceiver unlockReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            unregisterReceiver(this);
+            unlockReceiverRegistered = false;
+            // Credential-encrypted storage is open now; rebuild Home the ordinary way. This
+            // instance keeps waitingForUnlock set, so its teardown skips the unbuilt Home.
+            recreate();
+        }
+    };
     /** 2.4 M2: crash safe mode, or the owner's clean mode: the extras stay off. */
     private boolean safeMode, calm;
     private boolean rtlAppGrid;
@@ -319,6 +333,24 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Issue #57: directBootAware Home can start at power-on, before the user unlocks, on
+        // firmware that starts Home that early (CVTE/HiDPT). Settings and files live in
+        // credential-encrypted storage, so read none of them yet: wait on a black screen for
+        // ACTION_USER_UNLOCKED, then recreate into the ordinary Home below.
+        if (!getSystemService(UserManager.class).isUserUnlocked()) {
+            waitingForUnlock = true;
+            View black = new View(this);
+            black.setBackgroundColor(Color.BLACK);
+            setContentView(black);
+            IntentFilter unlock = new IntentFilter(Intent.ACTION_USER_UNLOCKED);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                registerReceiver(unlockReceiver, unlock, Context.RECEIVER_NOT_EXPORTED);
+            } else {
+                registerReceiver(unlockReceiver, unlock);
+            }
+            unlockReceiverRegistered = true;
+            return;
+        }
         // 2.4 M2: crash safe mode and the 5-minute safety switch (v1.7 item 1). Three crashes within five minutes:
         // a Home press opens the TV's own home screen until five quiet minutes have passed.
         SafeMode.install(this);
@@ -692,6 +724,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        if (waitingForUnlock) return;   // issue #57: no Home built yet to send back to the top
         if (openLauncherSettingsIfAsked(intent)) return;
         if (intent == null || !intent.hasCategory(Intent.CATEGORY_HOME)) return;
         grid.scrollToPosition(0);
@@ -703,6 +736,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     @Override
     protected void onStart() {
         super.onStart();
+        if (waitingForUnlock) return;   // issue #57
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             registerReceiver(packageReceiver, packageFilter, Context.RECEIVER_NOT_EXPORTED);
             registerReceiver(timeReceiver, timeFilter, Context.RECEIVER_NOT_EXPORTED);
@@ -720,6 +754,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         super.onResume();
         isResumedNow = true;
         inFront = true;   // Mi5G 2.5 (CYT 7b3c5465)
+        if (waitingForUnlock) return;   // issue #57: helpers read settings; wait for unlock
         // Mi5G 2.3: Home coming back after standby puts the key helpers back (and cycles one the TV left at 0),
         // and listens for HDMI-CEC One Touch Play while the owner has it on.
         Revival.restore(this);
@@ -864,6 +899,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         super.onPause();
         isResumedNow = false;   // Mi5G 2.0.1
         inFront = false;   // Mi5G 2.5 (CYT 7b3c5465)
+        if (waitingForUnlock) return;   // issue #57
         endReorder();   // Home or another app while reordering keeps the order so far
         wallpaperPlayer.stop();
         mediaPill.stop();
@@ -885,7 +921,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     @Override
     protected void onStop() {
         super.onStop();
-        if (handedOver) return;
+        if (handedOver || waitingForUnlock) return;
         unregisterReceiver(packageReceiver);
         unregisterReceiver(timeReceiver);
         unregisterReceiver(storageReceiver);
@@ -913,6 +949,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        if (waitingForUnlock) {   // issue #57: nothing was set up but the unlock wait
+            if (unlockReceiverRegistered) unregisterReceiver(unlockReceiver);
+            return;
+        }
         if (handedOver) return;   // 2.4 M2: finished in onCreate before anything was set up
         HomeLayout.clearListener(layoutListener);   // Mi5G 2.0.1; 2.4: only ours
         // 2.4 (leak fix): nothing posted (minute tick, clock check, petal shower, network refreshes) outlives Home,
@@ -965,6 +1005,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      */
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        if (waitingForUnlock) return super.dispatchKeyEvent(event);   // issue #57: keys read settings
         // Mi5G 2.2 / CleanYourTV home_ignore_channel_keys: swallow Channel Up/Down on Home only.
         if (LauncherSwitches.homeIgnoreChannelKeys(this) && RemoteKeys.isChannelKey(event.getKeyCode())) return true;
         if (handleSettingsKey(event)) return true;
@@ -1229,6 +1270,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     @Override
     public void onBackPressed() {
+        if (waitingForUnlock) return;   // issue #57
         // Home screen: Back goes nowhere, or (Mi5G 2.0, default on) to the burn-in safe clock.
         if (openPopup == null && ClockActivity.backOpensClock(this)) {
             startActivity(new Intent(this, ClockActivity.class));
