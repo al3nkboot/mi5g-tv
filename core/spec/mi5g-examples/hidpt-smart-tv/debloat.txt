@@ -2,7 +2,11 @@
 # Facts from the TV report in issue #27: HiDPT/.../SMART_TV:12, stock home is the CVTE launcher at
 # priority 0, Android TV (Leanback) recommendation rows are present.
 # Only the packages every Android TV image carries are listed. The CVTE launcher is the TV's own home
-# screen and is never in this list.
+# screen and is never in this list. Issue #57 (2.7.3, reboot-tested by the reporter): switching the
+# CVTE home off can boot-loop this CVTE/HiSilicon board and the set has no Accessibility menu, so the
+# profile keeps com.cvte.tv.launcher.mars enabled (STOCK_LAUNCHER_KEEP_ENABLED + neverDisable) and the
+# home switch is set-home-activity only. CVTE firmware of this family also sends the Home key and boot
+# as MAIN + HOME + COMMON_HOME, so the Mi5G launcher declares a COMMON_HOME filter beside HOME.
 
 # Content, ads and recommendation rows
 com.google.android.tvrecommendations                # Home screen recommendation ad service

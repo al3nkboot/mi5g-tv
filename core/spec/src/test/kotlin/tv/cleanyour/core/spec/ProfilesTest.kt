@@ -140,10 +140,16 @@ class ProfilesTest {
 
     // Issue #57: the HiDPT's own CVTE home was unknown, so the switch blocked HOME_CHANGED and
     // the Home button went back to the maker's launcher after reboot. The profile must name it.
+    // Reopened on 2.7.3: naming it let the switch run, but the plan then switched the CVTE home
+    // off, which the reporter warns boot-loops this CVTE/HiSilicon board (and the set has no
+    // Accessibility menu to fall back on). The profile must also keep it enabled, so the switch
+    // is set-home-activity only; the planner half is HidptHome57Test.
     @Test fun theHidptProfileNamesItsCvteHome() {
         val hidpt = BundledProfileSource.bundled.profiles.first { it.id == "hidpt-smart-tv" }
         assertEquals(listOf(KnownLaunchers.CVTE_MARS), hidpt.stockLaunchers)
         assertTrue(KnownLaunchers.CVTE_MARS !in KnownLaunchers.generic)
+        assertTrue(Quirk.STOCK_LAUNCHER_KEEP_ENABLED in hidpt.quirks)
+        assertTrue(KnownLaunchers.CVTE_MARS.pkg in hidpt.neverDisable)
     }
 
     // Issue #4: the Nokia Streaming Box 8000 firmware refuses every pm disable and its stock

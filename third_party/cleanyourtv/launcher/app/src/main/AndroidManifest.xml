@@ -82,6 +82,19 @@
                 <!-- Mi5G 2.0: ColorOS TV (Realme/OPPO) resolves its home with this extra category. -->
                 <category android:name="android.intent.category.MODERN_HOME" />
             </intent-filter>
+            <!-- Issue #57: CVTE firmware (HiDPT SMART_TV, Hi3751V350) sends the Home key and boot as
+                 MAIN + HOME + COMMON_HOME (ro.CVT_EN_COMMON_HOME_INTENT=1 on this family), an intent
+                 the plain HOME filter above never matches, so the stock CVTE home took Home back
+                 after every reboot while plain HOME still resolved to Mi5G in-session. This second
+                 filter makes Mi5G a claimant for that intent too, at the stock priority 0 and with
+                 no directBootAware claim: the stock home stays enabled (disabling it can boot-loop
+                 the board) and the owner binds Mi5G once with Always in the home picker. -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.COMMON_HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
             <!-- Listed in the TV's own app list, so it can be opened from the stock home screen too. -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

@@ -3837,8 +3837,12 @@
       ],
       "liveTv": null,
       "setupWraith": null,
-      "quirks": [],
-      "neverDisable": [],
+      "quirks": [
+        "STOCK_LAUNCHER_KEEP_ENABLED"
+      ],
+      "neverDisable": [
+        "com.cvte.tv.launcher.mars"
+      ],
       "suggestedDock": [],
       "tested": {
         "by": "Facts from the TV report in issue #27; package list is the shared Android TV baseline",
