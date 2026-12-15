@@ -1,0 +1,1 @@
+2.8.1: keep the Mi5G home after reboot on HiDPT (CVTE) TVs, with an updated bundled home screen. Not tested on a real TV yet.
