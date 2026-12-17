@@ -24,8 +24,8 @@ class ProfilesTest {
     private fun profile(folder: String) = DebloatTxtParser.parse(examples.first { it.folder == folder }.debloatTxt, folder)
 
     @Test fun everyConvertedUpstreamExampleParsesWithCuratedMetadata() {
-        assertEquals(542, upstream.size)   // v3.6.0 folders plus the 38 new v3.7.0 folders; the Mi5G lists live in core/spec/mi5g-examples
-        assertEquals(326, examples.size)
+        assertEquals(552, upstream.size)   // v3.7.0 folders plus the 10 new 2026-12-17 folders; the Mi5G lists live in core/spec/mi5g-examples
+        assertEquals(335, examples.size)
         for (e in examples) {
             val profile = DebloatTxtParser.parse(e.debloatTxt, e.folder)
             assertEquals(e.folder, profile.id)
@@ -61,7 +61,7 @@ class ProfilesTest {
     @Test fun theUnconvertedListIsPinnedToTheSubmodule() {
         val meta = ProfileMeta.decode(File(Fixtures.repoRoot, "core/spec/src/main/resources/tv/cleanyour/core/spec/profile-meta.json").readText())
         assertEquals(upstream.map { it.folder }.filter { it !in meta.profiles }.toSet(), unconverted)
-        assertEquals(234, unconverted.size)
+        assertEquals(235, unconverted.size)
         val listed = unconvertedFile.readLines().filter { it.isNotBlank() && !it.startsWith("#") }
         assertEquals(listed.sorted(), listed, "one folder per line, sorted")
         assertTrue('\u2014' !in unconvertedFile.readText() && "-".repeat(2) !in unconvertedFile.readText())
@@ -188,6 +188,51 @@ class ProfilesTest {
         }
     }
 
+// Upstream sync 2026-12-17 (scripts/sync-upstream.py): 9 of the 10 new folders ship
+    // recognition-first. Every group asks, and a protected package a new list names (core
+    // system, launcher, Live TV, accessibility, remote, Arabic streaming) is never-disable,
+    // so no plan can switch it off even when the person asks. kivi-65u710kb is parked in
+    // unconverted.txt: no match key tells it from the shipped kivi-43u740nb.
+    @Test fun the20261217ProfilesAreOptInAndProtectCorePackages() {
+        val ids = listOf(
+            "challenger-qled-50kg190", "haier-oled-tv-ae", "haier-s4-50", "rocktek-g2-next",
+            "sber-salute-tv-t5d", "t-mobile-hy44g", "tanix-tx6s", "tcl-t6d", "wanbo-vali-1-pro",
+        )
+        val protected = setOf(
+            "com.android.systemui", "com.android.settings", "com.android.tv.settings",
+            "com.android.bluetooth", "com.google.android.gms", "com.android.vending",
+            "com.android.adservices.api", "com.android.se", "com.tcl.exhibit",
+            "com.google.android.marvin.talkback", "com.google.android.apps.mediashell",
+            "com.google.android.katniss", "com.mediatek.wwtv.tvcenter", "com.mediatek.tvinput",
+            "net.mbc.shahid.tv", "tv.tod.android", "com.stctv.app", "com.bein.connect",
+        ).map(::p).toSet()
+        for (id in ids) {
+            val pr = BundledProfileSource.bundled.profiles.first { it.id == id }
+            assertTrue(pr.groups.all { it.default != GroupDefault.DISABLE }, "$id has a default-off group")
+            val inGroups = pr.groups.flatMap { it.packages }.map { it.name }.toSet()
+            assertEquals(emptySet(), (inGroups intersect protected) - pr.neverDisable,
+                "$id lists a protected package without never-disable")
+            assertTrue(pr.liveTv == null || pr.liveTv !in inGroups || pr.liveTv in pr.neverDisable, id)
+            for (stock in pr.stockLaunchers.map { it.pkg })
+                assertTrue(stock !in inGroups || stock in pr.neverDisable, "$id lists its stock launcher")
+        }
+        // The stock-home-keep sets keep setupwraith enabled too: it owns the saved Wi-Fi there.
+        for (id in listOf("rocktek-g2-next", "tcl-t6d", "wanbo-vali-1-pro", "haier-s4-50")) {
+            val pr = BundledProfileSource.bundled.profiles.first { it.id == id }
+            assertEquals(null, pr.setupWraith, id)
+            assertTrue(KnownLaunchers.SETUPWRAITH in pr.neverDisable, id)
+        }
+        for (id in listOf("rocktek-g2-next", "sber-salute-tv-t5d", "tanix-tx6s", "tcl-t6d", "wanbo-vali-1-pro")) {
+            val pr = BundledProfileSource.bundled.profiles.first { it.id == id }
+            assertTrue(Quirk.STOCK_LAUNCHER_KEEP_ENABLED in pr.quirks, id)
+        }
+        // The Tanix stock launcher is not a known launcher: it stays in a KEEP group, protected.
+        val tanix = BundledProfileSource.bundled.profiles.first { it.id == "tanix-tx6s" }
+        assertTrue(p("com.oranth.tvlauncher") in tanix.neverDisable)
+        assertTrue(tanix.groups.filter { g -> g.packages.any { it.name == p("com.oranth.tvlauncher") } }
+            .all { it.default == GroupDefault.KEEP })
+    }
+
     @Test fun setupwraithAndStockLaunchersLeaveTheGroups() {
         val g05 = profile("tcl-g05-google-tv")
         assertEquals(Platform.GOOGLE_TV, g05.platform)
@@ -248,8 +293,8 @@ class ProfilesTest {
             "lyncast-x3aq", "mediatek-m7332", "nonete-portable-projector-h726", "philips-55oled820",
             "philips-65oled907", "philips-65oled908", "philips-65pml9506", "pptv-p34a4p", "redmi-mitv-antl0",
             "redmi-mitv-mftp0", "sankey-smart2ktvse", "sber-salute-tv-at30a6", "seleco-tv39020hda9smart",
-            "skyworth-65a3f", "skyworth-7t861-a23", "skyworth-7t864-h5d", "sony-x9000h-cn", "stellamore-t950s",
-            "tcl-43p725", "tcl-50p735", "tcl-c635", "tim-timvision-box-dwt765ti", "verizon-stream-tv",
+            "sber-salute-tv-t5d", "skyworth-65a3f", "skyworth-7t861-a23", "skyworth-7t864-h5d", "sony-x9000h-cn", "stellamore-t950s",
+            "tanix-tx6s", "tcl-43p725", "tcl-50p735", "tcl-c635", "tim-timvision-box-dwt765ti", "verizon-stream-tv",
             "vidda-c1s-mt9669", "vidda-mt9653", "vision-2024vision43stv", "xgimi-rs10-ultra", "xgimi-z9x-china",
             "xiaomi-mitv-ansp0", "xiaomi-mitv-astp1", "xiaomi-mitv-astr0", "xiaomi-mitv-mffu0",
             "xiaomi-mitv-mftr0-android14", "xiaomi-mitv-mteq0"

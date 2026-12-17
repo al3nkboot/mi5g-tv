@@ -46,6 +46,17 @@ work. The full licence texts are linked or included below.
    home protection (v3.7.0 notes). The bundled launcher APK is not rebuilt here; that stays with
    the maintainer signing step.
 
+   Upstream sync 2026-12-17 (commit 2dddc26, by scripts/sync-upstream.py): the 10 new
+   examples folders (552 total, was 542) were copied into third_party/cleanyourtv/examples.
+   9 ship as profiles with every group opt-in until a Mi5G field report confirms them;
+   kivi-65u710kb is parked in core/spec/upstream-feedback/unconverted.txt because no match
+   key tells it from the shipped kivi-43u740nb. 15 new launcher languages were added under
+   third_party/cleanyourtv/launcher/app/src/main/res, filtered to the string keys this
+   launcher ships; existing languages are unchanged. Existing device lists that changed
+   upstream were not overwritten. The pinned upstreamCommit in profile-meta.json stays
+   f63a1eb (partial sync). The bundled launcher APK is not rebuilt here; that stays with
+   the maintainer signing step.
+
      MIT License
 
      Copyright (c) 2026 Gathin

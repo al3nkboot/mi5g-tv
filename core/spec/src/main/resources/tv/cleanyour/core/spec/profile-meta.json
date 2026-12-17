@@ -22650,6 +22650,474 @@
         }
       },
       "packages": {}
+    },
+    "challenger-qled-50kg190": {
+      "match": {
+        "models": [
+          "4K SMART TV"
+        ],
+        "devices": [
+          "elliniko"
+        ],
+        "brand": "Challenger",
+        "sdkMin": 34,
+        "sdkMax": 34,
+        "fingerprintPrefix": null
+      },
+      "platform": "GOOGLE_TV",
+      "stockLaunchers": [
+        "com.google.android.apps.tv.launcherx"
+      ],
+      "liveTv": "com.mediatek.tv.oneworld.tvcenter",
+      "setupWraith": null,
+      "quirks": [],
+      "neverDisable": [
+        "com.mediatek.tv.oneworld.tvcenter",
+        "com.mediatek.tv.agent",
+        "com.google.android.apps.mediashell",
+        "com.google.android.katniss"
+      ],
+      "suggestedDock": [],
+      "tested": {
+        "by": "Upstream CleanYourTV list (2dddc26), owner tested there; Mi5G sync 2026-12-17, every group opt-in until a Mi5G field report confirms it",
+        "firmware": null,
+        "daysLivedWith": null,
+        "rebootTested": false
+      },
+      "groups": {
+        "ACR: automatic content recognition of what is on screen": {
+          "category": "tracking",
+          "ask": true
+        },
+        "Google feedback telemetry": {
+          "category": "tracking",
+          "ask": true
+        },
+        "OEM factory and production-line tools; disabled, never started": {
+          "category": "other",
+          "ask": true
+        },
+        "Store demo and the on-screen manual": {
+          "category": "demo",
+          "ask": true
+        },
+        "Setup wizard: on Google TV it answers HOME ahead of the launcher (read the header note on its Wi-Fi first)": {
+          "category": "home",
+          "ask": true
+        }
+      },
+      "packages": {}
+    },
+    "haier-oled-tv-ae": {
+      "match": {
+        "models": [
+          "Haier OLED TV AE"
+        ],
+        "devices": [
+          "irvine"
+        ],
+        "brand": "Haier",
+        "sdkMin": 34,
+        "sdkMax": 34,
+        "fingerprintPrefix": null
+      },
+      "platform": "GOOGLE_TV",
+      "stockLaunchers": [
+        "com.google.android.apps.tv.launcherx"
+      ],
+      "liveTv": "com.mediatek.wwtv.tvcenter",
+      "setupWraith": null,
+      "quirks": [
+        "REENABLED_AT_BOOT"
+      ],
+      "neverDisable": [
+        "com.mediatek.wwtv.tvcenter",
+        "com.mediatek.tvinput",
+        "com.mediatek.tv.service",
+        "com.haier.apps",
+        "com.mediatek.autopair",
+        "com.google.android.tv.remote.service"
+      ],
+      "suggestedDock": [],
+      "tested": {
+        "by": "Upstream CleanYourTV list (2dddc26), owner tested there; Mi5G sync 2026-12-17, every group opt-in until a Mi5G field report confirms it",
+        "firmware": null,
+        "daysLivedWith": null,
+        "rebootTested": false
+      },
+      "groups": {
+        "Telemetry, retail demo, partner content on the stock home": {
+          "category": "home",
+          "ask": true
+        },
+        "Haier content, IoT, cleaner, manual": {
+          "category": "other",
+          "ask": true
+        },
+        "Google TV home handover. setupwraith owned the only saved Wi-Fi network here (dumpsys wifi | grep -o 'cname=[^ ]*');": {
+          "category": "other",
+          "ask": true
+        }
+      },
+      "packages": {}
+    },
+    "haier-s4-50": {
+      "match": {
+        "models": [
+          "Haier Android TV FF Pro"
+        ],
+        "devices": [
+          "daan"
+        ],
+        "brand": "Haier",
+        "sdkMin": 34,
+        "sdkMax": 34,
+        "fingerprintPrefix": null
+      },
+      "platform": "ANDROID_TV",
+      "stockLaunchers": [
+        "com.google.android.tvlauncher"
+      ],
+      "liveTv": "com.mediatek.wwtv.tvcenter",
+      "setupWraith": null,
+      "quirks": [],
+      "neverDisable": [
+        "com.mediatek.wwtv.tvcenter",
+        "com.mediatek.tvinput",
+        "com.mediatek.tv.service",
+        "com.cltv.fast",
+        "com.google.android.tungsten.setupwraith",
+        "com.android.adservices.api"
+      ],
+      "suggestedDock": [],
+      "tested": {
+        "by": "Upstream CleanYourTV list (2dddc26), owner tested there; Mi5G sync 2026-12-17, every group opt-in until a Mi5G field report confirms it",
+        "firmware": null,
+        "daysLivedWith": null,
+        "rebootTested": false
+      },
+      "groups": {
+        "Boot-time app manager: apply in the first batch, as on the Candy and H75S5UG siblings": {
+          "category": "other",
+          "ask": true
+        },
+        "Content recognition, retail demo, auto-install": {
+          "category": "tracking",
+          "ask": true
+        },
+        "Haier extras (Russian market)": {
+          "category": "brand",
+          "ask": true
+        },
+        "Google extras": {
+          "category": "brand",
+          "ask": true
+        },
+        "Ad services": {
+          "category": "brand",
+          "ask": true
+        }
+      },
+      "packages": {}
+    },
+    "rocktek-g2-next": {
+      "match": {
+        "models": [
+          "RT-G2 Next"
+        ],
+        "devices": [],
+        "brand": "RockTek",
+        "sdkMin": 34,
+        "sdkMax": 34,
+        "fingerprintPrefix": null
+      },
+      "platform": "GOOGLE_TV",
+      "stockLaunchers": [
+        "com.google.android.apps.tv.launcherx"
+      ],
+      "liveTv": null,
+      "setupWraith": null,
+      "quirks": [
+        "STOCK_LAUNCHER_KEEP_ENABLED"
+      ],
+      "neverDisable": [
+        "com.google.android.apps.tv.launcherx",
+        "com.google.android.tungsten.setupwraith",
+        "com.nes.blerc",
+        "com.nes.tvglobalkeyhandler",
+        "com.google.android.tv.remote.service",
+        "com.android.adservices.api"
+      ],
+      "suggestedDock": [],
+      "tested": {
+        "by": "Upstream CleanYourTV list (2dddc26), owner tested there; Mi5G sync 2026-12-17, every group opt-in until a Mi5G field report confirms it",
+        "firmware": null,
+        "daysLivedWith": null,
+        "rebootTested": false
+      },
+      "groups": {
+        "Feedback": {
+          "category": "tracking",
+          "ask": true
+        },
+        "Android advertising and personalisation": {
+          "category": "ads",
+          "ask": true
+        },
+        "Partner preloads": {
+          "category": "preloads",
+          "ask": true
+        }
+      },
+      "packages": {}
+    },
+    "sber-salute-tv-t5d": {
+      "match": {
+        "models": [
+          "SaluteTV"
+        ],
+        "devices": [],
+        "brand": "Sber",
+        "sdkMin": 33,
+        "sdkMax": 33,
+        "fingerprintPrefix": null
+      },
+      "platform": "ANDROID_TV",
+      "stockLaunchers": [],
+      "liveTv": "ru.sberdevices.tvinputs",
+      "setupWraith": null,
+      "quirks": [
+        "STOCK_LAUNCHER_KEEP_ENABLED"
+      ],
+      "neverDisable": [
+        "ru.sberdevices.starlauncher",
+        "ru.sberdevices.tvinputs",
+        "ru.sberdevices.starmarket",
+        "ru.sberdevices.settings",
+        "com.sberbank.settings",
+        "ru.sberdevices.app.starkeyboard"
+      ],
+      "suggestedDock": [],
+      "tested": {
+        "by": "Upstream CleanYourTV list (2dddc26), owner tested there; Mi5G sync 2026-12-17, every group opt-in until a Mi5G field report confirms it",
+        "firmware": null,
+        "daysLivedWith": null,
+        "rebootTested": false
+      },
+      "groups": {
+        "Sber background services": {
+          "category": "brand",
+          "ask": true
+        },
+        "Promo": {
+          "category": "ads",
+          "ask": true
+        },
+        "Screen sharing receivers (Chromecast is not part of this firmware)": {
+          "category": "casting",
+          "ask": true
+        }
+      },
+      "packages": {}
+    },
+    "t-mobile-hy44g": {
+      "match": {
+        "models": [],
+        "devices": [
+          "HY44G"
+        ],
+        "brand": "T-Mobile",
+        "sdkMin": 31,
+        "sdkMax": 31,
+        "fingerprintPrefix": null
+      },
+      "platform": "ANDROID_TV",
+      "stockLaunchers": [
+        "com.google.android.tvlauncher"
+      ],
+      "liveTv": "com.google.android.tv.dtvinput",
+      "setupWraith": null,
+      "quirks": [],
+      "neverDisable": [
+        "com.google.android.tv.dtvinput",
+        "com.google.android.tv.dtvprovider.service",
+        "com.sdt.dt.cbs.dtvsetup",
+        "com.google.android.tungsten.setupwraith",
+        "com.google.android.apps.mediashell",
+        "com.google.android.tv.remote.service",
+        "com.droidlogic.otaupgrade"
+      ],
+      "suggestedDock": [],
+      "tested": {
+        "by": "Upstream CleanYourTV list (2dddc26), owner tested there; Mi5G sync 2026-12-17, every group opt-in until a Mi5G field report confirms it",
+        "firmware": null,
+        "daysLivedWith": null,
+        "rebootTested": false
+      },
+      "groups": {
+        "T-Mobile TV Box HY44G (Skyworth HY4403-DT-CZ-SK, device HY44G, board HY44GX4), Android TV 12": {
+          "category": "other",
+          "ask": true
+        },
+        "Skyworth / T-Mobile operator layer": {
+          "category": "other",
+          "ask": true
+        }
+      },
+      "packages": {}
+    },
+    "tanix-tx6s": {
+      "match": {
+        "models": [
+          "TX6s"
+        ],
+        "devices": [],
+        "brand": "Amlogic",
+        "sdkMin": 29,
+        "sdkMax": 29,
+        "fingerprintPrefix": null
+      },
+      "platform": "ANDROID_TV",
+      "stockLaunchers": [],
+      "liveTv": null,
+      "setupWraith": null,
+      "quirks": [
+        "STOCK_LAUNCHER_KEEP_ENABLED"
+      ],
+      "neverDisable": [
+        "com.oranth.tvlauncher"
+      ],
+      "suggestedDock": [],
+      "tested": {
+        "by": "Upstream CleanYourTV list (2dddc26), owner tested there; Mi5G sync 2026-12-17, every group opt-in until a Mi5G field report confirms it",
+        "firmware": null,
+        "daysLivedWith": null,
+        "rebootTested": false
+      },
+      "groups": {
+        "Google setup, backup and migration": {
+          "category": "other",
+          "ask": true
+        },
+        "Google account sync, which a TV does not need": {
+          "category": "other",
+          "ask": true
+        },
+        "System tracing": {
+          "category": "other",
+          "ask": true
+        },
+        "Vendor log capture": {
+          "category": "brand",
+          "ask": true
+        },
+        "Stock launcher: com.oranth.tvlauncher (H616_Alice), disabled only after the replacement was Home.": {
+          "category": "home",
+          "ask": true
+        }
+      },
+      "packages": {}
+    },
+    "tcl-t6d": {
+      "match": {
+        "models": [],
+        "devices": [
+          "G14"
+        ],
+        "brand": "TCL",
+        "sdkMin": 34,
+        "sdkMax": 34,
+        "fingerprintPrefix": null
+      },
+      "platform": "GOOGLE_TV",
+      "stockLaunchers": [
+        "com.google.android.apps.tv.launcherx"
+      ],
+      "liveTv": "com.tcl.tv",
+      "setupWraith": null,
+      "quirks": [
+        "STOCK_LAUNCHER_KEEP_ENABLED"
+      ],
+      "neverDisable": [
+        "com.google.android.apps.tv.launcherx",
+        "com.google.android.tungsten.setupwraith",
+        "com.tcl.tv",
+        "com.tcl.tvinput",
+        "com.tcl.channelplus",
+        "com.tcl.exhibit"
+      ],
+      "suggestedDock": [],
+      "tested": {
+        "by": "Upstream CleanYourTV list (2dddc26), owner tested there; Mi5G sync 2026-12-17, every group opt-in until a Mi5G field report confirms it",
+        "firmware": null,
+        "daysLivedWith": null,
+        "rebootTested": false
+      },
+      "groups": {
+        "TCL T6D (G14, G14_4K_GB), Google TV on Android 14 (SDK 34).": {
+          "category": "other",
+          "ask": true
+        },
+        "TCL retail demo": {
+          "category": "demo",
+          "ask": true
+        }
+      },
+      "packages": {}
+    },
+    "wanbo-vali-1-pro": {
+      "match": {
+        "models": [
+          "Vali1 Pro"
+        ],
+        "devices": [
+          "coorg"
+        ],
+        "brand": "Wanbo",
+        "sdkMin": 34,
+        "sdkMax": 34,
+        "fingerprintPrefix": null
+      },
+      "platform": "GOOGLE_TV",
+      "stockLaunchers": [
+        "com.google.android.apps.tv.launcherx"
+      ],
+      "liveTv": null,
+      "setupWraith": null,
+      "quirks": [
+        "STOCK_LAUNCHER_KEEP_ENABLED",
+        "WIRELESS_DEBUG_PAIRING_REQUIRED"
+      ],
+      "neverDisable": [
+        "com.google.android.apps.tv.launcherx",
+        "com.google.android.tungsten.setupwraith",
+        "com.mediatek.tv.retaildemo",
+        "com.mediatek.tis",
+        "com.mediatek.tv.agent",
+        "com.sdmc.service",
+        "com.sdmc.btservice",
+        "com.sdmc.remotecontrolservice",
+        "com.mediatek.tv.systemupdater",
+        "com.android.adservices.api"
+      ],
+      "suggestedDock": [],
+      "tested": {
+        "by": "Upstream CleanYourTV list (2dddc26), owner tested there; Mi5G sync 2026-12-17, every group opt-in until a Mi5G field report confirms it",
+        "firmware": null,
+        "daysLivedWith": null,
+        "rebootTested": false
+      },
+      "groups": {
+        "Batch 1: Google telemetry and ad services": {
+          "category": "tracking",
+          "ask": true
+        },
+        "Batch 2: unused on a projector": {
+          "category": "other",
+          "ask": true
+        }
+      },
+      "packages": {}
     }
   }
 }
