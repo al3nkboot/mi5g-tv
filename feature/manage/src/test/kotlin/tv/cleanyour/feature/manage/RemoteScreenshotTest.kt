@@ -45,6 +45,7 @@ class RemoteScreenshotTest {
             Triple("07_not_connected_ar.png", RemoteState(tvName = "Mi TV", connection = RemoteConnection.NotConnected), false),
             Triple("08_remote_ar_font130.png", RemoteState(tvName = "Mi TV", connection = RemoteConnection.Connected), false),
             Triple("09_remote_ar_small.png", RemoteState(tvName = "Mi TV", connection = RemoteConnection.Connected), false),
+            Triple("10_trackpad_mouse_ar.png", RemoteState(tvName = "Mi TV", connection = RemoteConnection.Connected, mode = RemoteMode.Trackpad, mouseMode = true), false),
         )
         var current by mutableStateOf(shots.first().second)
         var english by mutableStateOf(false)

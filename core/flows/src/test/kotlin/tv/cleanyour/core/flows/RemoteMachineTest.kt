@@ -77,6 +77,54 @@ class RemoteMachineTest {
         assertEquals(count, seen.size)
     }
 
+    // Mouse mode: enabling reads the TV size and centers the pointer; drag moves, tap clicks,
+    // press-and-hold drags (or long-presses when still); off again ignores mouse intents.
+    @Test fun mouseModeMovesClicksDragsAndClamps() = runTest {
+        val h = Harness()
+        val tv = h.knownTv()
+        h.session.recording.on("wm size", "Physical size: 1280x720\n")
+        val machine = RemoteMachine(h.manageDeps(), backgroundScope, tv.id, InMemoryRemoteFavoritesStore())
+        runCurrent()
+        fun lines() = h.session.execLines.map { ShellTokens.tokenize(it) }
+
+        machine.dispatch(RemoteIntent.SetMouseMode(true))
+        runCurrent()
+        assertTrue(machine.state.value.mouseMode)
+        assertEquals(MouseScreen(1280, 720), machine.state.value.mouseScreen)
+        assertEquals(MousePoint(640, 360), machine.state.value.cursor)
+        assertTrue(lines().contains(listOf("wm", "size")))
+        assertTrue(lines().contains(listOf("input", "mouse", "motionevent", "MOVE", "640", "360")))
+
+        machine.dispatch(RemoteIntent.MouseMove(100f, -50f))
+        machine.dispatch(RemoteIntent.MouseClick)
+        runCurrent()
+        assertEquals(MousePoint(840, 260), machine.state.value.cursor)
+        assertEquals(listOf("input", "mouse", "tap", "840", "260"), lines().last())
+
+        machine.dispatch(RemoteIntent.MouseDragStart)
+        machine.dispatch(RemoteIntent.MouseMove(50f, 25f))
+        machine.dispatch(RemoteIntent.MouseDragEnd)
+        runCurrent()
+        assertEquals(listOf("input", "mouse", "draganddrop", "840", "260", "940", "310", "355"), lines().last())
+
+        machine.dispatch(RemoteIntent.MouseDragStart)
+        machine.dispatch(RemoteIntent.MouseDragEnd)
+        runCurrent()
+        assertEquals(listOf("input", "mouse", "swipe", "940", "310", "940", "310", "600"), lines().last())
+
+        machine.dispatch(RemoteIntent.MouseMove(100_000f, 100_000f))
+        runCurrent()
+        assertEquals(MousePoint(1279, 719), machine.state.value.cursor)
+
+        machine.dispatch(RemoteIntent.SetMouseMode(false))
+        val count = lines().size
+        machine.dispatch(RemoteIntent.MouseMove(-100f, -100f))
+        machine.dispatch(RemoteIntent.MouseClick)
+        runCurrent()
+        assertEquals(MousePoint(1279, 719), machine.state.value.cursor)
+        assertEquals(count, lines().size)
+    }
+
     // 2.4 M3 (backlog 4): the TV's All apps grid with search opens from the remote.
     @Test fun allAppsButtonOpensTheLaunchersSearchGrid() = runTest {
         val h = Harness()

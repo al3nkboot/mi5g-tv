@@ -354,6 +354,49 @@ class ShellRenderer(private val watchdogVariant: WatchdogVariant = WatchdogVaria
         fun keyEventLine(key: TvKeyEvent): ShellLine =
             ShellLine(ShellTokens.line(listOf("input", "keyevent", key.keyCode.toString())))
 
+        // Mouse mode on the phone trackpad: the same `input` tool with the mouse source, so the TV
+        // shows/moves a pointer and browsers and other non-remote apps get real clicks and drags.
+        // Coordinates are TV pixels, already clamped to the display by the caller; re-checked here
+        // so no caller can render an out-of-range or negative token.
+        private fun mouseLine(vararg argv: String): ShellLine =
+            ShellLine(ShellTokens.line(listOf("input", "mouse") + argv.toList()))
+
+        private fun mouseCoord(value: Int): String {
+            require(value in 0..MAX_MOUSE_COORD) { "mouse coordinate out of range" }
+            return value.toString()
+        }
+
+        fun mouseMoveLine(x: Int, y: Int): ShellLine =
+            mouseLine("motionevent", "MOVE", mouseCoord(x), mouseCoord(y))
+
+        fun mouseTapLine(x: Int, y: Int): ShellLine =
+            mouseLine("tap", mouseCoord(x), mouseCoord(y))
+
+        // One injection for the whole drag: separate DOWN/MOVE/UP shell calls would each be a new
+        // `input` process and can lose the pressed-button state between them.
+        fun mouseDragLine(x1: Int, y1: Int, x2: Int, y2: Int, durationMs: Int): ShellLine {
+            require(durationMs in 100..5_000) { "mouse drag duration out of range" }
+            return mouseLine("draganddrop", mouseCoord(x1), mouseCoord(y1), mouseCoord(x2), mouseCoord(y2), durationMs.toString())
+        }
+
+        // A press-and-hold that never moved: a same-point swipe held long enough to be a long press.
+        fun mouseLongPressLine(x: Int, y: Int): ShellLine =
+            mouseLine("swipe", mouseCoord(x), mouseCoord(y), mouseCoord(x), mouseCoord(y), "600")
+
+        fun displaySizeLine(): ShellLine = ShellLine(ShellTokens.line(listOf("wm", "size")))
+
+        // `wm size` prints "Physical size: 1920x1080" and, when overridden, "Override size: WxH"
+        // after it; the override is the size input coordinates actually use, so the last sane
+        // match wins. Returns null on anything unparseable or implausible for a TV display.
+        fun parseDisplaySize(output: String): Pair<Int, Int>? =
+            Regex("""(\d{3,5})x(\d{3,5})""").findAll(output)
+                .mapNotNull { m ->
+                    val w = m.groupValues[1].toIntOrNull(); val h = m.groupValues[2].toIntOrNull()
+                    if (w != null && h != null && w in 320..MAX_MOUSE_COORD && h in 240..MAX_MOUSE_COORD) w to h else null
+                }.lastOrNull()
+
+        const val MAX_MOUSE_COORD = 16_384
+
         fun openSettingsLine(): ShellLine =
             ShellLine(ShellTokens.line(listOf(AM, "start", "-a", "android.settings.SETTINGS")))
 
