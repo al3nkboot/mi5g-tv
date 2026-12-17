@@ -66,4 +66,30 @@
     <string name="restore_export_saved">تم حفظ نسخة من نقطة الاستعادة.</string>
     <string name="restore_export_failed">تعذّر حفظ النسخة. جرّب مكانًا آخر.</string>
 
+    <!-- Settings export/import -->
+    <string name="restore_row_export_settings">تصدير الإعدادات والخطة</string>
+    <string name="restore_row_export_settings_sub">يحفظ ملفًا واحدًا فيه إعدادات المشغّل والشريط والثيم واختيارات التعطيل. شاركه أو احفظه لتلفاز آخر.</string>
+    <string name="restore_row_import_settings">استيراد الإعدادات والخطة</string>
+    <string name="restore_row_import_settings_sub">يفتح ملف الإعدادات للمراجعة أولًا. لا يتغير شيء حتى تؤكد.</string>
+    <string name="settings_export_saved">تم حفظ ملف الإعدادات.</string>
+    <string name="settings_export_failed">تعذّر حفظ ملف الإعدادات. جرّب مكانًا آخر.</string>
+    <string name="settings_import_not_file">هذا ليس ملف إعدادات Mi5G TV، لذلك لم يتغير شيء.</string>
+    <string name="settings_import_newer">صُنع ملف الإعدادات هذا بإصدار أحدث من التطبيق. حدّث التطبيق ثم حاول مرة أخرى. لم يتغير شيء.</string>
+    <string name="settings_import_corrupt">ملف الإعدادات هذا تالف أو ناقص، لذلك لم يتغير شيء.</string>
+    <string name="settings_import_title">راجع هذه الإعدادات</string>
+    <string name="settings_import_switch_off">{count, plural, one {تعطيل تطبيق واحد: {names}} two {تعطيل تطبيقين: {names}} few {تعطيل # تطبيقات: {names}} many {تعطيل # تطبيقًا: {names}} other {تعطيل # تطبيق: {names}}}</string>
+    <string name="settings_import_none_off">لن يُعطَّل أي تطبيق.</string>
+    <string name="settings_import_skipped">تخطّينا هنا (محمي، أو الشاشة الرئيسية، أو بث عربي، أو غير موجود على هذا التلفاز): {names}</string>
+    <string name="settings_import_kept">يبقى مفعّلًا: {names}</string>
+    <string name="settings_import_dock">الشريط: {names}</string>
+    <string name="settings_import_theme">الثيم: {name}</string>
+    <string name="settings_import_launcher">إعدادات المشغّل مضمّنة وستُرسل إلى التلفاز.</string>
+    <string name="settings_import_no_launcher">إعدادات المشغّل مضمّنة، لكن الشاشة الرئيسية الجديدة ليست على هذا التلفاز، لذلك سيُرفض هذا الجزء.</string>
+    <string name="settings_import_note">لا يُعطّل الاستيراد أي تطبيق محمي أبدًا. والفحص الأخير يجري على التلفاز قبل أي تغيير.</string>
+    <string name="settings_import_refused">رفض التلفاز جزءًا من هذا: {reasons}</string>
+    <string name="settings_import_confirm">تطبيق هذه الإعدادات</string>
+    <string name="settings_import_working">جارٍ تطبيق الإعدادات المستوردة...</string>
+    <string name="settings_import_done">طُبّقت الإعدادات المستوردة.</string>
+    <string name="settings_import_failed">فشل تطبيق الإعدادات المستوردة. تحقق من التلفاز وحاول مرة أخرى.</string>
+
 </resources>
