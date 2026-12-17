@@ -17,6 +17,8 @@ import tv.cleanyour.core.flows.Busy
 import tv.cleanyour.core.flows.HomeBlock
 import tv.cleanyour.core.flows.NotOnTv
 import tv.cleanyour.core.flows.HomeScreenState
+import tv.cleanyour.core.flows.ParentalChoice
+import tv.cleanyour.core.flows.ParentalWindow
 import tv.cleanyour.core.flows.ThemeOption
 import tv.cleanyour.core.model.Op
 import tv.cleanyour.core.model.PackageName
@@ -48,11 +50,19 @@ private val themes = listOf(
 
 private fun home(
     themeId: String? = null, drift: Boolean = false, busy: Busy? = null, stock: Boolean = true, ours: Boolean = true, dock: List<AppChoice> = defaultDock,
-    updateTo: String? = null,
+    updateTo: String? = null, parental: ParentalChoice = ParentalChoice(),
 ) = HomeScreenState(
     tvName = "Mi TV 4A", dock = dock, apps = apps, themeId = themeId, themes = themes, drift = drift,
     stock = if (stock) Samples.stockLauncher else null, busy = busy, homeScreenOurs = ours, updateTo = updateTo,
     tvSideSettings = updateTo == null,   // a TV still on launcher 2.0 (an update offered) has no Launcher settings
+    parental = parental,
+)
+
+// RFC-PARENTAL-1: parental control on, YouTube locked, weekday afternoons allowed.
+private val parentalOn = ParentalChoice(
+    enabled = true,
+    lockedApps = listOf(PackageName("com.google.android.youtube.tv")),
+    schedule = listOf(ParentalWindow(setOf(1, 2, 3, 4, 5), 16 * 60, 18 * 60 + 30)),
 )
 
 // 0.3.3 D2: a TV without the new home screen, as HomeScreenMachine loads it (no dock, no stock row).
@@ -104,6 +114,9 @@ object LauncherShots {
         Shot("home_dock_sheet_new_row", 1200.dp) { SheetOver({ HomeScreen(home(), {}, {}) }) { DockContent(dockState(defaultDock, addRow = true), apps, {}) } },
         Shot("home_stock_preview") { SheetOver({ HomeScreen(home(), {}, {}) }) { StockPreviewContent(stockPlan) {} } },
         Shot("home_update_preview") { SheetOver({ HomeScreen(home(updateTo = "2.4"), {}, {}) }) { UpdatePreviewContent(updatePlan, "2.4") {} } },
+        // RFC-PARENTAL-1: the parental row on, and its sheet.
+        Shot("home_parental_on") { HomeScreen(home(parental = parentalOn), {}, {}) },
+        Shot("home_parental_sheet", 1400.dp) { SheetOver({ HomeScreen(home(parental = parentalOn), {}, {}) }) { ParentalContent(home(parental = parentalOn)) {} } },
     )
 }
 

@@ -127,8 +127,14 @@ class ManageDeps(
 // The dock and theme this phone last pushed to a TV. Tv has no field for them once the wizard
 // draft is gone, so they live beside the TV record: tvs/<id>/home.txt, "dock=a,b" and "theme=id".
 // `cards` is the module_cards value the look carries (RFC-CARDS-1, "cards=true"): null when this
-// phone has not kept one for the TV yet (Cards.of decides then).
-data class HomeChoice(val dock: List<PackageName>, val themeId: String?, val cards: Boolean? = null)
+// phone has not kept one for the TV yet (Cards.of decides then). `parental` is the parental
+// choice this phone pushes (RFC-PARENTAL-1, "parental_enabled=..." and friends): null while the
+// phone has never set one, so a look push carries no parental keys and the TV's own parental
+// settings stand. The PIN is never stored here; it exists only on the TV.
+data class HomeChoice(
+    val dock: List<PackageName>, val themeId: String?, val cards: Boolean? = null,
+    val parental: ParentalChoice? = null,
+)
 
 class HomePrefs(private val store: DocumentStore) {
     private fun path(id: TvId) = "tvs/${id.value}/home.txt"
@@ -136,12 +142,28 @@ class HomePrefs(private val store: DocumentStore) {
     suspend fun load(id: TvId): HomeChoice? = store.read(path(id)) { bytes ->
         val map = bytes.decodeToString().lines().filter { '=' in it }.associate { it.substringBefore('=') to it.substringAfter('=') }
         HomeChoice(map["dock"].orEmpty().split(',').filter { it.isNotBlank() }.mapNotNull { runCatching { PackageName(it) }.getOrNull() },
-            map["theme"]?.takeIf { it.isNotBlank() }, map["cards"]?.toBooleanStrictOrNull())
+            map["theme"]?.takeIf { it.isNotBlank() }, map["cards"]?.toBooleanStrictOrNull(),
+            parental = map["parental_enabled"]?.toBooleanStrictOrNull()?.let { enabled ->
+                ParentalChoice(
+                    enabled = enabled,
+                    lockedApps = map["parental_locked"].orEmpty().split(',').filter { it.isNotBlank() }
+                        .mapNotNull { runCatching { PackageName(it) }.getOrNull() },
+                    schedule = map["parental_schedule"].orEmpty().split(';').filter { it.isNotBlank() }
+                        .mapNotNull { ParentalWindow.parse(it) },
+                    lockEveryApp = map["parental_lock_launcher"]?.toBooleanStrictOrNull() ?: false,
+                ).normalized()
+            })
     }
 
     suspend fun save(id: TvId, choice: HomeChoice) {
+        val parental = choice.parental?.normalized()?.let { c ->
+            "parental_enabled=${c.enabled}\n" +
+                "parental_locked=${c.lockedApps.joinToString(",") { it.value }}\n" +
+                "parental_schedule=${c.schedule.joinToString(";") { it.encode() }}\n" +
+                "parental_lock_launcher=${c.lockEveryApp}\n"
+        } ?: ""
         val text = "dock=${choice.dock.joinToString(",") { it.value }}\ntheme=${choice.themeId.orEmpty()}\n" +
-            (choice.cards?.let { "cards=$it\n" } ?: "")
+            (choice.cards?.let { "cards=$it\n" } ?: "") + parental
         store.write(path(id), text.encodeToByteArray())
     }
 }

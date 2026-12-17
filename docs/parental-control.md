@@ -44,13 +44,21 @@ as with every other key. The phone codec models all four keys
 (`LauncherConfigDoc.parental*`, RFC-PARENTAL-1 in `LauncherConfig.kt`) with decode warnings
 and encode-time window validation, held to `Config.java` by the differential test.
 
+## Phone UI
+
+Home screen → Parental control on the phone: on/off, "Lock every app", the locked apps picked
+from the TV's apps, and the allowed times as day chips and quarter-hour sliders (no typed
+numbers), with a note that the PIN is set on the TV. Saving pushes the four keys with the dock
+and look as one `config.json`; the choice is kept per TV (`HomeChoice.parental` in
+`tvs/<id>/home.txt`, no PIN anywhere in it), so later dock/theme pushes carry the same set and
+the TV's once-per-set import keeps edits made on the TV itself standing. While the phone has
+never set a choice, pushes carry no parental keys and the TV's settings are untouched; the
+sheet then shows whatever parental keys the config last read from the TV carries. The settings
+export carries the parental keys in its nested config, and a secret-named key
+(`parental_pin`, `kids_password`, ...) read from a TV is dropped before a push or an export,
+so a PIN value is never propagated by the phone.
+
 ## Not done yet
 
-- **Phone UI**: the codec carries the keys and a theme/doc can set them, but the phone app has
-  no parental screen yet and does not persist a per-TV parental choice (`HomeScreenMachine` /
-  `HomeChoice` / `Look.encode` untouched, to keep this change small). A future screen needs:
-  on/off, locked-app picker from the TV's apps, window editor, and a note that the PIN is set
-  on the TV. Until then, parental control is set up on the TV (Mi5G settings → Parental
-  control) or by pushing a config with the keys above.
 - Rebuilding and re-signing the launcher pack (and its versionCode bump) is the maintainer's
   release step, as with any launcher source change.

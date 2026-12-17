@@ -19,6 +19,7 @@ import tv.cleanyour.core.spec.DecodeResult
 import tv.cleanyour.core.spec.DockLayers
 import tv.cleanyour.core.spec.LauncherConfigCodec
 import tv.cleanyour.core.spec.LauncherConfigDoc
+import tv.cleanyour.core.spec.withoutSecretKeys
 
 // M6 Restore point (UX 4.13, F10): Undo everything with its preview, the one outlined danger button
 // inside its confirmation sheet, the credential prompt, narration, and the end line; "Save a copy"
@@ -226,11 +227,16 @@ class RestorePointMachine(
         val overlay = d.snapshots.latest(tvId)?.launcherOverlay
         val overlayDoc = overlay?.let { (LauncherConfigCodec.decode(it) as? DecodeResult.Ok)?.doc }
         val theme = themeId?.let { id -> d.themes.bundled().firstOrNull { it.id == id } }
-        val doc = overlayDoc ?: when {
+        val baseDoc = overlayDoc ?: when {
             theme != null -> DockLayers.applyTo(theme.doc, dock).copy(moduleCards = home?.cards ?: theme.doc.moduleCards)
             dock.isNotEmpty() -> DockLayers.applyTo(LauncherConfigDoc(), dock).copy(moduleCards = home?.cards)
             else -> null
         }
+        // The parental choice this phone keeps rides in the export's config (RFC-PARENTAL-1), so
+        // a restore brings the switches, locked apps and windows back. The PIN never does: it is
+        // not in the choice, and a secret-named key read from the TV is dropped here.
+        val doc = baseDoc?.let { (home?.parental?.applyTo(it) ?: it).withoutSecretKeys() }
+            ?: home?.parental?.applyTo(LauncherConfigDoc())
         return SettingsExport(
             kept = kept.sortedBy { it.value }, extraOff = extraOff, dock = dock,
             themeId = themeId, cards = home?.cards ?: doc?.moduleCards,
@@ -278,7 +284,7 @@ class RestorePointMachine(
                 else -> return send(Settings(SettingsPhase.Failed))
             }
         }
-        val doc = pv.export.launcherConfig
+        val doc = pv.export.launcherConfig?.withoutSecretKeys()
         if (doc != null) {
             val bytes = attempt { d.encoder.encode(doc) }.getOrElse { return send(Settings(SettingsPhase.Failed)) }
             val config = d.blobs.putBytes(bytes)
@@ -308,9 +314,13 @@ class RestorePointMachine(
             ),
         ))
         val dock = export.dock.takeIf { it.isNotEmpty() } ?: export.launcherConfig?.dockApps.orEmpty()
-        if (dock.isNotEmpty() || export.themeId != null || export.cards != null) {
-            val old = d.homePrefs.load(tvId)
-            d.homePrefs.save(tvId, HomeChoice(dock.ifEmpty { old?.dock.orEmpty() }, export.themeId ?: old?.themeId, export.cards ?: old?.cards))
+        val old = d.homePrefs.load(tvId)
+        // An imported config with parental keys becomes this phone's choice for the TV; without
+        // them the kept choice stands (the import changed nothing about parental control).
+        val parental = ParentalChoice.fromDoc(export.launcherConfig) ?: old?.parental
+        if (dock.isNotEmpty() || export.themeId != null || export.cards != null || parental != null) {
+            d.homePrefs.save(tvId, HomeChoice(dock.ifEmpty { old?.dock.orEmpty() }, export.themeId ?: old?.themeId,
+                export.cards ?: old?.cards, parental = parental))
         }
     }
 }

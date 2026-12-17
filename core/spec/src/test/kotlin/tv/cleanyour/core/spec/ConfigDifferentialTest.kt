@@ -163,6 +163,45 @@ class ConfigDifferentialTest {
         }
     }
 
+
+    // Every modelled key is covered: a doc with every field set encodes to exactly the keys
+    // Config.java reads (KEY_ORDER, parental_* included), reads back identical, and agrees with
+    // the real launcher. A new key added to the codec without a field here fails the key set.
+    @Test fun everyModelledKeyIsCovered() {
+        val pkg = PackageName("com.netflix.ninja")
+        val doc = LauncherConfigDoc(
+            dockApps = listOf(pkg), hiddenApps = listOf(PackageName("com.example.ads")),
+            liveTvPackage = "com.example.live", liveTvAction = "com.example.LIVE",
+            sourcePanelService = "com.example.panel", sourcePanelAction = "com.example.PANEL",
+            columns = 6, rowsBelowDock = 1, shamsiDate = true, vpnApp = "com.example.vpn",
+            showHomeSettingsShortcut = true, backgroundColor = "#101418", wallpaper = false,
+            inputAction = "com.example.INPUT", moduleCards = false, fillDock = false,
+            animations = false, advancedEffects = true, greetingName = "Home", reducedMotion = true,
+            dockTitle = false, dockRow = false, reorderButton = true, showStats = true,
+            appLibrary = true, skyIntensity = 60, settingsKeyKeycodes = listOf(83),
+            settingsKeyPanel = true, festival = "dussehra", festivalUntil = "2026-10-21",
+            greeting = "Happy Diwali", accentColor = "#FFB23C",
+            launchActions = listOf("com.example.live=com.example.LIVE"),
+            appLabels = listOf("com.netflix.ninja=Films"), appBanners = listOf("com.android.tv=banner_tv"),
+            inputKeyKeycodes = listOf(192), appKeys = listOf("190:com.netflix.ninja"),
+            cinematicHome = true, wallpaperRotationMinutes = 30, wallpaperDim = 40,
+            raceCalendar = listOf(LauncherRace(18, "Austin", "Austin",
+                listOf(LauncherRaceSession("RACE", "2026-10-25T19:00:00Z")))),
+            parentalEnabled = true, parentalLockedApps = listOf(pkg),
+            parentalSchedule = listOf("12345:16:00-18:30", "*:20:00-07:00"),
+            parentalLockLauncher = true,
+        )
+        val bytes = LauncherConfigCodec.encode(doc)
+        val keys = JSONObject(bytes.decodeToString()).keys().asSequence().toSet()
+        assertEquals(ConfigCodecImpl.KEY_ORDER.toSet(), keys)
+        assertEquals(ConfigCodecImpl.KEY_ORDER.size, countKeys(doc))
+        val back = assertIs<DecodeResult.Ok>(LauncherConfigCodec.decode(bytes))
+        assertEquals(doc, back.doc)
+        assertTrue(back.warnings.isEmpty(), back.warnings.toString())
+        val up = UpstreamLauncher(pinned = true, dir = tmp.newFolder("all-keys"))
+        agree(up, bytes, wallpaper = true, label = "every modelled key", t = Tally())
+    }
+
     // WallpaperRotation and RaceWeekend, which v2.5.0's Config.java calls, are vendored in the test
     // sources; they must be the submodule's own files, with only the package line changed.
     @Test fun vendoredLauncherClassesAreTheSubmodulesOwn() {

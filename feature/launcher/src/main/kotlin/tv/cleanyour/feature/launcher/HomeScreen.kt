@@ -68,6 +68,7 @@ fun HomeScreen(state: HomeScreenState, onIntent: (HomeScreenIntent) -> Unit, onB
     if (notOnTv != null) { NotOnTvScreen(state.tvName, notOnTv, state.busy, onIntent, onBack, modifier); return }
     var dockOpen by rememberSaveable { mutableStateOf(false) }
     var lookOpen by rememberSaveable { mutableStateOf(false) }
+    var parentalOpen by rememberSaveable { mutableStateOf(false) }
     val busy = state.busy
     ScreenScaffold(Glow.Tv, modifier, topBar = { CytTopBar(onBack = onBack) }) {
         ScreenTitle(stringResource(R.string.home_title), Modifier.padding(top = 20.dp))
@@ -89,6 +90,17 @@ fun HomeScreen(state: HomeScreenState, onIntent: (HomeScreenIntent) -> Unit, onB
             ListDivider()
             val theme = state.themes.firstOrNull { it.id == state.themeId }?.name ?: stringResource(R.string.theme_default)
             ListRow(stringResource(R.string.home_row_look), subtitle = theme, onClick = if (busy == null) ({ lookOpen = true }) else null)
+            ListDivider()
+            // RFC-PARENTAL-1: the parental sheet (on/off, locked apps, allowed times). The PIN
+            // itself is set on the TV; the sheet says so.
+            val parental = state.parental
+            val parentalLine = when {
+                !parental.enabled -> stringResource(R.string.home_row_parental_off)
+                parental.lockEveryApp -> stringResource(R.string.home_row_parental_on_every)
+                else -> msg(R.string.home_row_parental_on_apps, "count" to parental.lockedApps.size)
+            }
+            ListRow(stringResource(R.string.home_row_parental), subtitle = parentalLine,
+                onClick = if (busy == null) ({ parentalOpen = true }) else null)
         }
         // Launcher 2.4: Launcher settings on the TV can override what the phone sent; the phone
         // cannot read them, so the rows above show what config.json says. Launcher 2.5 also edits the
@@ -112,6 +124,9 @@ fun HomeScreen(state: HomeScreenState, onIntent: (HomeScreenIntent) -> Unit, onB
     if (dockOpen) DockSheet(state.dock, state.apps, state.columns, onDone = { onIntent(HomeScreenIntent.SetDock(it)); dockOpen = false }, onDismiss = { dockOpen = false })
     if (lookOpen) CytBottomSheet({ lookOpen = false }) {
         LookContent(state) { onIntent(HomeScreenIntent.SetTheme(it)); lookOpen = false }
+    }
+    if (parentalOpen) CytBottomSheet({ parentalOpen = false }) {
+        ParentalContent(state) { onIntent(HomeScreenIntent.SetParental(it)); parentalOpen = false }
     }
     state.stockPreview?.let { plan ->
         CytBottomSheet({ onIntent(HomeScreenIntent.CancelPreview) }) { StockPreviewContent(plan, onIntent) }

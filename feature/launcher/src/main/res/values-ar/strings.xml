@@ -145,4 +145,38 @@
     <string name="theme_new_year_desc">أربع صور ألعاب نارية من أربع مدن.</string>
     <string name="theme_family">العائلة</string>
     <string name="theme_family_desc">عائلة برسوم خطية تتبدّل ألوانها مع الوقت.</string>
+
+    <!-- M2 Parental control (RFC-PARENTAL-1) -->
+    <string name="home_row_parental">الرقابة الأبوية</string>
+    <string name="home_row_parental_off">متوقفة</string>
+    <string name="home_row_parental_on_apps">{count, plural, zero {لا تطبيقات مقفلة} one {تطبيق واحد مقفل} two {تطبيقان مقفلان} few {# تطبيقات مقفلة} many {# تطبيقًا مقفلًا} other {# تطبيق مقفل}}</string>
+    <string name="home_row_parental_on_every">كل تطبيق يطلب الرمز السري</string>
+    <string name="parental_title">الرقابة الأبوية</string>
+    <string name="parental_note">التطبيقات المقفلة تطلب رمز الوالدين قبل أن تفتح. يُضبط الرمز على التلفاز نفسه (إعدادات Mi5G، الرقابة الأبوية) ويبقى هناك؛ هذا الجوال لا يراه ولا يرسله أبدًا. ولا يسري شيء حتى يوجد رمز على التلفاز.</string>
+    <string name="parental_enabled">الرقابة الأبوية</string>
+    <string name="parental_enabled_note">أثناء تشغيلها تطلب إعدادات Mi5G على التلفاز الرمز أيضًا.</string>
+    <string name="parental_lock_every">قفل كل التطبيقات</string>
+    <string name="parental_lock_every_note">كل تطبيق يطلب الرمز، لا المقفلة أدناه فقط.</string>
+    <string name="parental_locked_apps">التطبيقات المقفلة</string>
+    <string name="parental_locked_apps_note">هذه التطبيقات تطلب الرمز، إلا داخل وقت مسموح أدناه.</string>
+    <string name="parental_no_apps">لا تطبيقات للاختيار بعد. اتصل بالتلفاز مرة واحدة ليعرف هذا الجوال تطبيقاته.</string>
+    <string name="parental_allowed_times">الأوقات المسموحة</string>
+    <string name="parental_allowed_times_note">داخل الوقت المسموح تفتح التطبيقات المقفلة بحرية، وخارجه يفتحها الرمز.</string>
+    <string name="parental_no_times">لا أوقات مسموحة. التطبيقات المقفلة تطلب الرمز دائمًا.</string>
+    <string name="parental_add_time">إضافة وقت مسموح</string>
+    <string name="parental_edit_time">الوقت المسموح</string>
+    <string name="parental_every_day">كل يوم</string>
+    <string name="parental_day_mon">الاثنين</string>
+    <string name="parental_day_tue">الثلاثاء</string>
+    <string name="parental_day_wed">الأربعاء</string>
+    <string name="parental_day_thu">الخميس</string>
+    <string name="parental_day_fri">الجمعة</string>
+    <string name="parental_day_sat">السبت</string>
+    <string name="parental_day_sun">الأحد</string>
+    <string name="parental_from">من</string>
+    <string name="parental_until">إلى</string>
+    <string name="parental_crosses_midnight">هذا الوقت يعبر منتصف الليل، ويُحسب لليوم الذي يبدأ فيه.</string>
+    <string name="parental_same_time">وقت البداية والنهاية متطابقان، فلن يسري هذا الوقت أبدًا. حرّك أحدهما.</string>
+    <string name="parental_remove_time">حذف</string>
+    <string name="parental_save">حفظ على التلفاز</string>
 </resources>

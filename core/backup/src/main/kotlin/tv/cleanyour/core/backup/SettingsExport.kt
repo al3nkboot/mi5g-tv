@@ -17,6 +17,7 @@ import tv.cleanyour.core.model.PackageName
 import tv.cleanyour.core.spec.DecodeResult
 import tv.cleanyour.core.spec.LauncherConfigCodec
 import tv.cleanyour.core.spec.LauncherConfigDoc
+import tv.cleanyour.core.spec.withoutSecretKeys
 
 // One shareable settings file (docs/settings-export.md): the plan choices (kept / extraOff, the
 // wizard's group choices), the dock and theme, and the launcher's own config.json as a nested
@@ -70,8 +71,10 @@ object SettingsExportCodec {
             put("level", export.level?.name?.let(::JsonPrimitive) ?: JsonNull)
             put("curtain", export.curtain?.let(::JsonPrimitive) ?: JsonNull)
             // Canonical config.json bytes, nested as an object so the file stays one readable JSON.
+            // A secret-named unknown key (parental_pin and the like) is dropped first: the PIN
+            // lives only on the TV and is never exported (docs/parental-control.md).
             put("launcherConfig", export.launcherConfig?.let {
-                Json.parseToJsonElement(LauncherConfigCodec.encode(it).decodeToString()).jsonObject
+                Json.parseToJsonElement(LauncherConfigCodec.encode(it.withoutSecretKeys()).decodeToString()).jsonObject
             } ?: JsonNull)
         }
         return (json.encodeToString(JsonObject.serializer(), root) + "\n").encodeToByteArray()

@@ -11,6 +11,7 @@ import tv.cleanyour.core.spec.DockLayers
 import tv.cleanyour.core.spec.LauncherConfigCodec
 import tv.cleanyour.core.spec.LauncherConfigDoc
 import tv.cleanyour.core.spec.Theme
+import tv.cleanyour.core.spec.withoutSecretKeys
 import tv.cleanyour.core.store.BlobStore
 
 // The dock and the look as the one config.json the launcher reads: the theme's doc (or the
@@ -19,11 +20,20 @@ import tv.cleanyour.core.store.BlobStore
 // (RFC-DOCK-1), Manage's ApplyTheme and the Modules add (RFC-CARDS-1) all push what this makes, so
 // one choice is the same bytes wherever it is sent from. The pictures are the theme's own, when it
 // has them: one wallpaper.jpg or a collection the launcher rotates (RFC-THEMES-1). module_cards is
-// always written: `cards` is this TV's cards choice (Cards).
+// always written: `cards` is this TV's cards choice (Cards). The parental keys are written only
+// when this phone keeps a parental choice for the TV (`parental`, RFC-PARENTAL-1): then every
+// push carries the same set, which the TV imports once per distinct set, so edits made on the TV
+// afterwards stand until the phone sends new values. Without a phone choice the theme's own keys
+// (if any) go as they are and the TV's settings are untouched. A secret-named unknown key
+// (parental_pin and the like) is never pushed: the PIN lives only on the TV.
 internal class Look(val doc: LauncherConfigDoc, val digest: Sha256, val config: BlobRef, val wallpaper: BlobRef?, val pictures: ThemePictures = ThemePictures()) {
     companion object {
-        suspend fun encode(encoder: ConfigEncoder, blobs: BlobStore, theme: Theme?, dock: List<PackageName>, cards: Boolean): Look {
-            val doc = DockLayers.applyTo(theme?.doc ?: LauncherConfigDoc(), dock).copy(moduleCards = cards)
+        suspend fun encode(
+            encoder: ConfigEncoder, blobs: BlobStore, theme: Theme?, dock: List<PackageName>, cards: Boolean,
+            parental: ParentalChoice? = null,
+        ): Look {
+            val base = DockLayers.applyTo(theme?.doc ?: LauncherConfigDoc(), dock).copy(moduleCards = cards)
+            val doc = (parental?.applyTo(base) ?: base).withoutSecretKeys()
             val bytes = encoder.encode(doc)
             return Look(doc, sha256Of(bytes), blobs.putBytes(bytes), theme?.wallpaper, pictures(theme, blobs))
         }

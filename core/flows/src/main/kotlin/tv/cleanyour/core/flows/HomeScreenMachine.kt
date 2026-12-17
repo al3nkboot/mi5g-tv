@@ -10,7 +10,9 @@ import tv.cleanyour.core.model.TvId
 import tv.cleanyour.core.planner.FireOs
 import tv.cleanyour.core.planner.Plan
 import tv.cleanyour.core.planner.PlanRequest
+import tv.cleanyour.core.spec.DecodeResult
 import tv.cleanyour.core.spec.DockLayers
+import tv.cleanyour.core.spec.LauncherConfigCodec
 
 // M2 Home screen: the dock (S3b sheet), the look (theme picker), "Use the TV's own home screen"
 // with its preview, the drift banner (D15: the overlay digest re-read on every connect; "Restore
@@ -54,12 +56,14 @@ data class HomeScreenState(
     val updateTo: String? = null,                       // D4: the bundled launcher's version, when the TV has an older build of ours
     val updatePreview: Plan? = null,
     val tvSideSettings: Boolean = false,                // the TV's launcher has Launcher settings of its own (2.4, versionCode 5, and later)
+    val parental: ParentalChoice = ParentalChoice(),    // RFC-PARENTAL-1: what this phone last pushed, else what the TV's config carries
     val notOnTv: NotOnTv? = null,                       // 0.3.3 D2: the new home screen is not on this TV; no dock or look rows
 )
 
 sealed interface HomeScreenIntent {
     data class SetDock(val dock: List<PackageName>) : HomeScreenIntent
     data class SetTheme(val id: String) : HomeScreenIntent
+    data class SetParental(val choice: ParentalChoice) : HomeScreenIntent   // RFC-PARENTAL-1
     data object RestoreMine : HomeScreenIntent
     data object PreviewStock : HomeScreenIntent
     data object UseStock : HomeScreenIntent
@@ -100,7 +104,7 @@ class HomeScreenMachine(
     override fun handle(event: Any, before: HomeScreenState, after: HomeScreenState) {
         if (before.busy != null && event is HomeScreenIntent) return
         // 0.3.3 D2: nothing to send the dock or the look to.
-        if (after.notOnTv != null && (event is HomeScreenIntent.SetDock || event is HomeScreenIntent.SetTheme || event == HomeScreenIntent.RestoreMine)) return
+        if (after.notOnTv != null && (event is HomeScreenIntent.SetDock || event is HomeScreenIntent.SetTheme || event is HomeScreenIntent.SetParental || event == HomeScreenIntent.RestoreMine)) return
         when (event) {
             is HomeScreenIntent.SetDock -> scope.launch { apply(event.dock, after.themeId) }
             // RF-LAUNCHER-250 F4: a new look and "Restore mine" push the dock as it was saved, as
@@ -109,6 +113,11 @@ class HomeScreenMachine(
             // upstream #340). Only SetDock changes the list.
             is HomeScreenIntent.SetTheme -> scope.launch { apply(savedDock() ?: after.dock.map { it.pkg }, event.id) }
             HomeScreenIntent.RestoreMine -> scope.launch { apply(savedDock() ?: after.dock.map { it.pkg }, after.themeId) }
+            // Parental goes with the saved dock and look, as one config.json; the choice is kept
+            // per TV so later dock/theme pushes carry the same set (the TV imports it once).
+            is HomeScreenIntent.SetParental -> scope.launch {
+                apply(savedDock() ?: after.dock.map { it.pkg }, after.themeId, event.choice.normalized())
+            }
             HomeScreenIntent.PreviewStock -> after.stock?.let { stock -> scope.launch { send(Preview(writer.preview(tvId, PlanRequest.UseStockHome(stock)))) } }
             HomeScreenIntent.UseStock -> after.stock?.let { stock -> scope.launch { useStock(stock) } }
             HomeScreenIntent.PreviewUpdate -> scope.launch { previewUpdate() }
@@ -135,9 +144,17 @@ class HomeScreenMachine(
         val columns = DockLayers.columnsOf(theme(choice?.themeId)?.doc)
         val shown = { p: PackageName -> snap == null || packages[p]?.enabled.let { it != null && it != EnabledState.DISABLED && it != EnabledState.DISABLED_USER } }
         val dock = DockLayers.decode(choice?.dock.orEmpty(), shown, columns).map { AppChoice(it, d.nameOf(it, packages[it]?.label)) }
+        // What the parental row shows: this phone's kept choice, else the parental keys in the
+        // config last read from the TV (pushed by a theme or another phone), else off. Edits made
+        // on the TV itself are not in config.json, so they cannot show here.
+        val overlayDoc = snap?.launcherOverlay?.let {
+            (LauncherConfigCodec.decode(it) as? DecodeResult.Ok)?.doc
+        }
+        val parental = choice?.parental ?: ParentalChoice.fromDoc(overlayDoc) ?: ParentalChoice()
         send(Loaded(HomeScreenState(tv.nickname, dock, apps, choice?.themeId, state.value.themes, stock = profile?.stockLaunchers?.firstOrNull(),
             homeScreenOurs = tv.launcher != null, columns = columns, updateTo = updateTo(tv, packages),
             tvSideSettings = (packages[Launcher.pkg]?.versionCode ?: 0) >= FIRST_WITH_TV_SETTINGS,
+            parental = parental,
             notOnTv = notOnTv(tv, snap))))
     }
 
@@ -234,15 +251,19 @@ class HomeScreenMachine(
     // the dock and the rows under it in order, rows_below_dock the rows under the dock that hold an
     // app (DockLayers), so the TV shows the rows the sheet showed. module_cards keeps this TV's cards
     // choice (RFC-CARDS-1): a new dock or theme never turns cards on or off.
-    private suspend fun apply(dock: List<PackageName>, themeId: String?) {
-        val cards = Cards.current(d, tvId, d.homePrefs.load(tvId))
-        val look = attempt { Look.encode(d.encoder, d.blobs, theme(themeId), dock, cards) }.getOrNull()
+    // `parental`: a new choice from the parental sheet, or null to keep the one already kept for
+    // this TV (a dock or theme push then carries the same parental set as before).
+    private suspend fun apply(dock: List<PackageName>, themeId: String?, parental: ParentalChoice? = null) {
+        val keptChoice = d.homePrefs.load(tvId)
+        val cards = Cards.current(d, tvId, keptChoice)
+        val choice = parental ?: keptChoice?.parental
+        val look = attempt { Look.encode(d.encoder, d.blobs, theme(themeId), dock, cards, choice) }.getOrNull()
             ?: return effect(ManageEffect.Snackbar(SnackKind.FAILED, "", false))
         val kept = look.doc.dockApps.orEmpty()
         val r = writer.write(tvId, PlanRequest.ApplyTheme(look.doc, look.config, look.wallpaper, look.pictures)) { send(BusyNow(it)) }
         send(BusyNow(null))
         if (r is WriteResult.Done) {
-            d.homePrefs.save(tvId, HomeChoice(kept, themeId, cards))
+            d.homePrefs.save(tvId, HomeChoice(kept, themeId, cards, parental = choice))
             rememberPushedLook(d, tvId, look.digest)
             send(Drift(false))
             effect(ManageEffect.Snackbar(SnackKind.HOME_SAVED, "", false))
@@ -287,14 +308,14 @@ class HomeScreenMachine(
         val dock = choice?.dock?.takeIf { it.isNotEmpty() }
             ?: snap?.let { DockPicker.Ranking.pick(profile, it.packages.keys, it.hdmi.isNotEmpty(), profile?.liveTv, "ar") }.orEmpty()
         val cards = Cards.of(choice?.cards, snap?.launcherOverlay, Cards.SETUP_DEFAULT)
-        val look = attempt { Look.encode(d.encoder, d.blobs, theme(choice?.themeId), dock, cards) }.getOrNull()
+        val look = attempt { Look.encode(d.encoder, d.blobs, theme(choice?.themeId), dock, cards, choice?.parental) }.getOrNull()
             ?: return effect(ManageEffect.Snackbar(SnackKind.FAILED, "", false))
         val kept = look.doc.dockApps.orEmpty()
         val r = writer.write(tvId, PlanRequest.UpdateLauncher(pin, look.config, look.wallpaper, pictures = look.pictures, installFresh = true), fresh = true) { send(BusyNow(it)) }
         send(BusyNow(null))
         when {
             r is WriteResult.Done && (r.finished.status == RunStatus.COMPLETED || r.finished.status == RunStatus.COMPLETED_WITH_SKIPS) -> {
-                d.homePrefs.save(tvId, HomeChoice(kept, choice?.themeId, cards))
+                d.homePrefs.save(tvId, HomeChoice(kept, choice?.themeId, cards, parental = choice?.parental))
                 rememberPushedLook(d, tvId, look.digest)
                 attempt { d.homeDecisions.save(tvId, HomeDecision(true, alreadyOn = true)) }
                 d.access.live(tvId)?.let { s -> attempt { d.runner.freshSnapshot(s) } }
