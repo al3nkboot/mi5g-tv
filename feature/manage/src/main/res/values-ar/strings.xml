@@ -465,6 +465,9 @@
     <string name="remote_fast_forward">تقديم سريع</string>
     <string name="remote_done">تم</string>
     <string name="remote_trackpad_hint">مرر للتنقل واضغط للاختيار</string>
+    <string name="remote_trackpad_directions">الاتجاهات</string>
+    <string name="remote_trackpad_mouse">الماوس</string>
+    <string name="remote_mouse_hint">اسحب لتحريك المؤشر، واضغط للنقر، واضغط مطولًا ثم اسحب للسحب</string>
     <string name="remote_text">النص المراد إرساله</string>
     <string name="remote_unicode_warning">لا يمكن إرسال العربية والمحارف غير الإنجليزية. سيتم تخطيها.</string>
     <string name="remote_send">إرسال</string>

@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -57,6 +58,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -68,6 +70,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -78,6 +81,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import tv.cleanyour.core.flows.RemoteApp
 import tv.cleanyour.core.flows.RemoteButton
 import tv.cleanyour.core.flows.RemoteConnection
@@ -109,7 +113,7 @@ fun RemoteScreen(state: RemoteState, onIntent: (RemoteIntent) -> Unit, onBack: (
                     ModeSwitch(state.mode, onIntent)
                     when (state.mode) {
                         RemoteMode.Buttons -> ButtonsPane(press, onMore = { moreOpen = true }, onPlayStore = { onIntent(RemoteIntent.OpenPlayStore) }, onAllApps = { onIntent(RemoteIntent.OpenTvAllApps) })
-                        RemoteMode.Trackpad -> TrackpadPane(press)
+                        RemoteMode.Trackpad -> TrackpadPane(state, press, onIntent)
                         RemoteMode.Keyboard -> KeyboardPane(state, onIntent)
                     }
                 }
@@ -323,32 +327,114 @@ private fun GoldPill(text: String, filled: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun ColumnScope.TrackpadPane(press: (RemoteButton) -> Unit) {
+private fun ColumnScope.TrackpadPane(state: RemoteState, press: (RemoteButton) -> Unit, onIntent: (RemoteIntent) -> Unit) {
     val threshold = with(LocalDensity.current) { 40.dp.toPx() }
     var dx by remember { mutableFloatStateOf(0f) }
     var dy by remember { mutableFloatStateOf(0f) }
     val fire: (RemoteButton) -> Unit = press
+    val intent by rememberUpdatedState(onIntent)
+    // Directions (D-pad steps) or Mouse (pointer, click, drag) inside the same trackpad.
+    Row(
+        Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(24.dp)).background(CytTheme.colors.surface1).padding(4.dp),
+    ) {
+        listOf(false to R.string.remote_trackpad_directions, true to R.string.remote_trackpad_mouse).forEach { (mouse, label) ->
+            val selected = state.mouseMode == mouse
+            Box(
+                Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(20.dp)).background(if (selected) Gold else Color.Transparent)
+                    .semantics { this.selected = selected }
+                    .clickable(role = Role.Tab) { intent(RemoteIntent.SetMouseMode(mouse)) },
+                contentAlignment = Alignment.Center,
+            ) { Text(stringResource(label), color = if (selected) CytTheme.colors.bg else CytTheme.colors.textSecondary, style = MaterialTheme.typography.labelLarge, maxLines = 1) }
+        }
+    }
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Box(
+        BoxWithConstraints(
             Modifier.weight(1f).fillMaxWidth().padding(vertical = 8.dp).clip(RoundedCornerShape(28.dp)).background(CytTheme.colors.surface2)
                 .border(1.dp, Gold.copy(alpha = .45f), RoundedCornerShape(28.dp))
-                .pointerInput(Unit) { detectTapGestures { fire(TrackpadMapper.tap()) } }
-                .pointerInput(Unit) {
-                    // Every threshold of travel along the dominant axis is one D-pad step.
-                    detectDragGestures(onDragEnd = { dx = 0f; dy = 0f }, onDragCancel = { dx = 0f; dy = 0f }) { change, amount ->
-                        change.consume(); dx += amount.x; dy += amount.y
-                        TrackpadMapper.swipe(dx, dy, threshold)?.let { fire(it); dx = 0f; dy = 0f }
-                    }
-                },
-            contentAlignment = Alignment.Center,
+                .then(
+                    if (state.mouseMode) Modifier.pointerInput(Unit) {
+                        mouseGestures(
+                            onMove = { x, y -> intent(RemoteIntent.MouseMove(x, y)) },
+                            onClick = { intent(RemoteIntent.MouseClick) },
+                            onDragStart = { intent(RemoteIntent.MouseDragStart) },
+                            onDragEnd = { intent(RemoteIntent.MouseDragEnd) },
+                            onDragCancel = { intent(RemoteIntent.MouseDragCancel) },
+                        )
+                    } else Modifier
+                        .pointerInput(Unit) { detectTapGestures { fire(TrackpadMapper.tap()) } }
+                        .pointerInput(Unit) {
+                            // Every threshold of travel along the dominant axis is one D-pad step.
+                            detectDragGestures(onDragEnd = { dx = 0f; dy = 0f }, onDragCancel = { dx = 0f; dy = 0f }) { change, amount ->
+                                change.consume(); dx += amount.x; dy += amount.y
+                                TrackpadMapper.swipe(dx, dy, threshold)?.let { fire(it); dx = 0f; dy = 0f }
+                            }
+                        },
+                ),
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.size(56.dp).border(2.dp, Gold.copy(alpha = .6f), CircleShape))
-                Spacer(Modifier.height(16.dp))
-                run {
-                    Text(stringResource(R.string.remote_trackpad_hint), color = CytTheme.colors.textSecondary, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 24.dp))
+            Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
+                if (!state.mouseMode) {
+                    Box(Modifier.size(56.dp).border(2.dp, Gold.copy(alpha = .6f), CircleShape))
+                    Spacer(Modifier.height(16.dp))
                 }
+                Text(
+                    stringResource(if (state.mouseMode) R.string.remote_mouse_hint else R.string.remote_trackpad_hint),
+                    color = CytTheme.colors.textSecondary, style = MaterialTheme.typography.bodyLarge,
+                    textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 24.dp),
+                )
             }
+            if (state.mouseMode) {
+                // Where the pointer sits on the TV, mirrored on the pad as feedback.
+                val fx = state.cursor.x.toFloat() / (state.mouseScreen.width - 1).coerceAtLeast(1)
+                val fy = state.cursor.y.toFloat() / (state.mouseScreen.height - 1).coerceAtLeast(1)
+                Box(
+                    Modifier.align(Alignment.TopStart)
+                        .offset(x = maxWidth * fx.coerceIn(0f, 1f) - 7.dp, y = maxHeight * fy.coerceIn(0f, 1f) - 7.dp)
+                        .size(14.dp).background(Gold, CircleShape).border(2.dp, CytTheme.colors.bg, CircleShape),
+                )
+            }
+        }
+    }
+}
+
+// Mouse gestures on the pad: a quick tap clicks, dragging moves the pointer, and pressing and
+// holding first (then dragging) drags on the TV; a second finger cancels.
+private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.mouseGestures(
+    onMove: (Float, Float) -> Unit, onClick: () -> Unit,
+    onDragStart: () -> Unit, onDragEnd: () -> Unit, onDragCancel: () -> Unit,
+) {
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false)
+        var last = down.position
+        var lastTime = down.uptimeMillis
+        var total = Offset.Zero
+        var mode = 0 // 0 undecided, 1 moving the pointer, 2 press-and-hold drag
+        var up = false
+        var cancelled = false
+        val deadline = down.uptimeMillis + viewConfiguration.longPressTimeoutMillis
+        while (!up && !cancelled) {
+            val event = if (mode == 0) {
+                val remaining = deadline - lastTime
+                if (remaining <= 0) { mode = 2; onDragStart(); continue }
+                withTimeoutOrNull(remaining) { awaitPointerEvent() }
+            } else awaitPointerEvent()
+            if (event == null) { mode = 2; onDragStart(); continue }
+            if (event.changes.any { it.id != down.id && it.pressed }) { cancelled = true; break }
+            val change = event.changes.firstOrNull { it.id == down.id } ?: break
+            val delta = change.position - last
+            last = change.position
+            lastTime = change.uptimeMillis
+            total += delta
+            change.consume()
+            if (!change.pressed) { up = true; break }
+            when {
+                mode == 0 && total.getDistance() > viewConfiguration.touchSlop -> { mode = 1; onMove(total.x, total.y) }
+                mode != 0 && delta != Offset.Zero -> onMove(delta.x, delta.y)
+            }
+        }
+        when {
+            cancelled -> if (mode == 2) onDragCancel()
+            mode == 2 -> onDragEnd()
+            mode == 0 && up -> onClick()
         }
     }
 }

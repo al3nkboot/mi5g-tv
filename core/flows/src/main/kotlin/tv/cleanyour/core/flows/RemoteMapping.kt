@@ -35,6 +35,54 @@ object TrackpadMapper {
     fun tap(): RemoteButton = RemoteButton.OK
 }
 
+/** A point in TV display pixels, where the mouse-mode pointer currently sits. */
+data class MousePoint(val x: Int, val y: Int)
+
+/** The TV display size mouse coordinates are clamped to (from `wm size`, or the 1080p default). */
+data class MouseScreen(val width: Int, val height: Int) {
+    init { require(width > 0 && height > 0) { "mouse screen must be positive" } }
+    val center: MousePoint get() = MousePoint(width / 2, height / 2)
+    fun clamp(point: MousePoint): MousePoint =
+        MousePoint(point.x.coerceIn(0, width - 1), point.y.coerceIn(0, height - 1))
+}
+
+object MouseMapper {
+    val DEFAULT_SCREEN = MouseScreen(1920, 1080)
+    // Phone drag pixels to TV pixels: one full swipe across the pad crosses most of a 1080p TV.
+    const val SCALE = 2f
+    // A press-and-hold drag shorter than this (TV px) counts as a long press, not a drag.
+    const val DRAG_MIN_PX = 24
+
+    fun move(point: MousePoint, dx: Float, dy: Float, screen: MouseScreen): MousePoint {
+        if (!dx.isFinite() || !dy.isFinite()) return screen.clamp(point)
+        return screen.clamp(
+            MousePoint(
+                point.x + kotlin.math.round(dx * SCALE).toInt(),
+                point.y + kotlin.math.round(dy * SCALE).toInt(),
+            ),
+        )
+    }
+
+    // Keep the pointer at the same fraction of the screen when the real size arrives after the
+    // 1080p default was already in use (or the TV changes resolution).
+    fun rescale(point: MousePoint, from: MouseScreen, to: MouseScreen): MousePoint =
+        if (from == to) to.clamp(point) else to.clamp(
+            MousePoint(
+                kotlin.math.round(point.x.toFloat() * (to.width - 1) / (from.width - 1)).toInt(),
+                kotlin.math.round(point.y.toFloat() * (to.height - 1) / (from.height - 1)).toInt(),
+            ),
+        )
+
+    fun isDrag(from: MousePoint, to: MousePoint): Boolean =
+        kotlin.math.hypot((to.x - from.x).toDouble(), (to.y - from.y).toDouble()) >= DRAG_MIN_PX
+
+    // Longer drags get more time so the TV app can follow, bounded so it never feels stuck.
+    fun dragDurationMs(from: MousePoint, to: MousePoint): Int {
+        val distance = kotlin.math.hypot((to.x - from.x).toDouble(), (to.y - from.y).toDouble())
+        return (300 + (distance / 2).toInt()).coerceIn(300, 900)
+    }
+}
+
 data class TextSendPlan(val latinToken: String?, val droppedNonAscii: Boolean)
 fun sanitizeForTv(text: String): TextSendPlan {
     val trimmed = text.trim('\r', '\n')
