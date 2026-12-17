@@ -33,6 +33,8 @@ internal object ConfigCodecImpl {
         "settings_key_panel", "input_key_keycodes", "app_keys", "cinematic_home", "wallpaper",
         "wallpaper_rotation_minutes", "wallpaper_dim", "festival", "festival_until", "greeting", "accent_color",
         "race_calendar",
+        // RFC-PARENTAL-1: parental control (docs/parental-control.md); no PIN key exists.
+        "parental_enabled", "parental_locked_apps", "parental_schedule", "parental_lock_launcher",
     )
     // Remote buttons Home needs to move and choose: Back, the four arrows and centre, Enter, Menu.
     // MainActivity opens Settings on any key in settings_key_keycodes, HomeKeyService or not, so a
@@ -261,6 +263,14 @@ internal object ConfigCodecImpl {
         }
 
         val races = o["race_calendar"]?.let { readRaces(it, w) }
+        val parentalEnabled = bool("parental_enabled")
+        val parentalLocked = stringList("parental_locked_apps")
+        // Config.stringList keeps every trimmed entry; the launcher skips a window it cannot
+        // read when the gate checks, so warn here and keep the entry, as the TV keeps it.
+        val parentalSchedule = textList("parental_schedule") { i, t ->
+            if (!isParentalWindow(t)) w += "parental_schedule[$i] is not days:HH:MM-HH:MM (12345:16:00-18:30); the launcher skips it"
+        }
+        val parentalLockLauncher = bool("parental_lock_launcher")
 
         val unknown = LinkedHashMap<String, JsonElement>()
         for ((k, v) in o) {
@@ -280,6 +290,8 @@ internal object ConfigCodecImpl {
             accentColor = accent, launchActions = launchActions, appLabels = appLabels, appBanners = appBanners,
             inputKeyKeycodes = inputKeycodes, appKeys = appKeys, cinematicHome = cinematic, wallpaperRotationMinutes = rotation,
             wallpaperDim = dim, raceCalendar = races,
+            parentalEnabled = parentalEnabled, parentalLockedApps = parentalLocked,
+            parentalSchedule = parentalSchedule, parentalLockLauncher = parentalLockLauncher,
         )
         return DecodeResult.Ok(doc, w)
     }
@@ -308,6 +320,26 @@ internal object ConfigCodecImpl {
         }
         return code to parts[1].javaTrim()
     }
+    // ParentalControl.parseWindow's grammar: days 1 (Monday) to 7 (Sunday) or *, HH:MM-HH:MM,
+    // start != end; an end before the start crosses midnight.
+    fun isParentalWindow(text: String): Boolean {
+        val parts = text.javaTrim().split(":", limit = 2)
+        if (parts.size != 2) return false
+        val daysOk = parts[0] == "*" || (parts[0].length in 1..7 && parts[0].all { it in '1'..'7' })
+        if (!daysOk) return false
+        val times = parts[1].split("-", limit = 2)
+        if (times.size != 2) return false
+        fun minute(s: String): Int {
+            val p = s.javaTrim().split(":", limit = 2)
+            if (p.size != 2 || p[0].length != 2 || p[1].length != 2) return -1
+            val h = p[0].toIntOrNull() ?: return -1
+            val m = p[1].toIntOrNull() ?: return -1
+            return if (h in 0..23 && m in 0..59) h * 60 + m else -1
+        }
+        val start = minute(times[0]); val end = minute(times[1])
+        return start >= 0 && end >= 0 && start != end
+    }
+
     private val DIGITS = Regex("[0-9]{1,6}")
     private val KEY_NAME = Regex("KEYCODE_[A-Z0-9_]+")
 
@@ -407,6 +439,12 @@ internal object ConfigCodecImpl {
             wallpaperRotationMinutes = doc.wallpaperRotationMinutes?.takeIf { it in 0..1440 } ?: 0,
             wallpaperDim = doc.wallpaperDim?.takeIf { it in 0..90 } ?: 0,
             raceCalendar = doc.raceCalendar?.let(::normalRaces) ?: emptyList(),
+            // Read from config.json alone, like the festival: config.xml has none of these, and
+            // the TV imports a pushed set once (ParentalControl.applyConfig).
+            parentalEnabled = doc.parentalEnabled ?: false,
+            parentalLockedApps = doc.parentalLockedApps?.map { it.value } ?: emptyList(),
+            parentalSchedule = doc.parentalSchedule?.let(::texts) ?: emptyList(),
+            parentalLockLauncher = doc.parentalLockLauncher ?: false,
         )
     }
 
@@ -443,6 +481,10 @@ internal object ConfigCodecImpl {
         doc.inputKeyKeycodes?.let { l -> require(l.all { it >= 1 }) { "input_key_keycodes holds a keycode below 1, so the launcher would ignore the list" } }
         doc.wallpaperRotationMinutes?.let { require(it in 0..1440) { "wallpaper_rotation_minutes $it is outside 0 to 1440" } }
         doc.wallpaperDim?.let { require(it in 0..90) { "wallpaper_dim $it is outside 0 to 90" } }
+        doc.parentalSchedule?.let { windows ->
+            canonicalTexts("parental_schedule", windows)
+            windows.forEach { require(isParentalWindow(it)) { "parental_schedule holds '$it', which is not days:HH:MM-HH:MM (12345:16:00-18:30), so the launcher would skip it" } }
+        }
         doc.raceCalendar?.let { races -> require(normalRaces(races) == races) { "race_calendar is not as the launcher keeps it (a race without sessions, a blank or lower-case session name, an unreadable or unsorted start)" } }
 
         val entries = ArrayList<Pair<String, String>>()
@@ -495,6 +537,10 @@ internal object ConfigCodecImpl {
                 "greeting" -> doc.greeting?.let(::quote)
                 "accent_color" -> doc.accentColor?.let(::quote)
                 "race_calendar" -> doc.raceCalendar?.let(::raceList)
+                "parental_enabled" -> doc.parentalEnabled?.toString()
+                "parental_locked_apps" -> doc.parentalLockedApps?.let(::list)
+                "parental_schedule" -> doc.parentalSchedule?.let(::texts)
+                "parental_lock_launcher" -> doc.parentalLockLauncher?.toString()
                 else -> error("no field for $key")
             }
             if (value != null) entries += key to value

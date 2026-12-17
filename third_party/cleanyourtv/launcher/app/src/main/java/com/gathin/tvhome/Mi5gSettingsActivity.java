@@ -21,6 +21,7 @@ public final class Mi5gSettingsActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         KidsProfile.guard(this);   // 2.4 M7: kids profile PIN
+        ParentalControl.guardSettings(this);   // parental control PIN, when it is on
         float dp = getResources().getDisplayMetrics().density;
         ScrollView scroll = new ScrollView(this);
         scroll.setBackgroundColor(0xFF0B1F1E);
@@ -156,6 +157,8 @@ public final class Mi5gSettingsActivity extends Activity {
                 () -> startActivity(new Intent(this, QuizActivity.class)));
         Rows.add(this, rows, R.drawable.ic_lock, getString(R.string.mi5g_kids), onOff(KidsProfile.on(this)),
                 () -> startActivityForResult(new Intent(this, KidsActivity.class), 71));
+        Rows.add(this, rows, R.drawable.ic_keys, getString(R.string.mi5g_parental), onOff(ParentalControl.on(this)),
+                () -> startActivityForResult(new Intent(this, ParentalActivity.class), 72));
         Rows.add(this, rows, R.drawable.ic_swap_vert, getString(R.string.mi5g_tod_order),
                 TimeOfDay.on(this) ? getString(R.string.mi5g_tod_now, getString(TimeOfDay.labelRes(TimeOfDay.slotNow()))) : onOff(false), () -> {
                     TimeOfDay.setOn(this, !TimeOfDay.on(this));

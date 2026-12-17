@@ -21,7 +21,12 @@ data class LauncherConfigDoc(val dockApps: List<PackageName>? = null, val hidden
     val greeting: String? = null, val accentColor: String? = null,
     val launchActions: List<String>? = null, val appLabels: List<String>? = null, val appBanners: List<String>? = null,  // RFC-W4-3
     val inputKeyKeycodes: List<Int>? = null, val appKeys: List<String>? = null, val cinematicHome: Boolean? = null,
-    val wallpaperRotationMinutes: Int? = null, val wallpaperDim: Int? = null, val raceCalendar: List<LauncherRace>? = null)
+    val wallpaperRotationMinutes: Int? = null, val wallpaperDim: Int? = null, val raceCalendar: List<LauncherRace>? = null,
+    // RFC-PARENTAL-1 (docs/parental-control.md): parental control switches, locked apps and
+    // allowed-time windows ("12345:16:00-18:30", days Monday=1..Sunday=7 or *). The PIN is never
+    // in config.json; it is set on the TV and kept there as a salted hash.
+    val parentalEnabled: Boolean? = null, val parentalLockedApps: List<PackageName>? = null,
+    val parentalSchedule: List<String>? = null, val parentalLockLauncher: Boolean? = null)
 data class EffectiveConfig(val dockApps: List<String>, val hiddenApps: List<String>, val liveTvPackage: String, val liveTvAction: String,
     val sourcePanelService: String, val sourcePanelAction: String, val columns: Int, val rowsBelowDock: Int, val shamsiDate: Boolean,
     val vpnApp: String, val showHomeSettingsShortcut: Boolean, val backgroundColorArgb: Int, val wallpaper: Boolean,
@@ -35,7 +40,9 @@ data class EffectiveConfig(val dockApps: List<String>, val hiddenApps: List<Stri
     val launchActions: Map<String, String> = emptyMap(), val appLabels: Map<String, String> = emptyMap(),  // RFC-W4-3
     val appBanners: Map<String, String> = emptyMap(), val inputKeyKeycodes: List<Int> = emptyList(),
     val appKeys: List<String> = emptyList(), val cinematicHome: Boolean = false, val wallpaperRotationMinutes: Int = 0,
-    val wallpaperDim: Int = 0, val raceCalendar: List<LauncherRace> = emptyList())
+    val wallpaperDim: Int = 0, val raceCalendar: List<LauncherRace> = emptyList(),
+    val parentalEnabled: Boolean = false, val parentalLockedApps: List<String> = emptyList(),
+    val parentalSchedule: List<String> = emptyList(), val parentalLockLauncher: Boolean = false)
 data class LauncherRace(val round: Int, val name: String, val place: String, val sessions: List<LauncherRaceSession>)  // RFC-W4-3
 data class LauncherRaceSession(val name: String, val start: String)
 sealed interface DecodeResult { data class Ok(val doc: LauncherConfigDoc, val warnings: List<String>) : DecodeResult; data class Rejected(val reason: String) : DecodeResult }

@@ -663,6 +663,10 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             Toast.makeText(ctx, R.string.mi5g_kids_not_allowed, Toast.LENGTH_SHORT).show();
             return;
         }
+        ParentalControl.tryOpen(ctx, e.pkg, () -> doLaunch(e));
+    }
+
+    private void doLaunch(Entry e) {
         Intent i = new Intent(Intent.ACTION_MAIN)
                 .setComponent(e.component)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);

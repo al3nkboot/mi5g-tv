@@ -101,6 +101,29 @@
     </plurals>
     <string name="mi5g_kids_none_allowed">لم تسمح بأي تطبيق بعد، فستعرض الشاشة الرئيسية المداخل فقط.</string>
     <string name="mi5g_kids_not_allowed">ليس ضمن ملف الأطفال.</string>
+    <!-- Parental control -->
+    <string name="mi5g_parental">الرقابة الأبوية</string>
+    <string name="mi5g_parental_note">التطبيقات المقفلة تطلب رمزك السري قبل فتحها، إلا داخل وقت مسموح. تستخدم نفس رمز ملف الأطفال. قفل بسيط للشاشة الرئيسية: إعدادات التلفاز وأزرار الريموت والمداخل تبقى كما هي.</string>
+    <string name="mi5g_parental_pin_ask">الرقابة الأبوية: أدخل الرمز السري</string>
+    <string name="mi5g_parental_apps">التطبيقات المقفلة</string>
+    <string name="mi5g_parental_none_locked">لا تطبيقات مقفلة بعد، فتفعيلها الآن لا يقفل شيئًا.</string>
+    <string name="mi5g_parental_lock_launcher">قفل كل التطبيقات</string>
+    <string name="mi5g_parental_windows">الأوقات المسموحة</string>
+    <string name="mi5g_parental_window_add">إضافة وقت مسموح</string>
+    <string name="mi5g_parental_window_remove">موافق يحذف</string>
+    <string name="mi5g_parental_window_hint">الأيام أرقامًا، الاثنين 1 والأحد 7، أو * لكل يوم. الأوقات بصيغة 16:00. نهاية قبل البداية تعني تجاوز منتصف الليل.</string>
+    <string name="mi5g_parental_window_days_hint">الأيام، مثل 12345</string>
+    <string name="mi5g_parental_window_bad">هذا الوقت غير مفهوم. لم يتغير شيء.</string>
+    <string name="mi5g_parental_windows_full">لا مكان لمزيد من الأوقات المسموحة.</string>
+    <string name="mi5g_parental_every_day">كل يوم</string>
+    <string name="mi5g_parental_locked_remote">مقفل بالرقابة الأبوية. افتحه من الشاشة الرئيسية وأدخل الرمز السري.</string>
+    <string name="mi5g_day_mon">الاثنين</string>
+    <string name="mi5g_day_tue">الثلاثاء</string>
+    <string name="mi5g_day_wed">الأربعاء</string>
+    <string name="mi5g_day_thu">الخميس</string>
+    <string name="mi5g_day_fri">الجمعة</string>
+    <string name="mi5g_day_sat">السبت</string>
+    <string name="mi5g_day_sun">الأحد</string>
     <string name="mi5g_tod_order">ترتيب التطبيقات حسب وقت اليوم</string>
     <string name="mi5g_tod_now">مفعّل (الآن: %1$s)</string>
     <string name="mi5g_tod_morning">الصباح</string>

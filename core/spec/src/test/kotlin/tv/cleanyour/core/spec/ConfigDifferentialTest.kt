@@ -65,6 +65,7 @@ class ConfigDifferentialTest {
                     e.festival, e.festivalUntil, e.greeting, e.accentColorArgb,
                     e.launchActions, e.appLabels, e.appBanners, e.inputKeyKeycodes, e.appKeys, e.cinematicHome,
                     e.wallpaperRotationMinutes, e.wallpaperDim, e.raceCalendar.map(::raceText),
+                    e.parentalEnabled, e.parentalLockedApps, e.parentalSchedule, e.parentalLockLauncher,
                 ) else emptyList()
                 // Entries that are not package names can never match an app; the codec drops them.
                 val theirs = listOf(
@@ -78,6 +79,8 @@ class ConfigDifferentialTest {
                 ) } + u.v25.let { v -> listOf(
                     v.launchActions, v.appLabels, v.appBanners, v.inputKeyKeycodes, v.appKeys, v.cinematicHome,
                     v.wallpaperRotationMinutes, v.wallpaperDim, v.raceCalendar,
+                ) + u.parental.let { p -> listOf(
+                    p.enabled, p.lockedApps.filter(::validPkg), p.schedule, p.lockLauncher,
                 ) } else emptyList()
                 if (mine != theirs) fail("effective config differs for ${ctx()}\n ours:     $mine\n upstream: $theirs")
             }

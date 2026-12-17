@@ -222,12 +222,14 @@ public final class AllAppsActivity extends Activity {
     private void open(App a) {
         Sounds.click(this);
         if (a.launch == null) return;
-        try {
-            startActivity(a.launch);
-            LastOpened.record(this, a.pkg);
-        } catch (RuntimeException e) {
-            Toast.makeText(this, getString(R.string.cant_open, a.label), Toast.LENGTH_SHORT).show();
-        }
+        ParentalControl.tryOpen(this, a.pkg, () -> {
+            try {
+                startActivity(a.launch);
+                LastOpened.record(this, a.pkg);
+            } catch (RuntimeException e) {
+                Toast.makeText(this, getString(R.string.cant_open, a.label), Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     private final class Grid extends RecyclerView.Adapter<RecyclerView.ViewHolder> {

@@ -100,6 +100,7 @@ public final class AdvancedActivity extends Activity {
         if (Caffeine.active(c)) { Caffeine.set(c, 0); steps++; }
         if (Schedule.on(c)) { Schedule.setOn(c, false); steps++; }
         if (KidsProfile.on(c)) { KidsProfile.setOn(c, false); steps++; }
+        if (ParentalControl.on(c)) { ParentalControl.setOn(c, false); steps++; }
         if (FastHomeService.enabled(c)) { LauncherSwitches.prefs(c).edit().putBoolean(FastHomeService.KEY, false).apply(); steps++; }
         if (secureSettings(c)) {
             try {

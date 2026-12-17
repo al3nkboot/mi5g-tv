@@ -135,6 +135,9 @@ final class ContinueWatching {
   return ri!=null&&ri.activityInfo!=null&&ri.activityInfo.exported;
  }
  static void open(Context c,Item item){
+  ParentalControl.tryOpen(c,item.pkg,()->openLocked(c,item));
+ }
+ private static void openLocked(Context c,Item item){
   Intent intent=intentFor(item);
   if(intent!=null&&launchable(c,intent)){try{c.startActivity(intent);return;}catch(Exception ignored){}}
   // Fallback: exactly the pre-2.7.2 behaviour.

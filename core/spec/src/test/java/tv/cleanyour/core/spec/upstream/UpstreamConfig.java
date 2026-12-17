@@ -24,6 +24,21 @@ public final class UpstreamConfig {
     public final boolean overlayApplied;
     public final V24 v24;
     public final V25 v25;
+    public final Parental parental;
+
+    // RFC-PARENTAL-1: the parental keys as Config keeps them; null booleans/lists (key absent or
+    // badly typed) read as off/empty here, as EffectiveConfig reads them. Null for launcher 2.0.
+    public static final class Parental {
+        public final boolean enabled, lockLauncher;
+        public final List<String> lockedApps, schedule;
+
+        public Parental(Boolean enabled, List<String> lockedApps, List<String> schedule, Boolean lockLauncher) {
+            this.enabled = enabled != null && enabled;
+            this.lockedApps = lockedApps == null ? java.util.Collections.emptyList() : lockedApps;
+            this.schedule = schedule == null ? java.util.Collections.emptyList() : schedule;
+            this.lockLauncher = lockLauncher != null && lockLauncher;
+        }
+    }
 
     // The values v2.5.0 reads beyond v2.4.0's keys. Maps as Config.packageMap keeps them; each race
     // as "round|name|place|SESSION@start;SESSION@start", the sessions in RaceWeekend's order.
@@ -93,7 +108,7 @@ public final class UpstreamConfig {
                           boolean overlayApplied, V24 v24) {
         this(dockApps, hiddenApps, liveTvPackage, liveTvAction, sourcePanelService, sourcePanelAction, inputAction, columns,
                 rowsBelowDock, shamsiDate, moduleCards, vpnApp, showHomeSettingsShortcut, backgroundColor, wallpaperShown,
-                overlayApplied, v24, null);
+                overlayApplied, v24, null, null);
     }
 
     public UpstreamConfig(List<String> dockApps, List<String> hiddenApps, String liveTvPackage, String liveTvAction,
@@ -101,6 +116,16 @@ public final class UpstreamConfig {
                           int rowsBelowDock, boolean shamsiDate, Boolean moduleCards, String vpnApp,
                           boolean showHomeSettingsShortcut, int backgroundColor, boolean wallpaperShown,
                           boolean overlayApplied, V24 v24, V25 v25) {
+        this(dockApps, hiddenApps, liveTvPackage, liveTvAction, sourcePanelService, sourcePanelAction, inputAction, columns,
+                rowsBelowDock, shamsiDate, moduleCards, vpnApp, showHomeSettingsShortcut, backgroundColor, wallpaperShown,
+                overlayApplied, v24, v25, null);
+    }
+
+    public UpstreamConfig(List<String> dockApps, List<String> hiddenApps, String liveTvPackage, String liveTvAction,
+                          String sourcePanelService, String sourcePanelAction, String inputAction, int columns,
+                          int rowsBelowDock, boolean shamsiDate, Boolean moduleCards, String vpnApp,
+                          boolean showHomeSettingsShortcut, int backgroundColor, boolean wallpaperShown,
+                          boolean overlayApplied, V24 v24, V25 v25, Parental parental) {
         this.dockApps = dockApps;
         this.hiddenApps = hiddenApps;
         this.liveTvPackage = liveTvPackage;
@@ -119,5 +144,6 @@ public final class UpstreamConfig {
         this.overlayApplied = overlayApplied;
         this.v24 = v24;
         this.v25 = v25;
+        this.parental = parental;
     }
 }
