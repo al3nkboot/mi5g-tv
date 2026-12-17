@@ -40,4 +40,4 @@ No accounts, no analytics, no tracking. The app talks to the TV you pick on your
 
 OPEN SOURCE
 
-Built by the community on Gathin's Clean Your TV, with permission, and released under the MIT licence. Source code and issues: github.com/udhaykumarbala/cleanyourtv-app. Website: https://cleanyour.tv/app/android. Privacy policy: https://cleanyour.tv/app/android/privacy
+Mi5G TV is based on Gathin's Clean Your TV project and its community phone app, credited as the source, and released under the MIT licence. Source code and issues: github.com/al3nkboot/mi5g-tv. Privacy policy: https://github.com/al3nkboot/mi5g-tv/blob/main/PRIVACY.md
