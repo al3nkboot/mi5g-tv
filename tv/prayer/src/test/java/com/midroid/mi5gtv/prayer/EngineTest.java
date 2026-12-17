@@ -126,4 +126,12 @@ public class EngineTest {
         assertNull(BannerReceiver.decode(null));
         assertNull(BannerReceiver.decode("0a0d"));
     }
+    @Test public void clipHexDecodesUpToTheRemoteLimit() {
+        // "Hi مرحبا" as the phone sends it; the clip cap (500) is wider than the banner cap (160).
+        assertEquals("Hi مرحبا", BannerReceiver.decode("486920d985d8b1d8add8a8d8a7", ClipReceiver.MAX_CHARS));
+        StringBuilder hex = new StringBuilder();
+        for (int i = 0; i < 200; i++) hex.append("d985"); // 200 Arabic letters
+        assertEquals(200, BannerReceiver.decode(hex.toString(), ClipReceiver.MAX_CHARS).length());
+        assertEquals(160, BannerReceiver.decode(hex.toString()).length());
+    }
 }

@@ -29,7 +29,7 @@ data class RemoteState(
     val tvName: String = "", val connection: RemoteConnection = RemoteConnection.Connecting,
     val lastStatus: String? = null, val textInput: String = "", val mode: RemoteMode = RemoteMode.Buttons,
     val tab: RemoteTab = RemoteTab.Remote, val installedApps: List<RemoteApp> = emptyList(),
-    val favorites: Set<String> = emptySet(), val appsLoading: Boolean = false, val unicodeWarning: Boolean = false, val showMoreSheet: Boolean = false,
+    val favorites: Set<String> = emptySet(), val appsLoading: Boolean = false, val unicodeModuleWarning: Boolean = false, val showMoreSheet: Boolean = false,
     val otherTvs: List<RemoteTvChoice> = emptyList(),
 )
 sealed interface RemoteIntent {
@@ -59,7 +59,7 @@ class RemoteMachine(private val d: ManageDeps, scope: CoroutineScope, private va
     override fun reduce(state: RemoteState, event: Any): RemoteState = when (event) {
         is RemoteIntent.SetMode -> state.copy(mode = event.mode)
         is RemoteIntent.SelectTab -> state.copy(tab = event.tab)
-        is RemoteIntent.UpdateText -> state.copy(textInput = event.text.take(ShellRenderer.MAX_INPUT_TEXT_LEN), unicodeWarning = event.text.any { it.code > 127 })
+        is RemoteIntent.UpdateText -> state.copy(textInput = event.text.take(ShellRenderer.MAX_INPUT_TEXT_LEN), unicodeModuleWarning = false)
         is RemoteIntent.SendText -> state
         is RemoteIntent.ToggleFavorite -> state
         is ConnectionUpdate -> state.copy(connection = event.connection, lastStatus = event.status)
@@ -67,9 +67,9 @@ class RemoteMachine(private val d: ManageDeps, scope: CoroutineScope, private va
         is FavoritesUpdate -> state.copy(favorites = event.values)
         is NameUpdate -> state.copy(tvName = event.name)
         is OthersUpdate -> state.copy(otherTvs = event.tvs)
-        is WarningUpdate -> state.copy(unicodeWarning = event.warning)
+        is WarningUpdate -> state.copy(unicodeModuleWarning = event.warning)
         is LoadingApps -> state.copy(appsLoading = true)
-        is TextSent -> state.copy(textInput = "", unicodeWarning = false)
+        is TextSent -> state.copy(textInput = "", unicodeModuleWarning = false)
         else -> state
     }
     override fun handle(event: Any, before: RemoteState, state: RemoteState) {
@@ -78,9 +78,15 @@ class RemoteMachine(private val d: ManageDeps, scope: CoroutineScope, private va
             is RemoteIntent.Press -> key(intent.button)
             RemoteIntent.Backspace -> key(RemoteButton.BACKSPACE)
             RemoteIntent.SendText -> scopeRef.launch {
-                val plan = runCatching { sanitizeForTv(state.textInput) }.getOrNull() ?: return@launch
-                send(WarningUpdate(plan.droppedNonAscii))
-                plan.latinToken?.let { send(ShellRenderer.inputTextLine(state.textInput)); send(TextSent) }
+                val plan = runCatching { planTextSend(state.textInput) }.getOrNull() ?: return@launch
+                // Arabic rides the TV clipboard via the prayer module; without it nothing is
+                // sent (never a partial Latin-only text) and the warning explains what to install.
+                if (plan.needsPrayerModule && !prayerModuleInstalled()) {
+                    send(WarningUpdate(true)); return@launch
+                }
+                send(WarningUpdate(false))
+                plan.lines.forEach { send(it) }
+                send(TextSent)
             }
             RemoteIntent.Reconnect -> probe()
             RemoteIntent.OpenPairing -> effect(ManageEffect.Navigate("pair/${tvId.value}"))   // 2.3: pair, then Manage
@@ -105,6 +111,14 @@ class RemoteMachine(private val d: ManageDeps, scope: CoroutineScope, private va
     }
     private fun key(button: RemoteButton) { effect(ManageEffect.HapticLight); scopeRef.launch { accessRun { TvShellRunner.run(it, ShellRenderer.keyEventLine(keyFor(button))) } } }
     private suspend fun send(line: tv.cleanyour.core.model.ShellLine) { accessRun { TvShellRunner.run(it, line) } }
+    private suspend fun prayerModuleInstalled(): Boolean {
+        var ready = false
+        accessRun { session ->
+            val r = TvShellRunner.run(session, ShellRenderer.packageDumpLine(tv.cleanyour.core.model.PackageName(ShellRenderer.MI5G_PRAYER)))
+            ready = r.exit == 0 && ShellRenderer.prayerClipReady(r.stdout)
+        }
+        return ready
+    }
     private suspend fun accessRun(block: suspend (tv.cleanyour.core.session.TvSession) -> Unit) {
         when (val result = d.access.session(tvId)) {
             is AccessResult.Ok -> { runCatching { block(result.session) }.onSuccess { send(ConnectionUpdate(RemoteConnection.Connected, null)) }.onFailure { send(ConnectionUpdate(RemoteConnection.NotConnected, "failed")) } }

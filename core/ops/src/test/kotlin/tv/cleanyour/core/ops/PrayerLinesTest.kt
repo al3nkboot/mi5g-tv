@@ -15,6 +15,24 @@ class PrayerLinesTest {
         assertFailsWith<IllegalArgumentException> { ShellRenderer.arabicBannerLine("  ") }
     }
 
+    @Test fun clipboardTextTravelsAsUtf8HexThenPastes() {
+        val lines = ShellRenderer.clipboardTextLines("بحث Shahid ٢٠٢٦").map { it.text }
+        assertEquals(2, lines.size)
+        val hex = Regex("'--es' 'hex' '([0-9a-f]+)'").find(lines[0])!!.groupValues[1]
+        val bytes = hex.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+        assertEquals("بحث Shahid ٢٠٢٦", String(bytes, Charsets.UTF_8))
+        assertTrue("'com.midroid.mi5gtv.prayer.CLIP'" in lines[0] && "'-p' 'com.midroid.mi5gtv.prayer'" in lines[0])
+        assertEquals("'input' 'keyevent' '279'", lines[1])
+        assertTrue(lines.all { line -> line.all { it.code < 128 } })
+        assertTrue(ShellRenderer.needsClipboardText("مرحبا") && ShellRenderer.needsClipboardText("Hi مرحبا"))
+        assertTrue(!ShellRenderer.needsClipboardText("Shahid VIP 2026"))
+        assertFailsWith<IllegalArgumentException> { ShellRenderer.clipboardTextLines("م".repeat(501)) }
+        assertFailsWith<IllegalArgumentException> { ShellRenderer.clipboardTextLines("  \n") }
+        assertTrue(ShellRenderer.prayerClipReady("Package [com.midroid.mi5gtv.prayer] versionCode=9"))
+        assertTrue(!ShellRenderer.prayerClipReady("Package [com.midroid.mi5gtv.prayer] versionCode=8"))
+        assertTrue(!ShellRenderer.prayerClipReady("Unable to find package: com.midroid.mi5gtv.prayer"))
+    }
+
     @Test fun asciiDetection() {
         assertTrue(ShellRenderer.isAsciiBanner("Dinner is ready"))
         assertTrue(!ShellRenderer.isAsciiBanner("تنبيه وقت الصلاة"))

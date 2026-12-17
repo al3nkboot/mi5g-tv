@@ -364,8 +364,8 @@ private fun ColumnScope.KeyboardPane(state: RemoteState, onIntent: (RemoteIntent
                 focusedTextColor = CytTheme.colors.textPrimary, unfocusedTextColor = CytTheme.colors.textPrimary,
             ),
         )
-        if (state.unicodeWarning) Text(
-            stringResource(R.string.remote_unicode_warning), color = Gold, style = MaterialTheme.typography.bodyMedium,
+        if (state.unicodeModuleWarning) Text(
+            stringResource(R.string.remote_unicode_needs_module), color = Gold, style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.padding(top = 8.dp),
         )
         Spacer(Modifier.height(16.dp))

@@ -35,12 +35,17 @@ object TrackpadMapper {
     fun tap(): RemoteButton = RemoteButton.OK
 }
 
-data class TextSendPlan(val latinToken: String?, val droppedNonAscii: Boolean)
-fun sanitizeForTv(text: String): TextSendPlan {
-    val trimmed = text.trim('\r', '\n')
-    require(trimmed.length <= ShellRenderer.MAX_INPUT_TEXT_LEN) { "text too long" }
-    val dropped = trimmed.any { it.code > 127 }
-    val supported = trimmed.filter { it == ' ' || it == '\t' || it in '!'..'~' }
-    val token = supported.takeIf { it.isNotBlank() }?.let(ShellRenderer::escapeInputText)
-    return TextSendPlan(token, dropped)
+/**
+ * How typed remote text reaches the TV: pure ASCII is typed with `input text` as before; anything
+ * else (Arabic, mixed) goes whole through the TV clipboard, which needs the prayer module on the
+ * TV to receive it — the caller checks that before sending [lines].
+ */
+data class TextSendPlan(val lines: List<tv.cleanyour.core.model.ShellLine>, val needsPrayerModule: Boolean)
+fun planTextSend(text: String): TextSendPlan {
+    require(text.trim('\r', '\n').length <= ShellRenderer.MAX_INPUT_TEXT_LEN) { "text too long" }
+    return if (ShellRenderer.needsClipboardText(text)) {
+        TextSendPlan(ShellRenderer.clipboardTextLines(text), needsPrayerModule = true)
+    } else {
+        TextSendPlan(listOf(ShellRenderer.inputTextLine(text)), needsPrayerModule = false)
+    }
 }

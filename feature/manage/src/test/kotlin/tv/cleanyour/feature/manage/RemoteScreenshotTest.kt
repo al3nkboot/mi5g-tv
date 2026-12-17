@@ -38,7 +38,7 @@ class RemoteScreenshotTest {
         val shots = listOf(
             Triple("01_remote_ar_dark.png", RemoteState(tvName = "Mi TV", connection = RemoteConnection.Connected), false),
             Triple("02_trackpad_ar.png", RemoteState(tvName = "Mi TV", connection = RemoteConnection.Connected, mode = RemoteMode.Trackpad), false),
-            Triple("03_keyboard_ar.png", RemoteState(tvName = "Mi TV", connection = RemoteConnection.Connected, mode = RemoteMode.Keyboard, textInput = "Hello مرحبا", unicodeWarning = true), false),
+            Triple("03_keyboard_ar.png", RemoteState(tvName = "Mi TV", connection = RemoteConnection.Connected, mode = RemoteMode.Keyboard, textInput = "Hello مرحبا", unicodeModuleWarning = true), false),
             Triple("04_apps_favorites_ar.png", RemoteState(tvName = "Mi TV", connection = RemoteConnection.Connected, tab = RemoteTab.Apps, installedApps = listOf(RemoteApp("com.netflix.ninja", "Netflix"), RemoteApp("com.google.android.youtube.tv", "YouTube"), RemoteApp("net.mbc.shahidTV", "Shahid"), RemoteApp("com.teamsmart.videomanager.tv", "SmartTube"), RemoteApp("com.disney.disneyplus", "Disney Plus")), favorites = setOf("com.netflix.ninja", "net.mbc.shahidTV")), false),
             Triple("05_remote_en.png", RemoteState(tvName = "Mi TV", connection = RemoteConnection.Connected), true),
             Triple("06_more_sheet_ar.png", RemoteState(tvName = "Mi TV", connection = RemoteConnection.Connected, showMoreSheet = true), false),

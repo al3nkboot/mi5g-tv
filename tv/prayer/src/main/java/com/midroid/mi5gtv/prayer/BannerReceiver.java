@@ -14,7 +14,12 @@ public class BannerReceiver extends BroadcastReceiver {
     static final int MAX_CHARS = 160;
 
     static String decode(String hex) {
-        if (hex == null || hex.isEmpty() || hex.length() % 2 != 0 || hex.length() > MAX_CHARS * 8) return null;
+        return decode(hex, MAX_CHARS);
+    }
+
+    /** Shared with ClipReceiver: hex UTF-8 in, clean text of at most maxChars out, or null. */
+    static String decode(String hex, int maxChars) {
+        if (hex == null || hex.isEmpty() || hex.length() % 2 != 0 || hex.length() > maxChars * 8) return null;
         byte[] b = new byte[hex.length() / 2];
         for (int i = 0; i < b.length; i++) {
             int hi = Character.digit(hex.charAt(2 * i), 16), lo = Character.digit(hex.charAt(2 * i + 1), 16);
@@ -23,7 +28,7 @@ public class BannerReceiver extends BroadcastReceiver {
         }
         String s = new String(b, StandardCharsets.UTF_8).replaceAll("[\\p{Cntrl}\\uFFFD]", " ").trim();
         if (s.isEmpty()) return null;
-        return s.length() > MAX_CHARS ? s.substring(0, MAX_CHARS) : s;
+        return s.length() > maxChars ? s.substring(0, maxChars) : s;
     }
 
     @Override

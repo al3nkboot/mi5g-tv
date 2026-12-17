@@ -324,11 +324,14 @@ class TvToolsMachine(
             TvToolsIntent.SendText -> {
                 val raw = before.textInput
                 if (raw.isNotBlank()) scope.launch {
-                    val line = runCatching { ShellRenderer.inputTextLine(raw) }.getOrNull()
-                    if (line == null) {
+                    // Same plan as the remote keyboard: ASCII typed, Arabic via the TV clipboard
+                    // (needs the prayer module; without it the send fails, text is kept).
+                    val plan = runCatching { planTextSend(raw) }.getOrNull()
+                    val session = (d.access.session(tvId) as? AccessResult.Ok)?.session
+                    if (plan == null || session == null || (plan.needsPrayerModule && !prayerClipReady(session))) {
                         send(RemoteUpdate(RemoteStatus.Failed))
                     } else {
-                        runRemoteLine(line, clearText = true)
+                        runRemoteLines(plan.lines, clearText = true)
                     }
                 }
             }
@@ -533,6 +536,11 @@ class TvToolsMachine(
             val unreachable = d.access.live(tvId) == null
             send(PowerToolUpdate(PowerToolStatus.Failed(label, if (unreachable) PowerFailStep.UNREACHABLE else null)))
         }
+    }
+
+    private suspend fun prayerClipReady(session: tv.cleanyour.core.session.TvSession): Boolean {
+        val r = attempt { TvShellRunner.run(session, ShellRenderer.packageDumpLine(tv.cleanyour.core.model.PackageName(ShellRenderer.MI5G_PRAYER))) }.getOrNull()
+        return r != null && r.exit == 0 && ShellRenderer.prayerClipReady(r.stdout)
     }
 
     private suspend fun installed(session: tv.cleanyour.core.session.TvSession, pkg: String): Boolean {
@@ -976,7 +984,10 @@ class TvToolsMachine(
         }
     }
 
-    private suspend fun runRemoteLine(line: tv.cleanyour.core.model.ShellLine, clearText: Boolean) {
+    private suspend fun runRemoteLine(line: tv.cleanyour.core.model.ShellLine, clearText: Boolean) =
+        runRemoteLines(listOf(line), clearText)
+
+    private suspend fun runRemoteLines(lines: List<tv.cleanyour.core.model.ShellLine>, clearText: Boolean) {
         send(RemoteUpdate(RemoteStatus.Sending))
         val session = (d.access.session(tvId) as? AccessResult.Ok)?.session
         if (session == null) {
@@ -984,8 +995,12 @@ class TvToolsMachine(
             effect(ManageEffect.Snackbar(SnackKind.UNREACHABLE, "", false))
             return
         }
-        val res = attempt { TvShellRunner.run(session, line) }.getOrNull()
-        if (res != null && res.exit == 0) {
+        var ok = true
+        for (line in lines) {
+            val res = attempt { TvShellRunner.run(session, line) }.getOrNull()
+            if (res == null || res.exit != 0) { ok = false; break }
+        }
+        if (ok) {
             send(RemoteUpdate(RemoteStatus.Sent, clearText = clearText))
             effect(if (clearText) ManageEffect.HapticDouble else ManageEffect.HapticLight)
         } else {

@@ -466,7 +466,7 @@
     <string name="remote_done">تم</string>
     <string name="remote_trackpad_hint">مرر للتنقل واضغط للاختيار</string>
     <string name="remote_text">النص المراد إرساله</string>
-    <string name="remote_unicode_warning">لا يمكن إرسال العربية والمحارف غير الإنجليزية. سيتم تخطيها.</string>
+    <string name="remote_unicode_needs_module">لإرسال النص العربي ثبّت أو حدّث وحدة مواقيتي على التلفاز أولًا من قسم الوحدات.</string>
     <string name="remote_send">إرسال</string>
     <string name="remote_backspace">⌫</string>
     <string name="remote_coming_soon">قريباً</string>

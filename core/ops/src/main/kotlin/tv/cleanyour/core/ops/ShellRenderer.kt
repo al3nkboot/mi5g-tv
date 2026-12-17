@@ -377,6 +377,33 @@ class ShellRenderer(private val watchdogVariant: WatchdogVariant = WatchdogVaria
         fun inputTextLine(raw: String): ShellLine =
             ShellLine(ShellTokens.line(listOf("input", "text", escapeInputText(raw))))
 
+        // `input text` types only the ASCII keymap, so Arabic (and any non-ASCII) typed on the
+        // phone remote cannot ride it. Such text goes whole through the TV clipboard instead:
+        // UTF-8 hex (shell lines stay printable ASCII) to the prayer module's DUMP-guarded
+        // ClipReceiver, which sets the clipboard, then KEYCODE_PASTE into the focused field.
+        // Mixed Arabic/English keeps its order, spaces and apostrophes this way.
+        fun needsClipboardText(raw: String): Boolean = raw.trim('\r', '\n').any { it.code > 127 }
+
+        fun clipboardTextLines(raw: String): List<ShellLine> {
+            val trimmed = raw.trim('\r', '\n')
+            require(trimmed.isNotBlank() && trimmed.length <= MAX_INPUT_TEXT_LEN) { "input text must be 1 to $MAX_INPUT_TEXT_LEN characters" }
+            return listOf(
+                ShellLine(ShellTokens.line(listOf(AM, "broadcast", "-a", "$MI5G_PRAYER.CLIP", "-p", MI5G_PRAYER, ES, "hex", utf8Hex(trimmed), RECEIVER_FOREGROUND))),
+                ShellLine(ShellTokens.line(listOf("input", "keyevent", KEYCODE_PASTE.toString()))),
+            )
+        }
+
+        const val KEYCODE_PASTE = 279
+
+        // ClipReceiver arrived in prayer module 2.3.1; an older module would silently drop the
+        // broadcast and the paste would insert whatever the clipboard already held.
+        const val MIN_CLIP_PRAYER_VERSION_CODE = 9L
+        fun prayerClipReady(dumpsysPackageOutput: String): Boolean =
+            (PackageDump.versionCode(dumpsysPackageOutput) ?: 0L) >= MIN_CLIP_PRAYER_VERSION_CODE
+
+        private fun utf8Hex(text: String): String =
+            text.toByteArray(Charsets.UTF_8).joinToString("") { "%02x".format(it.toInt() and 0xff) }
+
         fun launchPackageLine(pkg: String): ShellLine {
             require(PACKAGE_RE.matches(pkg)) { "invalid package name" }
             return ShellLine(ShellTokens.line(listOf("monkey", "-p", pkg, "-c", "android.intent.category.LEANBACK_LAUNCHER", "1")))
@@ -737,7 +764,7 @@ class ShellRenderer(private val watchdogVariant: WatchdogVariant = WatchdogVaria
         fun arabicBannerLine(rawMessage: String): ShellLine {
             val clean = rawMessage.trim().filter { !it.isISOControl() }.take(160)
             require(clean.isNotEmpty()) { "empty banner" }
-            val hex = clean.toByteArray(Charsets.UTF_8).joinToString("") { "%02x".format(it.toInt() and 0xff) }
+            val hex = utf8Hex(clean)
             return ShellLine(ShellTokens.line(listOf(AM, "broadcast", "-a", "$MI5G_PRAYER.BANNER", "-p", MI5G_PRAYER, "--es", "hex", hex)))
         }
 

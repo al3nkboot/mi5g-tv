@@ -473,7 +473,7 @@
     <string name="remote_done">Done</string>
     <string name="remote_trackpad_hint">Swipe to navigate, tap to select</string>
     <string name="remote_text">Text to send</string>
-    <string name="remote_unicode_warning">Arabic and other non-English characters cannot be sent. They will be skipped.</string>
+    <string name="remote_unicode_needs_module">To send Arabic text, install or update the Mi5G Prayer module on the TV first from the Modules section.</string>
     <string name="remote_send">Send</string>
     <string name="remote_backspace">⌫</string>
     <string name="remote_coming_soon">Coming soon</string>
