@@ -123,6 +123,35 @@ class LauncherConfigCodecTest {
         }
     }
 
+    // RFC-PARENTAL-1: parental keys modelled, windows validated, no PIN key anywhere.
+    @Test fun theParentalKeysAreModelled() {
+        val r = ok("{\"parental_enabled\": true, \"parental_locked_apps\": [\"com.google.android.youtube.tv\"], " +
+            "\"parental_schedule\": [\"12345:16:00-18:30\", \"*:20:00-07:00\"], \"parental_lock_launcher\": false}")
+        assertEquals(emptyList(), r.warnings)
+        val e = LauncherConfigCodec.effective(r.doc, LauncherConfigCodec.builtInDefaults)
+        assertEquals(true, e.parentalEnabled)
+        assertEquals(listOf("com.google.android.youtube.tv"), e.parentalLockedApps)
+        assertEquals(listOf("12345:16:00-18:30", "*:20:00-07:00"), e.parentalSchedule)
+        assertEquals(false, e.parentalLockLauncher)
+        assertEquals(r.doc, ok(LauncherConfigCodec.encode(r.doc).decodeToString()).doc)
+        // Off by default, and absent keys stay absent so a theme cannot switch it off.
+        val none = ok("{\"columns\": 6}")
+        assertEquals(null, none.doc.parentalEnabled)
+        assertEquals(false, LauncherConfigCodec.effective(none.doc, LauncherConfigCodec.builtInDefaults).parentalEnabled)
+        // A window the launcher cannot read is kept with a warning, as Config.java keeps it;
+        // encoding one is refused, so the phone never sends it.
+        val bad = ok("{\"parental_schedule\": [\"9:16:00-18:00\", \"1:25:00-26:00\", \"1:16:00-16:00\"]}")
+        assertEquals(3, bad.warnings.size, bad.warnings.joinToString("\n"))
+        assertEquals(3, bad.doc.parentalSchedule?.size)
+        assertFailsWith<IllegalArgumentException> {
+            LauncherConfigCodec.encode(LauncherConfigDoc(parentalSchedule = listOf("9:16:00-18:00")))
+        }
+        // Wrong types read as absent, as Config.java reads them.
+        val wrong = ok("{\"parental_enabled\": \"yes\", \"parental_locked_apps\": \"a.b\"}")
+        assertEquals(null, wrong.doc.parentalEnabled)
+        assertEquals(null, wrong.doc.parentalLockedApps)
+    }
+
     // SECURITY.md V1: with launcher 2.5's key services on (InputKeyService, HomeKeyService), a
     // navigation button in input_key_keycodes or app_keys is taken in every app.
     @Test fun navigationKeysInTheKeyServicesWarn() {

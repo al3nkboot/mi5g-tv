@@ -95,6 +95,29 @@
     </plurals>
     <string name="mi5g_kids_none_allowed">No apps are allowed yet, so Home will show only the inputs.</string>
     <string name="mi5g_kids_not_allowed">Not in the kids profile.</string>
+    <!-- Parental control -->
+    <string name="mi5g_parental">Parental control</string>
+    <string name="mi5g_parental_note">Locked apps ask for your PIN before they open, except inside an allowed-time window. It uses the same PIN as the kids profile. A simple lock for Home: the TV\'s own Settings, remote keys and inputs still work.</string>
+    <string name="mi5g_parental_pin_ask">Parental control: enter the PIN</string>
+    <string name="mi5g_parental_apps">Locked apps</string>
+    <string name="mi5g_parental_none_locked">No apps are locked yet, so turning this on locks nothing.</string>
+    <string name="mi5g_parental_lock_launcher">Lock every app</string>
+    <string name="mi5g_parental_windows">Allowed times</string>
+    <string name="mi5g_parental_window_add">Add an allowed time</string>
+    <string name="mi5g_parental_window_remove">OK removes</string>
+    <string name="mi5g_parental_window_hint">Days as digits, Monday is 1 and Sunday is 7, or * for every day. Times as 16:00. An end before the start runs past midnight.</string>
+    <string name="mi5g_parental_window_days_hint">Days, for example 12345</string>
+    <string name="mi5g_parental_window_bad">That time does not read. Nothing changed.</string>
+    <string name="mi5g_parental_windows_full">No room for more allowed times.</string>
+    <string name="mi5g_parental_every_day">Every day</string>
+    <string name="mi5g_parental_locked_remote">Locked by parental control. Open it from Home and enter the PIN.</string>
+    <string name="mi5g_day_mon">Mon</string>
+    <string name="mi5g_day_tue">Tue</string>
+    <string name="mi5g_day_wed">Wed</string>
+    <string name="mi5g_day_thu">Thu</string>
+    <string name="mi5g_day_fri">Fri</string>
+    <string name="mi5g_day_sat">Sat</string>
+    <string name="mi5g_day_sun">Sun</string>
     <!-- Time-of-day order -->
     <string name="mi5g_tod_order">Order apps by time of day</string>
     <string name="mi5g_tod_now">On (now: %1$s)</string>

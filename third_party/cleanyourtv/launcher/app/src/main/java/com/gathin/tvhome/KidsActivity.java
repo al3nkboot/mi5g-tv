@@ -85,23 +85,26 @@ public final class KidsActivity extends Activity {
         rows.getChildAt(0).requestFocus();
     }
 
-    private void askNewPin() {
-        EditText first = KidsProfile.pinField(this);
-        new AlertDialog.Builder(this).setTitle(R.string.mi5g_kids_pin_new).setView(first)
+    private void askNewPin() { askNewPin(this, this::build); }
+
+    /** Set/change the shared parent PIN (kids profile and parental control); {@code after} rebuilds the caller. */
+    static void askNewPin(Activity a, Runnable after) {
+        EditText first = KidsProfile.pinField(a);
+        new AlertDialog.Builder(a).setTitle(R.string.mi5g_kids_pin_new).setView(first)
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(android.R.string.ok, (d, w) -> {
                     String pin = first.getText().toString();
-                    if (!KidsProfile.validPin(pin)) { Toast.makeText(this, R.string.mi5g_kids_pin_digits, Toast.LENGTH_LONG).show(); return; }
-                    EditText again = KidsProfile.pinField(this);
-                    new AlertDialog.Builder(this).setTitle(R.string.mi5g_kids_pin_again).setView(again)
+                    if (!KidsProfile.validPin(pin)) { Toast.makeText(a, R.string.mi5g_kids_pin_digits, Toast.LENGTH_LONG).show(); return; }
+                    EditText again = KidsProfile.pinField(a);
+                    new AlertDialog.Builder(a).setTitle(R.string.mi5g_kids_pin_again).setView(again)
                             .setNegativeButton(android.R.string.cancel, null)
                             .setPositiveButton(android.R.string.ok, (d2, w2) -> {
-                                if (pin.equals(again.getText().toString()) && KidsProfile.setPin(this, pin)) {
-                                    Toast.makeText(this, R.string.mi5g_kids_pin_saved, Toast.LENGTH_SHORT).show();
+                                if (pin.equals(again.getText().toString()) && KidsProfile.setPin(a, pin)) {
+                                    Toast.makeText(a, R.string.mi5g_kids_pin_saved, Toast.LENGTH_SHORT).show();
                                 } else {
-                                    Toast.makeText(this, R.string.mi5g_kids_pin_mismatch, Toast.LENGTH_LONG).show();
+                                    Toast.makeText(a, R.string.mi5g_kids_pin_mismatch, Toast.LENGTH_LONG).show();
                                 }
-                                build();
+                                after.run();
                             }).show();
                 }).show();
     }

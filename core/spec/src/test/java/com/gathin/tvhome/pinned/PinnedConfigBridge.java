@@ -39,9 +39,12 @@ public final class PinnedConfigBridge {
         UpstreamConfig.V25 v25 = new UpstreamConfig.V25(new HashMap<>(c.launchActions), new HashMap<>(c.appLabels),
                 new HashMap<>(c.appBanners), inputKeycodes, new ArrayList<>(c.appKeys), c.cinematicHome,
                 c.wallpaperRotationMinutes, c.wallpaperDim, races);
+        UpstreamConfig.Parental parental = new UpstreamConfig.Parental(c.parentalEnabled,
+                c.parentalLockedApps == null ? null : new ArrayList<>(c.parentalLockedApps),
+                c.parentalSchedule == null ? null : new ArrayList<>(c.parentalSchedule), c.parentalLockLauncher);
         return new UpstreamConfig(c.dockApps, c.hiddenApps, c.liveTvPackage, c.liveTvAction, c.sourcePanelService,
                 c.sourcePanelAction, c.inputAction, c.columns, c.rowsBelowDock, c.shamsiDate, c.moduleCards, c.vpnApp,
-                c.showHomeSettingsShortcut, c.backgroundColor, c.wallpaper != null, c.overlayApplied, v24, v25);
+                c.showHomeSettingsShortcut, c.backgroundColor, c.wallpaper != null, c.overlayApplied, v24, v25, parental);
     }
 
     static Resources resources(Map<String, Object> v) {

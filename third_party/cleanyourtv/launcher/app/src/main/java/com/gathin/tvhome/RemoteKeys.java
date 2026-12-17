@@ -59,6 +59,11 @@ final class RemoteKeys {
      * killed (Mi5G 2.3, after CleanYourTV PR #3636, commit 4a78ec26, MIT, Copyright (c) 2026 Gathin).
      */
     static void launch(Context ctx, String pkg) {
+        // Parental control: a remote button cannot ask for the PIN, so a locked app stays shut.
+        if (ParentalControl.needsPinNow(ctx, pkg)) {
+            android.widget.Toast.makeText(ctx, R.string.mi5g_parental_locked_remote, android.widget.Toast.LENGTH_LONG).show();
+            return;
+        }
         Intent open = ctx.getPackageManager().getLeanbackLaunchIntentForPackage(pkg);
         if (open == null) open = ctx.getPackageManager().getLaunchIntentForPackage(pkg);
         if (open == null) return;

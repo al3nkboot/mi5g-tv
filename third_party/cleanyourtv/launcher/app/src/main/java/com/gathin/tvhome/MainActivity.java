@@ -382,6 +382,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         applyClockOptions(HomeLayout.load(this).options);
         // config.xml, overlaid by config.json from a pushed theme (see Config and tools/theme.sh).
         Config cfg = Config.load(this);
+        ParentalControl.applyConfig(this, cfg.parentalEnabled, cfg.parentalLockedApps, cfg.parentalSchedule, cfg.parentalLockLauncher);   // parental keys a phone pushed, once per change
         settingsKeycodes = cfg.settingsKeycodes;
         settingsKeyPanel = cfg.settingsKeyPanel;
         int savedColumns = HomeLayout.load(this).options.columns;
@@ -2517,11 +2518,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     private void open(Intent i) {
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        try {
-            startActivity(i);
-        } catch (ActivityNotFoundException e) {
-            Toast.makeText(this, R.string.not_available, Toast.LENGTH_SHORT).show();
-        }
+        String pkg = i.getComponent() != null ? i.getComponent().getPackageName() : i.getPackage();
+        ParentalControl.tryOpen(this, pkg, () -> {
+            try {
+                startActivity(i);
+            } catch (ActivityNotFoundException e) {
+                Toast.makeText(this, R.string.not_available, Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     /** Switches to a passthrough input (HDMI, AV). The standard way is ACTION_VIEW on its channel URI,

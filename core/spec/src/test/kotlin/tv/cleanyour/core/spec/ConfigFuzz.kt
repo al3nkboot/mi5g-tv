@@ -9,7 +9,7 @@ import kotlin.random.Random
 class ConfigFuzz(seed: Long) {
     private val r = Random(seed)
 
-    private val listKeys = listOf("dock_apps", "hidden_apps")
+    private val listKeys = listOf("dock_apps", "hidden_apps", "parental_locked_apps")
     private val stringKeys = listOf("live_tv_package", "live_tv_action", "source_panel_service", "source_panel_action", "vpn_app", "input_action", "greeting_name")
     private val intKeys = listOf("columns", "rows_below_dock")
     private val boolKeys = listOf(
@@ -19,8 +19,10 @@ class ConfigFuzz(seed: Long) {
         "show_stats", "app_library", "settings_key_panel",
         // launcher v2.5.0 (RFC-W4-3)
         "cinematic_home",
+        // RFC-PARENTAL-1
+        "parental_enabled", "parental_lock_launcher",
     )
-    private val textListKeys = listOf("launch_actions", "app_labels", "app_banners", "app_keys")
+    private val textListKeys = listOf("launch_actions", "app_labels", "app_banners", "app_keys", "parental_schedule")
     private val festivalKeys = listOf("festival", "festival_until", "greeting", "accent_color")
     private val knownKeys = listKeys + stringKeys + intKeys + boolKeys + festivalKeys +
         listOf("background_color", "sky_intensity", "settings_key_keycodes") + textListKeys +
