@@ -70,4 +70,30 @@
     <string name="restore_export_saved">Saved a copy of the restore point.</string>
     <string name="restore_export_failed">We couldn\'t save the copy. Try another place.</string>
 
+    <!-- Settings export/import (one shareable file; import is reviewed before anything changes) -->
+    <string name="restore_row_export_settings">Export settings and plan</string>
+    <string name="restore_row_export_settings_sub">Saves one file with the launcher settings, dock, theme and switch-off choices. Share it or keep it for another TV.</string>
+    <string name="restore_row_import_settings">Import settings and plan</string>
+    <string name="restore_row_import_settings_sub">Opens a settings file for review first. Nothing changes until you confirm.</string>
+    <string name="settings_export_saved">Saved the settings file.</string>
+    <string name="settings_export_failed">We couldn\'t save the settings file. Try another place.</string>
+    <string name="settings_import_not_file">That is not a Mi5G TV settings file, so nothing was changed.</string>
+    <string name="settings_import_newer">That settings file was made by a newer version of the app. Update the app, then try again. Nothing was changed.</string>
+    <string name="settings_import_corrupt">That settings file is damaged or incomplete, so nothing was changed.</string>
+    <string name="settings_import_title">Review these settings</string>
+    <string name="settings_import_switch_off">{count, plural, one {Switch off # app: {names}} other {Switch off # apps: {names}}}</string>
+    <string name="settings_import_none_off">No apps will be switched off.</string>
+    <string name="settings_import_skipped">Skipped here (protected, the home screen, Arabic streaming, or not on this TV): {names}</string>
+    <string name="settings_import_kept">Kept on: {names}</string>
+    <string name="settings_import_dock">Dock: {names}</string>
+    <string name="settings_import_theme">Theme: {name}</string>
+    <string name="settings_import_launcher">Launcher settings are included and will be sent to the TV.</string>
+    <string name="settings_import_no_launcher">Launcher settings are included, but the new home screen is not on this TV, so that part will be refused.</string>
+    <string name="settings_import_note">Protected apps are never switched off by an import. The final check runs on the TV before anything changes.</string>
+    <string name="settings_import_refused">The TV refused part of this: {reasons}</string>
+    <string name="settings_import_confirm">Apply these settings</string>
+    <string name="settings_import_working">Applying the imported settings...</string>
+    <string name="settings_import_done">Imported settings applied.</string>
+    <string name="settings_import_failed">Applying the imported settings failed. Check the TV and try again.</string>
+
 </resources>

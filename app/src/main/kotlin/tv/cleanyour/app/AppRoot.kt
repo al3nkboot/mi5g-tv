@@ -225,6 +225,8 @@ fun AppRoot(graph: AppGraph, start: Dest, onExit: () -> Unit) {
         onDocument: (String) -> Unit = {},
         onUndo: (ManageEffect.Snackbar) -> Unit = {},
         onPickApk: () -> Unit = {},
+        onSettingsDocument: (String) -> Unit = {},
+        onPickSettings: () -> Unit = {},
         onPickCastMedia: () -> Unit = {},
         onPickPrayerSound: (Boolean) -> Unit = {},
         onDownloadUrlApk: (String, String) -> Unit = { _, _ -> },
@@ -237,6 +239,8 @@ fun AppRoot(graph: AppGraph, start: Dest, onExit: () -> Unit) {
             ManageEffect.HapticLight -> haptic(HapticFeedbackConstants.CLOCK_TICK)
             ManageEffect.HapticDouble -> haptic(HapticFeedbackConstants.LONG_PRESS)
             is ManageEffect.CreateDocument -> onDocument(e.suggestedName)
+            is ManageEffect.CreateSettingsDocument -> onSettingsDocument(e.suggestedName)
+            ManageEffect.PickSettingsDocument -> onPickSettings()
             ManageEffect.PickApk -> onPickApk()
             ManageEffect.PickCastMedia -> onPickCastMedia()
             is ManageEffect.PickPrayerSound -> onPickPrayerSound(e.fajr)
@@ -339,7 +343,32 @@ fun AppRoot(graph: AppGraph, start: Dest, onExit: () -> Unit) {
                             withContext(Dispatchers.IO) { context.contentResolver.openOutputStream(uri) }?.use { out -> m.writeBundle(out) }
                         }
                     }
-                    LaunchedEffect(m) { m.effects.collect { onManageEffect(it, onDocument = { name -> create.launch(name) }) } }
+                    val createSettings = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+                        if (uri != null) scope.launch {
+                            withContext(Dispatchers.IO) { context.contentResolver.openOutputStream(uri) }?.use { out -> m.writeSettings(out) }
+                        }
+                    }
+                    val pickSettings = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+                        if (uri != null) scope.launch {
+                            val bytes = withContext(Dispatchers.IO) {
+                                context.contentResolver.openInputStream(uri)?.use { input ->
+                                    val cap = tv.cleanyour.core.backup.SettingsExportCodec.MAX_BYTES + 1
+                                    val out = java.io.ByteArrayOutputStream()
+                                    val buf = ByteArray(16 * 1024)
+                                    while (out.size() < cap) {
+                                        val n = input.read(buf, 0, minOf(buf.size, cap - out.size()))
+                                        if (n < 0) break
+                                        out.write(buf, 0, n)
+                                    }
+                                    out.toByteArray()
+                                }
+                            }
+                            if (bytes != null) m.importSettings(bytes)
+                        }
+                    }
+                    LaunchedEffect(m) { m.effects.collect { onManageEffect(it, onDocument = { name -> create.launch(name) },
+                        onSettingsDocument = { name -> createSettings.launch(name) },
+                        onPickSettings = { pickSettings.launch(arrayOf("application/json", "text/plain", "*/*")) }) } }
                     // D35: the backup export is FLAG_SECURE while it is written.
                     SecureWindow(state.exporting)
                     RestoreScreen(state, m::dispatch, onBack = { go("back") })
@@ -514,6 +543,8 @@ object SnackText {
         SnackKind.MODULE_REMOVED -> tv.cleanyour.feature.modules.R.string.modules_removed to mapOf("name" to e.name)
         SnackKind.EXPORT_SAVED -> tv.cleanyour.feature.backup.R.string.restore_export_saved to emptyMap()
         SnackKind.EXPORT_FAILED -> tv.cleanyour.feature.backup.R.string.restore_export_failed to emptyMap()
+        SnackKind.SETTINGS_EXPORTED -> tv.cleanyour.feature.backup.R.string.settings_export_saved to emptyMap()
+        SnackKind.SETTINGS_EXPORT_FAILED -> tv.cleanyour.feature.backup.R.string.settings_export_failed to emptyMap()
         SnackKind.FAILED -> tv.cleanyour.feature.setup.R.string.stop_step_failed_title to emptyMap()
         SnackKind.HOME_UPDATED -> tv.cleanyour.feature.launcher.R.string.home_update_done to mapOf("version" to e.name)
         SnackKind.KEPT_TV_INPUT -> tv.cleanyour.feature.setup.R.string.kept_tv_input to mapOf("name" to e.name)

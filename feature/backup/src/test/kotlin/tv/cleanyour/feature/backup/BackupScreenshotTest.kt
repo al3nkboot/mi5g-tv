@@ -9,7 +9,13 @@ import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import tv.cleanyour.core.backup.SettingsExport
+import tv.cleanyour.core.backup.SettingsImportError
 import tv.cleanyour.core.flows.RestorePhase
+import tv.cleanyour.core.flows.SettingsImportPreview
+import tv.cleanyour.core.flows.SettingsPhase
+import tv.cleanyour.core.model.PackageName
+import tv.cleanyour.core.spec.LauncherConfigDoc
 import tv.cleanyour.core.flows.RestorePointState
 import tv.cleanyour.core.flows.UndoPreview
 import tv.cleanyour.testing.fixtures.Samples
@@ -26,6 +32,13 @@ private fun restore(phase: RestorePhase = RestorePhase.Idle, baseline: Long? = N
 private val undoLines = listOf("Restore point read", "Turning things back on: 14 of 23...")
 private val preview = UndoPreview(Samples.plan(emptyList()), thingsBack = 23, stockName = "PatchWall", wizardBack = true, removeLauncher = false)
 private const val BASELINE = "9 Oct, 08:53"
+
+private val importPreview = SettingsImportPreview(
+    export = SettingsExport(themeId = "midnight", launcherConfig = LauncherConfigDoc(columns = 5)),
+    switchOff = listOf(PackageName("com.example.ads")), switchOffNames = listOf("Adverts"),
+    skippedNames = listOf("Shahid"), keptNames = listOf("Player"), dockNames = listOf("Player"),
+    launcherInstalled = true,
+)
 
 object BackupShots {
     val all: List<Shot> = listOf(
@@ -46,6 +59,8 @@ object BackupShots {
         Shot("restore_preview_remove") { SheetOver({ RestoreScreen(restore(), {}, {}) }) { PreviewContent(preview.copy(removeLauncher = true, stockName = null, wizardBack = false), BASELINE) {} } },
         Shot("restore_confirm") { SheetOver({ RestoreScreen(restore(), {}, {}) }) { ConfirmContent {} } },
         Shot("restore_factory_sheet") { SheetOver({ RestoreScreen(restore(googleTv = true), {}, {}) }) { FactoryContent({}, {}) } },
+        Shot("restore_import_preview") { SheetOver({ RestoreScreen(restore(), {}, {}) }) { ImportPreviewContent(importPreview) {} } },
+        Shot("restore_import_rejected") { RestoreScreen(restore().copy(settings = SettingsPhase.Rejected(SettingsImportError.UNSUPPORTED_VERSION)), {}, {}) },
     )
 }
 

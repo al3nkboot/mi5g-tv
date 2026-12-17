@@ -42,6 +42,8 @@ sealed interface ManageEffect {
     data class Snackbar(val kind: SnackKind, val name: String, val undo: Boolean, val pkg: PackageName? = null) : ManageEffect
     data class Share(val text: String) : ManageEffect
     data class CreateDocument(val suggestedName: String) : ManageEffect   // SAF ACTION_CREATE_DOCUMENT
+    data class CreateSettingsDocument(val suggestedName: String) : ManageEffect   // SAF, application/json (settings export)
+    data object PickSettingsDocument : ManageEffect                              // SAF ACTION_OPEN_DOCUMENT (settings import)
     data class OpenUrl(val url: String) : ManageEffect
     data class Copy(val text: String) : ManageEffect                     // to the clipboard (0.3.2 B1, B2)
     data object HapticLight : ManageEffect
@@ -55,7 +57,7 @@ sealed interface ManageEffect {
     data class DownloadUrlApk(val url: String, val fileName: String) : ManageEffect
 }
 
-enum class SnackKind { PUT_BACK, SWITCHED_OFF, HOME_SAVED, MODULE_REMOVED, EXPORT_SAVED, EXPORT_FAILED, FAILED, HOME_UPDATED,
+enum class SnackKind { PUT_BACK, SWITCHED_OFF, HOME_SAVED, MODULE_REMOVED, EXPORT_SAVED, EXPORT_FAILED, SETTINGS_EXPORTED, SETTINGS_EXPORT_FAILED, FAILED, HOME_UPDATED,
     KEPT_TV_INPUT,    // RF-LAUNCHER-250 F1: a switch-off the live check kept because it runs the TV's inputs
     KEPT_ON,          // issue #10: a switch-off the TV kept on (or the live check refused); nothing changed
     RUN_BUSY,         // Forget this TV refused: setup is still working on this TV

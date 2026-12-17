@@ -21,9 +21,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import java.text.SimpleDateFormat
 import java.util.Date
+import tv.cleanyour.core.backup.SettingsImportError
 import tv.cleanyour.core.flows.RestorePhase
 import tv.cleanyour.core.flows.RestorePointIntent
 import tv.cleanyour.core.flows.RestorePointState
+import tv.cleanyour.core.flows.SettingsImportPreview
+import tv.cleanyour.core.flows.SettingsPhase
 import tv.cleanyour.core.flows.UndoPreview
 import tv.cleanyour.ui.design.component.ActionColumn
 import tv.cleanyour.ui.design.component.Banner
@@ -89,6 +92,17 @@ fun RestoreScreen(state: RestorePointState, onIntent: (RestorePointIntent) -> Un
             RestorePhase.Failed -> Banner(stringResource(R.string.restore_read_failed), BannerTone.WARNING, Modifier.padding(top = 16.dp))
             else -> {}
         }
+        when (val sp = state.settings) {
+            is SettingsPhase.Rejected -> Banner(stringResource(when (sp.error) {
+                SettingsImportError.NOT_SETTINGS_FILE -> R.string.settings_import_not_file
+                SettingsImportError.UNSUPPORTED_VERSION -> R.string.settings_import_newer
+                SettingsImportError.CORRUPT -> R.string.settings_import_corrupt
+            }), BannerTone.WARNING, Modifier.padding(top = 16.dp))
+            SettingsPhase.Done -> Banner(stringResource(R.string.settings_import_done), BannerTone.SUCCESS, Modifier.padding(top = 16.dp))
+            SettingsPhase.Failed -> Banner(stringResource(R.string.settings_import_failed), BannerTone.WARNING, Modifier.padding(top = 16.dp))
+            SettingsPhase.Working -> Banner(stringResource(R.string.settings_import_working), BannerTone.INFO, Modifier.padding(top = 16.dp))
+            else -> {}
+        }
         Lead(if (baseline != null) msg(R.string.restore_current, "date" to baseline) else stringResource(R.string.restore_none), Modifier.padding(top = 12.dp))
         ListGroup(Modifier.padding(top = 20.dp, bottom = 24.dp)) {
             ListRow(stringResource(R.string.restore_row_undo), subtitle = baseline?.let { msg(R.string.restore_row_undo_sub, "date" to it) },
@@ -101,6 +115,13 @@ fun RestoreScreen(state: RestorePointState, onIntent: (RestorePointIntent) -> Un
                 ListDivider()
                 ListRow(stringResource(R.string.restore_row_factory), subtitle = stringResource(R.string.restore_row_factory_sub), onClick = { factory = true })
             }
+            ListDivider()
+            ListRow(stringResource(R.string.restore_row_export_settings), subtitle = stringResource(R.string.restore_row_export_settings_sub),
+                trailing = if (state.exporting) ({ Spinner() }) else null,
+                onClick = if (!state.exporting) ({ onIntent(RestorePointIntent.ExportSettings) }) else null)
+            ListDivider()
+            ListRow(stringResource(R.string.restore_row_import_settings), subtitle = stringResource(R.string.restore_row_import_settings_sub),
+                onClick = if (state.settings != SettingsPhase.Working) ({ onIntent(RestorePointIntent.ImportSettings) }) else null)
         }
     }
     val phase = state.phase
@@ -109,6 +130,9 @@ fun RestoreScreen(state: RestorePointState, onIntent: (RestorePointIntent) -> Un
         CytBottomSheet({ onIntent(RestorePointIntent.Cancel) }) {
             if (!phase.confirming) PreviewContent(phase.preview, baseline.orEmpty(), onIntent) else ConfirmContent(onIntent)
         }
+    }
+    (state.settings as? SettingsPhase.Preview)?.let { pv ->
+        CytBottomSheet({ onIntent(RestorePointIntent.DismissSettings) }) { ImportPreviewContent(pv.preview, onIntent) }
     }
     if (factory) CytBottomSheet({ factory = false }) {
         FactoryContent({ onIntent(RestorePointIntent.BeforeFactoryReset); factory = false }, { factory = false })
@@ -159,5 +183,32 @@ internal fun ColumnScope.FactoryContent(onConfirm: () -> Unit, onCancel: () -> U
     ActionColumn(Modifier.padding(top = 20.dp)) {
         PrimaryButton(stringResource(R.string.restore_factory_button), onConfirm)
         TertiaryButton(stringResource(R.string.action_cancel), onCancel, quiet = true)
+    }
+}
+
+// Import review: exactly what would change, what is skipped as protected/not here, and the one
+// confirm. Nothing from the file is applied before this button.
+@Composable
+internal fun ColumnScope.ImportPreviewContent(pv: SettingsImportPreview, onIntent: (RestorePointIntent) -> Unit) {
+    SheetHeader(stringResource(R.string.settings_import_title))
+    Column(Modifier.padding(top = 16.dp, start = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (pv.switchOffNames.isEmpty()) {
+            CheckLine(stringResource(R.string.settings_import_none_off), state = CheckState.NONE)
+        } else {
+            CheckLine(msg(R.string.settings_import_switch_off, "count" to pv.switchOffNames.size, "names" to pv.switchOffNames.joinToString(", ")), state = CheckState.NONE)
+        }
+        if (pv.skippedNames.isNotEmpty()) CheckLine(msg(R.string.settings_import_skipped, "names" to pv.skippedNames.joinToString(", ")), state = CheckState.NONE)
+        if (pv.keptNames.isNotEmpty()) CheckLine(msg(R.string.settings_import_kept, "names" to pv.keptNames.joinToString(", ")), state = CheckState.NONE)
+        if (pv.dockNames.isNotEmpty()) CheckLine(msg(R.string.settings_import_dock, "names" to pv.dockNames.joinToString(", ")), state = CheckState.NONE)
+        pv.export.themeId?.let { CheckLine(msg(R.string.settings_import_theme, "name" to it), state = CheckState.NONE) }
+        if (pv.export.launcherConfig != null) {
+            CheckLine(stringResource(if (pv.launcherInstalled) R.string.settings_import_launcher else R.string.settings_import_no_launcher), state = CheckState.NONE)
+        }
+        if (pv.refused.isNotEmpty()) CheckLine(msg(R.string.settings_import_refused, "reasons" to pv.refused.joinToString("; ")), state = CheckState.NONE)
+    }
+    Body(stringResource(R.string.settings_import_note), Modifier.padding(top = 12.dp, start = 4.dp, end = 4.dp))
+    ActionColumn(Modifier.padding(top = 20.dp)) {
+        PrimaryButton(stringResource(R.string.settings_import_confirm), { onIntent(RestorePointIntent.ConfirmImport) })
+        TertiaryButton(stringResource(R.string.action_cancel), { onIntent(RestorePointIntent.DismissSettings) }, quiet = true)
     }
 }
