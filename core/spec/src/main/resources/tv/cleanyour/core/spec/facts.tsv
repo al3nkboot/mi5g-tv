@@ -1569,3 +1569,12 @@ tv.formuler.service.networkstorage.real	Formuler network storage	Network storage
 tv.formuler.siptv.leanbacklauncher.real	Formuler home	Vendor home screen	home
 yo.app	Yo app	Preloaded app	preloads
 com.vt.eula	EULA screen	Licence agreement screen	brand
+android.autoinstalls.config.dt.cz.sk.hy44g	T-Mobile partner installs	Installs partner apps without asking	ads
+com.android.statementservice	Statement Service	Android app links verification service	system
+com.google.android.apps.pixelmigrate	Pixel Migrate	Phone to TV migration helper	preloads
+com.google.android.apps.restore	Restore	Restores apps and data from a phone	preloads
+com.google.android.carriersetup	Carrier Setup	Mobile carrier setup helper	system
+com.google.android.configupdater	Config Updater	Google configuration updater	system
+com.haier.gamingbar	Haier Gaming Bar	Haier gaming overlay bar	brand
+com.oranth.tvlauncher	Alice Launcher	Stock home screen of this box	home
+ru.haier.evo	Haier Evo	Haier content and advertising service	ads

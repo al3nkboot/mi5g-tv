@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Upstream CleanYourTV 2dddc26 sync 2026-12-17: filtered to the keys this launcher ships; 7 upstream keys dropped. -->
+    <string name="dock_edit">Editar a dock</string>
+    <string name="dock_edit_hint">Escolha o lugar da dock a mudar e prima OK. Voltar para terminar.</string>
+    <string name="dock_edit_pick_app">Agora escolha a app a colocar lá e prima OK. Voltar para escolher outro lugar.</string>
+</resources>
