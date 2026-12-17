@@ -79,9 +79,9 @@ class ConfigDifferentialTest {
                 ) } + u.v25.let { v -> listOf(
                     v.launchActions, v.appLabels, v.appBanners, v.inputKeyKeycodes, v.appKeys, v.cinematicHome,
                     v.wallpaperRotationMinutes, v.wallpaperDim, v.raceCalendar,
-                ) + u.parental.let { p -> listOf(
+                ) } + (u.parental?.let { p -> listOf(
                     p.enabled, p.lockedApps.filter(::validPkg), p.schedule, p.lockLauncher,
-                ) } else emptyList()
+                ) } ?: emptyList()) else emptyList()
                 if (mine != theirs) fail("effective config differs for ${ctx()}\n ours:     $mine\n upstream: $theirs")
             }
         }
@@ -274,6 +274,13 @@ class ConfigDifferentialTest {
                         List(r.nextInt(1, 4)) { j -> LauncherRaceSession(listOf("FP1", "SPRINT QUALI", "RACE", "ÖSTERREICH").random(r), "2026-10-2${j}T1${k}:30:00Z") })
                 } },
             )
+            // RFC-PARENTAL-1: the parental keys.
+            doc = doc.copy(
+                parentalEnabled = maybe { r.nextBoolean() },
+                parentalLockedApps = maybe { List(r.nextInt(3)) { PackageName(pkgs.random(r)) } },
+                parentalSchedule = maybe { List(r.nextInt(3)) { listOf("12345:16:00-18:30", "*:20:00-07:00", "1:00:00-23:59").random(r) } },
+                parentalLockLauncher = maybe { r.nextBoolean() },
+            )
             if (r.nextInt(3) == 0) doc = doc.copy(
                 festival = listOf("dussehra", "Diwali", "", "x".repeat(41)).random(r),
                 festivalUntil = maybe { listOf("2026-10-21", "2026-02-30", "").random(r) },
@@ -366,7 +373,8 @@ class ConfigDifferentialTest {
         d.inputAction, d.moduleCards, d.fillDock, d.animations, d.advancedEffects, d.greetingName, d.reducedMotion, d.dockTitle,
         d.dockRow, d.reorderButton, d.showStats, d.appLibrary, d.skyIntensity, d.settingsKeyKeycodes, d.settingsKeyPanel,
         d.festival, d.festivalUntil, d.greeting, d.accentColor, d.launchActions, d.appLabels, d.appBanners, d.inputKeyKeycodes,
-        d.appKeys, d.cinematicHome, d.wallpaperRotationMinutes, d.wallpaperDim, d.raceCalendar).size + d.unknown.size
+        d.appKeys, d.cinematicHome, d.wallpaperRotationMinutes, d.wallpaperDim, d.raceCalendar,
+        d.parentalEnabled, d.parentalLockedApps, d.parentalSchedule, d.parentalLockLauncher).size + d.unknown.size
 
     // The lenient reader is a port of JSONTokener; check it value for value, including the
     // Integer, Long and Double split, null slots, duplicate keys and what is refused.
