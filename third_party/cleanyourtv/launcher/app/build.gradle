@@ -11,8 +11,8 @@ android {
         applicationId providers.gradleProperty('launcherApplicationId').getOrElse('com.gathin.tvhome')
         minSdk 26
         targetSdk 34
-        versionCode 17
-        versionName '2.15-mi5g'   // issue #57: COMMON_HOME + direct boot
+        versionCode 18
+        versionName '2.16-mi5g'   // issue #57: COMMON_HOME + direct boot
     }
 
     buildTypes {

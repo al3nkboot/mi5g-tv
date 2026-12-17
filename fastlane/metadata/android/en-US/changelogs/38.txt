@@ -1,0 +1,1 @@
+2.9.0: updated device lists, settings export/import, parental-control PIN and schedule, post-system-update check and privacy audit. Not tested on a real TV yet.
