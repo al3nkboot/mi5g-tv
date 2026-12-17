@@ -200,6 +200,17 @@ fun AppRoot(graph: AppGraph, start: Dest, onExit: () -> Unit) {
     var cardScale by remember { mutableStateOf(CardSize.MEDIUM.scale) }
     // Re-read on every navigation so a size picked in Settings applies when the person goes back.
     LaunchedEffect(graph, backStack.size) { cardScale = graph.manageDeps.appPrefs.load().cardSize.scale }
+    // Home-screen shortcut/widget: open the most recently seen saved TV's remote in one tap.
+    // With no TV saved the normal start screen (Welcome/setup) stays, so a TV can be added first.
+    LaunchedEffect(graph) {
+        PendingRemote.requested.collect { wanted ->
+            if (wanted) {
+                PendingRemote.requested.value = false
+                graph.tvs.load()
+                applyRemote(backStack, RemoteEntry.targetTvId(graph.tvs.tvs.value.map { it.id.value to it.lastSeenAt }))
+            }
+        }
+    }
 
     fun go(route: String) { if (!applyRoute(backStack, route, noTvs = graph.tvs.tvs.value.isEmpty(), addOns = graph.store.rules.addOns)) onExit() }
 

@@ -15,4 +15,10 @@
     <string name="app_connect_link_body">{name} at {ip}. The TV will ask you to allow this phone.</string>
     <string name="app_connect_link_yes">Connect</string>
     <string name="app_connect_link_no">Not now</string>
+    <!-- Home-screen remote shortcut and widget -->
+    <string name="app_remote_shortcut_short">TV remote</string>
+    <string name="app_remote_shortcut_long">Open the TV remote</string>
+    <string name="app_remote_widget_title">TV remote</string>
+    <string name="app_remote_widget_sub">Tap to open</string>
+    <string name="app_remote_widget_description">Opens the remote for your most recently used TV in one tap.</string>
 </resources>

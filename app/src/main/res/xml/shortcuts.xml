@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Static launcher shortcut (long-press the app icon, or pin it to the home screen):
+     one tap opens the remote for the most recently seen saved TV. The intent is explicit
+     and not browsable; MainActivity reads only its action (RemoteEntry). -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="remote"
+        android:enabled="true"
+        android:icon="@drawable/ic_remote_shortcut"
+        android:shortcutShortLabel="@string/app_remote_shortcut_short"
+        android:shortcutLongLabel="@string/app_remote_shortcut_long">
+        <intent
+            android:action="tv.cleanyour.app.action.OPEN_REMOTE"
+            android:targetPackage="com.midroid.mi5gtv"
+            android:targetClass="tv.cleanyour.app.MainActivity" />
+    </shortcut>
+</shortcuts>

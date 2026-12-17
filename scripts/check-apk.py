@@ -9,8 +9,9 @@ and checks:
     config;
   - exactly the D16 permissions (plus the app's own signature permission that androidx.core adds),
     the same set for both store flavours;
-  - one exported component (ProfileInstaller's receiver behind android.permission.DUMP is listed
-    separately: only the shell and the system can reach it);
+  - exactly the exported launcher activity and the remote widget's update receiver
+    (ProfileInstaller's receiver behind android.permission.DUMP is listed separately: only the
+    shell and the system can reach it);
   - the hosts of the network security config, per store flavour (STORES-PLAN 1): `full` (GitHub
     and F-Droid) names exactly the four GitHub hosts of DownloadHosts; `play` (Google Play) names
     no host at all and its code carries no GitHub release check;
@@ -67,6 +68,9 @@ NEVER = {
     "android.permission.QUERY_ALL_PACKAGES", "android.permission.RECEIVE_BOOT_COMPLETED",
 }
 DUMP_GUARDED_OK = {"androidx.profileinstaller.ProfileInstallReceiver"}
+# The remote widget's receiver is exported only so the system widget host can request updates;
+# it reads nothing and only rebuilds its tap target (RemoteWidgetProvider).
+EXPORTED_OK = {"tv.cleanyour.app.MainActivity", "tv.cleanyour.app.RemoteWidgetProvider"}
 
 # DownloadHosts.ALL in :core:trust (scripts/tests checks that the two lists agree).
 GITHUB_HOSTS = {
@@ -363,7 +367,8 @@ def main(argv=None):
         exported = exported_components(tree)
         dump_guarded = [c for c in exported if c["name"] in DUMP_GUARDED_OK and c["permission"] == "android.permission.DUMP"]
         others = [c for c in exported if c not in dump_guarded]
-        check("one exported component", len(others) == 1,
+        check("exported components are the launcher activity and the remote widget",
+              {c["name"] for c in others} == EXPORTED_OK,
               "; ".join(f"{c['kind']} {c['name']}" for c in others) +
               (f" (plus {len(dump_guarded)} behind DUMP: {', '.join(c['name'] for c in dump_guarded)})" if dump_guarded else ""))
 
