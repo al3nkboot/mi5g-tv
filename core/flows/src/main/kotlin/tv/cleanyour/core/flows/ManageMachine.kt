@@ -65,7 +65,7 @@ data class ManageState(
 }
 
 enum class ManageSection(val key: String) {
-    HOME_SCREEN("home"), MODULES("modules"), SWITCHED_OFF("switchedoff"), LEFTOVERS("leftovers"),
+    HOME_SCREEN("home"), MODULES("modules"), SWITCHED_OFF("switchedoff"), LEFTOVERS("leftovers"), AUDIT("audit"),
     RESTORE_POINT("restore"), TV_SETTINGS("tvsettings"), TV_TOOLS("tools"), TV_APPS("apps"),
 }
 

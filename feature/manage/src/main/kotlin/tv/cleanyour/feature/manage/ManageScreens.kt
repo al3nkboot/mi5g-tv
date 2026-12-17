@@ -60,8 +60,12 @@ import tv.cleanyour.core.flows.after
 import tv.cleanyour.core.flows.AppConfirm
 import tv.cleanyour.core.flows.AppSettingsIntent
 import tv.cleanyour.core.flows.AppSettingsState
+import tv.cleanyour.core.flows.AuditChange
+import tv.cleanyour.core.flows.AuditIntent
+import tv.cleanyour.core.flows.AuditState
 import tv.cleanyour.core.flows.LeftoversIntent
 import tv.cleanyour.core.flows.LeftoversState
+import tv.cleanyour.core.flows.PrivacyKind
 import tv.cleanyour.core.flows.ManageIntent
 import tv.cleanyour.core.flows.ManageSection
 import tv.cleanyour.core.flows.ManageState
@@ -228,6 +232,9 @@ fun ManageScreen(state: ManageState, onIntent: (ManageIntent) -> Unit, modifier:
                 ListDivider()
                 ListRow(stringResource(R.string.manage_row_leftovers), subtitle = stringResource(R.string.manage_row_leftovers_sub),
                     onClick = { onIntent(ManageIntent.Open(ManageSection.LEFTOVERS)) })
+                ListDivider()
+                ListRow(stringResource(R.string.manage_row_audit), subtitle = stringResource(R.string.manage_row_audit_sub),
+                    onClick = { onIntent(ManageIntent.Open(ManageSection.AUDIT)) })
                 ListDivider()
                 ListRow(stringResource(R.string.manage_row_restore), subtitle = tv.restorePointAtMs?.let { msg(R.string.manage_row_restore_sub, "date" to shortDateTime(it, locale)) },
                     onClick = { onIntent(ManageIntent.Open(ManageSection.RESTORE_POINT)) })
@@ -401,6 +408,80 @@ fun LeftoversScreen(state: LeftoversState, onIntent: (LeftoversIntent) -> Unit, 
             }
             is LeftoversState.Done -> CheckLine(stringResource(R.string.leftovers_done), Modifier.padding(top = 20.dp, start = 4.dp))
             LeftoversState.Failed -> Lead(stringResource(R.string.leftovers_error), Modifier.padding(top = 12.dp))
+        }
+    }
+}
+
+// Post-update check + privacy audit: a report first; switching off is always an explicit tap.
+@Composable
+fun AuditScreen(state: AuditState, onIntent: (AuditIntent) -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
+    val report = state as? AuditState.Report
+    val bottom: (@Composable ColumnScope.() -> Unit)? = when {
+        state is AuditState.Failed -> ({ SecondaryButton(stringResource(R.string.audit_check_again), { onIntent(AuditIntent.CheckAgain) }) })
+        report != null && report.reEnabled.isNotEmpty() && !report.working -> ({
+            ActionColumn {
+                PrimaryButton(stringResource(R.string.audit_reapply), { onIntent(AuditIntent.Reapply) })
+                TertiaryButton(stringResource(R.string.audit_check_again), { onIntent(AuditIntent.CheckAgain) })
+            }
+        })
+        else -> null
+    }
+    ScreenScaffold(Glow.Tv, modifier, topBar = { CytTopBar(onBack = onBack) }, bottomBar = bottom) {
+        ScreenTitle(stringResource(R.string.audit_title), titleTop)
+        when (state) {
+            AuditState.Checking -> LiveLine(stringResource(R.string.audit_checking))
+            AuditState.Failed -> Lead(stringResource(R.string.audit_error), Modifier.padding(top = 12.dp))
+            is AuditState.Report -> {
+                if (state.working) LiveLine(stringResource(R.string.audit_working))
+                if (state.done) CheckLine(stringResource(R.string.audit_done), Modifier.padding(top = 16.dp, start = 4.dp))
+                if (state.failed) Lead(stringResource(R.string.audit_failed), Modifier.padding(top = 12.dp))
+                SectionLabel(stringResource(R.string.audit_changes_title))
+                when {
+                    state.changes.isEmpty() -> Lead(stringResource(R.string.audit_nothing_recorded), Modifier.padding(top = 8.dp))
+                    !state.hasChanges -> Lead(stringResource(R.string.audit_no_changes), Modifier.padding(top = 8.dp))
+                    else -> ListGroup(Modifier.padding(top = 8.dp)) {
+                        state.changes.filter { it.change != AuditChange.UNCHANGED }.forEachIndexed { i, row ->
+                            if (i > 0) ListDivider()
+                            val label = stringResource(when (row.change) {
+                                AuditChange.RE_ENABLED -> R.string.audit_re_enabled
+                                AuditChange.REMOVED -> R.string.audit_removed
+                                AuditChange.VERSION_CHANGED -> R.string.audit_version_changed
+                                AuditChange.PROTECTED -> R.string.audit_protected
+                                AuditChange.UNCHANGED -> R.string.audit_unchanged
+                            })
+                            ListRow(row.name, subtitle = listOfNotNull(label, row.detail?.takeIf { row.change == AuditChange.VERSION_CHANGED })
+                                .joinToString(" · "))
+                        }
+                    }
+                }
+                if (state.reEnabled.isNotEmpty()) Body(stringResource(R.string.audit_reapply_note), Modifier.padding(top = 12.dp))
+                SectionLabel(stringResource(R.string.audit_privacy_title))
+                Body(stringResource(R.string.audit_privacy_note), Modifier.padding(top = 4.dp))
+                if (state.privacy.isEmpty()) {
+                    Lead(stringResource(R.string.audit_privacy_empty), Modifier.padding(top = 12.dp))
+                } else {
+                    ListGroup(Modifier.padding(top = 12.dp)) {
+                        state.privacy.forEachIndexed { i, row ->
+                            if (i > 0) ListDivider()
+                            val kindLabels = mapOf(
+                                PrivacyKind.ACR to stringResource(R.string.audit_kind_acr),
+                                PrivacyKind.MICROPHONE to stringResource(R.string.audit_kind_microphone),
+                                PrivacyKind.CAMERA to stringResource(R.string.audit_kind_camera),
+                                PrivacyKind.LOCATION to stringResource(R.string.audit_kind_location),
+                            )
+                            val grantedLabel = stringResource(R.string.audit_granted)
+                            val kinds = row.kinds.sorted().joinToString(" · ") { kind ->
+                                if (kind in row.granted) "${kindLabels.getValue(kind)} ($grantedLabel)" else kindLabels.getValue(kind)
+                            }
+                            ListRow(row.name, subtitle = kinds,
+                                value = stringResource(if (row.enabled) R.string.audit_on else R.string.audit_off),
+                                trailing = if (row.canSwitchOff) ({ TertiaryButton(stringResource(R.string.audit_switch_off),
+                                    { onIntent(AuditIntent.SwitchOffPrivacy(row.pkg)) }, enabled = !state.working) }) else null)
+                        }
+                    }
+                }
+                Gap(24.dp)
+            }
         }
     }
 }

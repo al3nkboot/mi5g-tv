@@ -40,6 +40,7 @@ import tv.cleanyour.core.flows.HomeDecisions
 import tv.cleanyour.core.flows.HomePrefs
 import tv.cleanyour.core.flows.HomeScreenMachine
 import tv.cleanyour.core.flows.LeftoversMachine
+import tv.cleanyour.core.flows.PostUpdateAuditMachine
 import tv.cleanyour.core.flows.ManageDeps
 import tv.cleanyour.core.flows.ManageMachine
 import tv.cleanyour.core.flows.ModulesMachine
@@ -239,6 +240,7 @@ class AppGraph(context: Context, val appVersion: String = versionOf(context), va
     fun manage(scope: CoroutineScope, tvId: TvId?) = ManageMachine(manageDeps, scope, tvId)
     fun switchedOff(scope: CoroutineScope, tvId: TvId) = SwitchedOffMachine(manageDeps, scope, tvId)
     fun leftovers(scope: CoroutineScope, tvId: TvId, auto: Boolean = false) = LeftoversMachine(manageDeps, scope, tvId, auto)
+    fun audit(scope: CoroutineScope, tvId: TvId) = PostUpdateAuditMachine(manageDeps, scope, tvId)
     fun homeScreen(scope: CoroutineScope, tvId: TvId) = HomeScreenMachine(manageDeps, scope, tvId)
     fun modules(scope: CoroutineScope, tvId: TvId) = ModulesMachine(manageDeps, scope, tvId)
     fun restorePoint(scope: CoroutineScope, tvId: TvId, auto: Boolean = false) = RestorePointMachine(manageDeps, scope, tvId, auto)
