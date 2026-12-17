@@ -13,6 +13,7 @@ import tv.cleanyour.core.model.TvId
 import tv.cleanyour.core.ops.Denylist
 import tv.cleanyour.core.ops.ShellRenderer
 import tv.cleanyour.core.probe.TvShellRunner
+import tv.cleanyour.core.session.TvSession
 
 // 1.6 item 8: «تطبيقاتي» (installed by the user) and «المصنع» (factory/system) are separate lists.
 // M4 item 33: SUGGESTED lists what this TV's profile (picked by its model) says can go off.
@@ -47,6 +48,60 @@ sealed interface TvAppActionStatus {
     data class Working(val pkg: PackageName, val appName: String, val kind: TvAppActionKind) : TvAppActionStatus
     data class Done(val pkg: PackageName, val appName: String, val kind: TvAppActionKind) : TvAppActionStatus
     data class Failed(val pkg: PackageName, val appName: String, val kind: TvAppActionKind) : TvAppActionStatus
+    data class BatchWorking(val action: TvBatchAction, val currentName: String, val done: Int, val total: Int) : TvAppActionStatus
+    data class BatchFinished(val result: TvBatchResult) : TvAppActionStatus
+}
+
+/** Batch actions offered in multi-select. Enable is safe for every app; disable/uninstall are not. */
+enum class TvBatchAction { DISABLE, ENABLE, UNINSTALL }
+
+/**
+ * A checked set split for one batch action: what will run, what is protected and therefore
+ * excluded (TV-core/denylist, force-stop-protected and protected streaming apps, via
+ * [TvInstalledApp.canDisable]/[TvInstalledApp.canUninstall]), and what is already in the
+ * wanted state. The confirmation sheet shows all three lists before anything runs.
+ */
+data class TvBatchPlan(
+    val action: TvBatchAction,
+    val targets: List<TvInstalledApp> = emptyList(),
+    val protectedExcluded: List<TvInstalledApp> = emptyList(),
+    val alreadyInState: List<TvInstalledApp> = emptyList(),
+)
+
+/** Per-app outcome of a batch run; a partial success keeps every name, never just a count. */
+data class TvBatchResult(
+    val action: TvBatchAction,
+    val succeeded: List<TvInstalledApp> = emptyList(),
+    val failed: List<TvInstalledApp> = emptyList(),
+    val protectedExcluded: List<TvInstalledApp> = emptyList(),
+    val alreadyInState: List<TvInstalledApp> = emptyList(),
+)
+
+object TvBatch {
+    fun toggle(checked: Set<PackageName>, pkg: PackageName): Set<PackageName> =
+        if (pkg in checked) checked - pkg else checked + pkg
+
+    /** Pure partition of the checked apps, in list order, duplicates impossible (a set). */
+    fun plan(apps: List<TvInstalledApp>, checked: Set<PackageName>, action: TvBatchAction): TvBatchPlan {
+        val targets = mutableListOf<TvInstalledApp>()
+        val protected = mutableListOf<TvInstalledApp>()
+        val already = mutableListOf<TvInstalledApp>()
+        for (app in apps) {
+            if (app.pkg !in checked) continue
+            when (action) {
+                TvBatchAction.DISABLE -> when {
+                    !app.canDisable -> protected += app
+                    !app.enabled -> already += app
+                    else -> targets += app
+                }
+                // Enabling (incl. install-existing) can only bring an app back, so protected
+                // apps are allowed here; only already-enabled ones are skipped.
+                TvBatchAction.ENABLE -> if (app.enabled) already += app else targets += app
+                TvBatchAction.UNINSTALL -> if (app.canUninstall) targets += app else protected += app
+            }
+        }
+        return TvBatchPlan(action, targets, protected, already)
+    }
 }
 
 data class TvAppManagerState(
@@ -63,7 +118,15 @@ data class TvAppManagerState(
     val actionStatus: TvAppActionStatus = TvAppActionStatus.Idle,
     val profileName: String? = null,
     val suggested: Set<PackageName> = emptySet(),
+    // Multi-select batch mode: checked packages plus the action awaiting confirmation.
+    val selectionMode: Boolean = false,
+    val checked: Set<PackageName> = emptySet(),
+    val pendingBatch: TvBatchAction? = null,
 ) {
+    val batchBusy: Boolean get() = actionStatus is TvAppActionStatus.Working || actionStatus is TvAppActionStatus.BatchWorking
+    fun batchPlan(action: TvBatchAction): TvBatchPlan = TvBatch.plan(apps, checked, action)
+    val pendingPlan: TvBatchPlan? get() = pendingBatch?.let { batchPlan(it) }
+
     val filteredApps: List<TvInstalledApp>
         get() = apps.filter { app ->
             (if (filter == TvAppFilter.SUGGESTED) app.pkg in suggested && app.enabled else app.system == (filter == TvAppFilter.SYSTEM)) &&
@@ -91,6 +154,13 @@ sealed interface TvAppManagerIntent {
     data class UpdateUninstallWord(val word: String) : TvAppManagerIntent
     data class UninstallApp(val pkg: PackageName) : TvAppManagerIntent
     data class PullApk(val pkg: PackageName) : TvAppManagerIntent
+    data class SetSelectionMode(val on: Boolean) : TvAppManagerIntent
+    data class ToggleChecked(val pkg: PackageName) : TvAppManagerIntent
+    data object SelectAllVisible : TvAppManagerIntent
+    data object ClearChecked : TvAppManagerIntent
+    data class AskBatch(val action: TvBatchAction) : TvAppManagerIntent
+    data object CancelBatch : TvAppManagerIntent
+    data object ConfirmBatch : TvAppManagerIntent
 }
 
 class TvAppManagerMachine(
@@ -103,6 +173,8 @@ class TvAppManagerMachine(
     private data class AppsLoaded(val apps: List<TvInstalledApp>, val hasRestorePoint: Boolean = false)
     private data class ProfileLoaded(val name: String?, val suggested: Set<PackageName>)
     private data object LoadingStarted
+    private data class BatchProgress(val status: TvAppActionStatus.BatchWorking)
+    private data class BatchDone(val result: TvBatchResult)
     private data class ActionUpdate(
         val status: TvAppActionStatus,
         val removedPkg: PackageName? = null,
@@ -137,6 +209,7 @@ class TvAppManagerMachine(
                 apps = event.apps,
                 selectedApp = updatedSelected,
                 hasRestorePoint = event.hasRestorePoint,
+                checked = state.checked.filterTo(mutableSetOf()) { pkg -> event.apps.any { it.pkg == pkg } },
             )
         }
         is TvAppManagerIntent.UpdateSearch -> state.copy(searchQuery = event.query.take(120))
@@ -153,6 +226,44 @@ class TvAppManagerMachine(
         TvAppManagerIntent.AskUninstall -> state.copy(confirmingUninstall = true, uninstallWord = "")
         TvAppManagerIntent.CancelUninstall -> state.copy(confirmingUninstall = false, uninstallWord = "")
         is TvAppManagerIntent.UpdateUninstallWord -> state.copy(uninstallWord = event.word.take(20))
+        is TvAppManagerIntent.SetSelectionMode -> if (state.batchBusy) state else if (event.on) {
+            state.copy(selectionMode = true, selectedApp = null, confirmingUninstall = false)
+        } else {
+            state.copy(selectionMode = false, checked = emptySet(), pendingBatch = null, uninstallWord = "")
+        }
+        is TvAppManagerIntent.ToggleChecked -> if (!state.selectionMode || state.batchBusy || state.apps.none { it.pkg == event.pkg }) state
+            else state.copy(checked = TvBatch.toggle(state.checked, event.pkg))
+        TvAppManagerIntent.SelectAllVisible -> if (!state.selectionMode || state.batchBusy) state
+            else state.copy(checked = state.checked + state.filteredApps.map { it.pkg })
+        TvAppManagerIntent.ClearChecked -> if (state.batchBusy) state else state.copy(checked = emptySet(), pendingBatch = null)
+        is TvAppManagerIntent.AskBatch -> {
+            val plan = state.batchPlan(event.action)
+            if (state.batchBusy || (plan.targets.isEmpty() && plan.protectedExcluded.isEmpty() && plan.alreadyInState.isEmpty())) state
+            else state.copy(pendingBatch = event.action, uninstallWord = "")
+        }
+        TvAppManagerIntent.CancelBatch -> if (state.batchBusy) state else state.copy(pendingBatch = null, uninstallWord = "")
+        is BatchProgress -> state.copy(actionStatus = event.status, pendingBatch = null)
+        is BatchDone -> {
+            val r = event.result
+            var nextApps = state.apps
+            if (r.action == TvBatchAction.UNINSTALL) {
+                val gone = r.succeeded.mapTo(mutableSetOf()) { it.pkg }
+                nextApps = nextApps.filterNot { it.pkg in gone }
+            } else {
+                val newEnabled = r.action == TvBatchAction.ENABLE
+                val donePkgs = r.succeeded.mapTo(mutableSetOf()) { it.pkg }
+                nextApps = nextApps.map { if (it.pkg in donePkgs) it.copy(enabled = newEnabled) else it }
+            }
+            state.copy(
+                apps = nextApps,
+                // Failed apps stay checked for a retry; succeeded/protected/skipped are cleared.
+                checked = r.failed.mapTo(mutableSetOf()) { it.pkg },
+                selectionMode = r.failed.isNotEmpty(),
+                pendingBatch = null,
+                uninstallWord = "",
+                actionStatus = TvAppActionStatus.BatchFinished(r),
+            )
+        }
         is ActionUpdate -> {
             var nextApps = if (event.removedPkg != null) state.apps.filterNot { it.pkg == event.removedPkg } else state.apps
             if (event.toggledPkg != null) {
@@ -176,7 +287,7 @@ class TvAppManagerMachine(
     }
 
     override fun handle(event: Any, before: TvAppManagerState, after: TvAppManagerState) {
-        val busy = before.actionStatus is TvAppActionStatus.Working
+        val busy = before.batchBusy
         when (event) {
             TvAppManagerIntent.Refresh -> scope.launch {
                 send(LoadingStarted)
@@ -190,6 +301,12 @@ class TvAppManagerMachine(
             is TvAppManagerIntent.ClearAppData -> if (!busy) scope.launch { clearAppData(event.pkg) }
             is TvAppManagerIntent.UninstallApp -> if (!busy && before.uninstallUnlocked) scope.launch { uninstallApp(event.pkg) }
             is TvAppManagerIntent.PullApk -> if (!busy) scope.launch { pullApk(event.pkg) }
+            TvAppManagerIntent.ConfirmBatch -> {
+                val plan = before.pendingPlan
+                // Batch uninstall keeps the single-app gate: restore point + typed word.
+                val unlocked = plan?.action != TvBatchAction.UNINSTALL || before.uninstallUnlocked
+                if (!busy && plan != null && plan.targets.isNotEmpty() && unlocked) scope.launch { runBatch(plan) }
+            }
             else -> {}
         }
     }
@@ -361,22 +478,56 @@ class TvAppManagerMachine(
         }
     }
 
+    // One-app shell steps, shared by the single actions and the batch runner. Each returns
+    // success only; the caller owns status/haptics. Line builders throw for protected
+    // packages (denylist/force-stop), and canDisable/canUninstall add protected streaming.
+    private suspend fun disableOne(session: TvSession, app: TvInstalledApp): Boolean {
+        if (!app.canDisable) return false
+        val line = runCatching { ShellRenderer.disableUserPackageLine(app.pkg) }.getOrNull() ?: return false
+        val res = attempt { TvShellRunner.run(session, line) }.getOrNull()
+        val out = (res?.stdout.orEmpty() + "\n" + res?.stderr.orEmpty())
+        return res != null && res.exit == 0 && "disabled" in out.lowercase()
+    }
+
+    private suspend fun enableOne(session: TvSession, app: TvInstalledApp): Boolean {
+        val lines = runCatching { ShellRenderer.enableUserPackageLines(app.pkg) }.getOrNull() ?: return false
+        var ok = false
+        for (l in lines) {
+            val r = attempt { TvShellRunner.run(session, l) }.getOrNull()
+            if (r != null && r.exit == 0) ok = true
+        }
+        return ok
+    }
+
+    private suspend fun uninstallOne(session: TvSession, app: TvInstalledApp): Boolean {
+        if (!app.canUninstall || ProtectedStreaming.isProtected(app.pkg)) return false
+        val stdLine = runCatching { ShellRenderer.uninstallUserPackageLine(app.pkg) }.getOrNull() ?: return false
+        val keepLine = runCatching { ShellRenderer.uninstallKeepDataUserPackageLine(app.pkg) }.getOrNull() ?: return false
+        // Try standard --user 0 uninstall first; for preloaded system apps fallback to -k --user 0
+        val primaryLine = if (app.system) keepLine else stdLine
+        val fallbackLine = if (app.system) stdLine else keepLine
+        var res = attempt { TvShellRunner.run(session, primaryLine) }.getOrNull()
+        var out = (res?.stdout.orEmpty() + "\n" + res?.stderr.orEmpty())
+        if (res == null || res.exit != 0 || "Success" !in out) {
+            res = attempt { TvShellRunner.run(session, fallbackLine) }.getOrNull()
+            out = (res?.stdout.orEmpty() + "\n" + res?.stderr.orEmpty())
+        }
+        return res != null && res.exit == 0 && "Success" in out
+    }
+
+    private fun appOf(pkg: PackageName): TvInstalledApp =
+        state.value.apps.firstOrNull { it.pkg == pkg }
+            ?: TvInstalledApp(pkg = pkg, name = appNameOf(pkg), system = false)
+
     private suspend fun disableApp(pkg: PackageName) {
         val name = appNameOf(pkg)
-        val line = runCatching { ShellRenderer.disableUserPackageLine(pkg) }.getOrNull()
-        if (line == null) {
+        if (runCatching { ShellRenderer.disableUserPackageLine(pkg) }.isFailure) {
             send(ActionUpdate(TvAppActionStatus.Failed(pkg, name, TvAppActionKind.DISABLE_APP)))
             return
         }
         send(ActionUpdate(TvAppActionStatus.Working(pkg, name, TvAppActionKind.DISABLE_APP)))
         val session = (d.access.session(tvId) as? AccessResult.Ok)?.session
-        if (session == null) {
-            send(ActionUpdate(TvAppActionStatus.Failed(pkg, name, TvAppActionKind.DISABLE_APP)))
-            return
-        }
-        val res = attempt { TvShellRunner.run(session, line) }.getOrNull()
-        val out = (res?.stdout.orEmpty() + "\n" + res?.stderr.orEmpty())
-        if (res != null && res.exit == 0 && "disabled" in out.lowercase()) {
+        if (session != null && disableOne(session, appOf(pkg))) {
             send(ActionUpdate(TvAppActionStatus.Done(pkg, name, TvAppActionKind.DISABLE_APP), toggledPkg = pkg to false))
             effect(ManageEffect.HapticDouble)
         } else {
@@ -386,23 +537,13 @@ class TvAppManagerMachine(
 
     private suspend fun enableApp(pkg: PackageName) {
         val name = appNameOf(pkg)
-        val lines = runCatching { ShellRenderer.enableUserPackageLines(pkg) }.getOrNull()
-        if (lines == null) {
+        if (runCatching { ShellRenderer.enableUserPackageLines(pkg) }.isFailure) {
             send(ActionUpdate(TvAppActionStatus.Failed(pkg, name, TvAppActionKind.ENABLE_APP)))
             return
         }
         send(ActionUpdate(TvAppActionStatus.Working(pkg, name, TvAppActionKind.ENABLE_APP)))
         val session = (d.access.session(tvId) as? AccessResult.Ok)?.session
-        if (session == null) {
-            send(ActionUpdate(TvAppActionStatus.Failed(pkg, name, TvAppActionKind.ENABLE_APP)))
-            return
-        }
-        var ok = false
-        for (l in lines) {
-            val r = attempt { TvShellRunner.run(session, l) }.getOrNull()
-            if (r != null && r.exit == 0) ok = true
-        }
-        if (ok) {
+        if (session != null && enableOne(session, appOf(pkg))) {
             send(ActionUpdate(TvAppActionStatus.Done(pkg, name, TvAppActionKind.ENABLE_APP), toggledPkg = pkg to true))
             effect(ManageEffect.HapticDouble)
         } else {
@@ -434,39 +575,50 @@ class TvAppManagerMachine(
     }
 
     private suspend fun uninstallApp(pkg: PackageName) {
-        val app = state.value.apps.firstOrNull { it.pkg == pkg }
-        val name = app?.name ?: d.nameOf(pkg)
-        if ((app != null && !app.canUninstall) || ProtectedStreaming.isProtected(pkg)) {
-            send(ActionUpdate(TvAppActionStatus.Failed(pkg, name, TvAppActionKind.UNINSTALL)))
-            return
-        }
-        val stdLine = runCatching { ShellRenderer.uninstallUserPackageLine(pkg) }.getOrNull()
-        val keepLine = runCatching { ShellRenderer.uninstallKeepDataUserPackageLine(pkg) }.getOrNull()
-        if (stdLine == null || keepLine == null) {
+        val app = appOf(pkg)
+        val name = app.name
+        if (!app.canUninstall || ProtectedStreaming.isProtected(pkg)) {
             send(ActionUpdate(TvAppActionStatus.Failed(pkg, name, TvAppActionKind.UNINSTALL)))
             return
         }
         send(ActionUpdate(TvAppActionStatus.Working(pkg, name, TvAppActionKind.UNINSTALL)))
         val session = (d.access.session(tvId) as? AccessResult.Ok)?.session
-        if (session == null) {
-            send(ActionUpdate(TvAppActionStatus.Failed(pkg, name, TvAppActionKind.UNINSTALL)))
-            return
-        }
-        // Try standard --user 0 uninstall first; for preloaded system apps fallback to -k --user 0
-        val primaryLine = if (app?.system == true) keepLine else stdLine
-        val fallbackLine = if (app?.system == true) stdLine else keepLine
-        var res = attempt { TvShellRunner.run(session, primaryLine) }.getOrNull()
-        var out = (res?.stdout.orEmpty() + "\n" + res?.stderr.orEmpty())
-        if (res == null || res.exit != 0 || "Success" !in out) {
-            res = attempt { TvShellRunner.run(session, fallbackLine) }.getOrNull()
-            out = (res?.stdout.orEmpty() + "\n" + res?.stderr.orEmpty())
-        }
-        if (res != null && res.exit == 0 && "Success" in out) {
+        if (session != null && uninstallOne(session, app)) {
             send(ActionUpdate(TvAppActionStatus.Done(pkg, name, TvAppActionKind.UNINSTALL), removedPkg = pkg, closeSheet = true))
             effect(ManageEffect.HapticDouble)
         } else {
             send(ActionUpdate(TvAppActionStatus.Failed(pkg, name, TvAppActionKind.UNINSTALL)))
         }
+    }
+
+    /**
+     * Sequential batch run over the confirmed plan. Every target is re-checked against the
+     * live state right before its shell line, so a protected app can never slip in through a
+     * stale checked set; one failure never stops the rest, and the result names both sides.
+     */
+    private suspend fun runBatch(plan: TvBatchPlan) {
+        val total = plan.targets.size
+        send(BatchProgress(TvAppActionStatus.BatchWorking(plan.action, "", 0, total)))
+        val session = (d.access.session(tvId) as? AccessResult.Ok)?.session
+        val succeeded = mutableListOf<TvInstalledApp>()
+        val failed = mutableListOf<TvInstalledApp>()
+        plan.targets.forEachIndexed { i, planned ->
+            send(BatchProgress(TvAppActionStatus.BatchWorking(plan.action, planned.name, i, total)))
+            val live = state.value.apps.firstOrNull { it.pkg == planned.pkg }
+            val stillEligible = live != null && when (plan.action) {
+                TvBatchAction.DISABLE -> live.canDisable && live.enabled
+                TvBatchAction.ENABLE -> !live.enabled
+                TvBatchAction.UNINSTALL -> live.canUninstall
+            }
+            val ok = session != null && live != null && stillEligible && when (plan.action) {
+                TvBatchAction.DISABLE -> disableOne(session, live)
+                TvBatchAction.ENABLE -> enableOne(session, live)
+                TvBatchAction.UNINSTALL -> uninstallOne(session, live)
+            }
+            if (ok) succeeded += planned else failed += planned
+        }
+        send(BatchDone(TvBatchResult(plan.action, succeeded, failed, plan.protectedExcluded, plan.alreadyInState)))
+        if (succeeded.isNotEmpty()) effect(ManageEffect.HapticDouble)
     }
 
     private suspend fun pullApk(pkg: PackageName) {
