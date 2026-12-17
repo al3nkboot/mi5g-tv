@@ -452,6 +452,12 @@ class ShellRenderer(private val watchdogVariant: WatchdogVariant = WatchdogVaria
         fun listDisabledPackagesLine(): ShellLine =
             ShellLine(ShellTokens.line(listOf(PM, "list", "packages", "-d")))
 
+        // Privacy audit (read-only): one package's dump, for its granted runtime permissions.
+        fun packageDumpLine(pkg: PackageName): ShellLine {
+            require(PACKAGE_RE.matches(pkg.value) && pkg.value != Denylist.FRAMEWORK) { "invalid package ${pkg.value}" }
+            return ShellLine(ShellTokens.line(listOf(DUMPSYS, "package", pkg.value)))
+        }
+
         fun getWindowAnimationScaleLine(): ShellLine =
             ShellLine(ShellTokens.line(listOf(SETTINGS, "get", "global", "window_animation_scale")))
 

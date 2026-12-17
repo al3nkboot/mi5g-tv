@@ -72,6 +72,7 @@ import tv.cleanyour.feature.connect.isConnectState
 import tv.cleanyour.feature.launcher.HomeScreen
 import tv.cleanyour.feature.manage.AppSettingsScreen
 import tv.cleanyour.feature.manage.DebugStepSheet
+import tv.cleanyour.feature.manage.AuditScreen
 import tv.cleanyour.feature.manage.LeftoversScreen
 import tv.cleanyour.feature.manage.ManageScreen
 import tv.cleanyour.feature.manage.OpenWriteSheet
@@ -96,6 +97,7 @@ import tv.cleanyour.ui.design.theme.LocalCardScale
     @Serializable data class Manage(val tvId: String? = null) : Dest
     @Serializable data class SwitchedOff(val tvId: String) : Dest
     @Serializable data class Leftovers(val tvId: String, val auto: Boolean = false) : Dest
+    @Serializable data class Audit(val tvId: String) : Dest
     @Serializable data class Home(val tvId: String) : Dest
     @Serializable data class Modules(val tvId: String) : Dest
     @Serializable data class Restore(val tvId: String, val auto: Boolean = false) : Dest
@@ -133,6 +135,7 @@ internal fun applyRoute(stack: MutableList<NavKey>, route: String, noTvs: Boolea
         "home" -> if (id != null) Dest.Home(id) else null
         "switchedoff" -> id?.let { Dest.SwitchedOff(it) }
         "leftovers" -> id?.let { Dest.Leftovers(it) }
+        "audit" -> id?.let { Dest.Audit(it) }
         "restore" -> id?.let { Dest.Restore(it) }
         "fullrestore" -> id?.let { Dest.Restore(it, auto = true) }
         "resetup" -> id?.let { Dest.Leftovers(it, auto = true) }
@@ -318,6 +321,12 @@ fun AppRoot(graph: AppGraph, start: Dest, onExit: () -> Unit) {
                     val state by m.state.collectAsStateWithLifecycle()
                     LaunchedEffect(m) { m.effects.collect { onManageEffect(it) } }
                     LeftoversScreen(state, m::dispatch, onBack = { go("back") })
+                }
+                entry<Dest.Audit> { key ->
+                    val m = rememberMachine("audit:${key.tvId}") { graph.audit(it, TvId(key.tvId)) }
+                    val state by m.state.collectAsStateWithLifecycle()
+                    LaunchedEffect(m) { m.effects.collect { onManageEffect(it) } }
+                    AuditScreen(state, m::dispatch, onBack = { go("back") })
                 }
                 entry<Dest.Home> { key ->
                     val m = rememberMachine("home:${key.tvId}") { graph.homeScreen(it, TvId(key.tvId)) }

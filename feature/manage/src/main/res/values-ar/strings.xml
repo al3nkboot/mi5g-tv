@@ -100,6 +100,38 @@
     <string name="leftovers_error">تعذّر الفحص الآن. هل ما زال التلفاز قيد التشغيل؟</string>
     <string name="leftovers_notice">{count, plural, one {عاد عنصر واحد (#) للعمل على التلفاز.} two {عاد عنصران (#) للعمل على التلفاز.} few {عادت # عناصر للعمل على التلفاز.} many {عاد # عنصرًا للعمل على التلفاز.} other {عاد # عنصر للعمل على التلفاز.}}</string>
     <string name="leftovers_notice_action">فحص</string>
+    <!-- Post-update check + privacy audit -->
+    <string name="manage_row_audit">فحص ما بعد التحديث والخصوصية</string>
+    <string name="manage_row_audit_sub">ما غيّره التحديث، وما يمكنه المشاهدة أو الاستماع</string>
+    <string name="audit_title">فحص ما بعد التحديث والخصوصية</string>
+    <string name="audit_checking">جارٍ فحص التلفاز...</string>
+    <string name="audit_error">تعذّر الفحص الآن. هل ما زال التلفاز قيد التشغيل؟</string>
+    <string name="audit_check_again">إعادة الفحص</string>
+    <string name="audit_changes_title">منذ أن أوقفت هذه العناصر</string>
+    <string name="audit_no_changes">لا تغييرات. كل شيء ما زال كما تركته.</string>
+    <string name="audit_nothing_recorded">لم يوقف هذا التطبيق شيئًا بعد، فلا شيء للمقارنة.</string>
+    <string name="audit_re_enabled">عاد للعمل بعد التحديث</string>
+    <string name="audit_removed">حُذف من التلفاز</string>
+    <string name="audit_version_changed">تحدّث وما زال موقوفًا</string>
+    <string name="audit_unchanged">ما زال موقوفًا</string>
+    <string name="audit_protected">عاد للعمل ويُبقى عليه للأمان</string>
+    <string name="audit_reapply">إيقاف ما عاد مجددًا</string>
+    <string name="audit_reapply_note">لا يتغير شيء حتى تنقر. تُحفظ نقطة استعادة أولًا.</string>
+    <string name="audit_working">جارٍ العمل...</string>
+    <string name="audit_done">تم. التقرير أعلاه جديد من التلفاز.</string>
+    <string name="audit_failed">لم يكتمل ذلك. لم يتغير شيء بصمت؛ أعد الفحص.</string>
+    <string name="audit_privacy_title">الخصوصية: المشاهدة والاستماع</string>
+    <string name="audit_privacy_empty">لم يُعثر على ما يتعرف على المحتوى أو يستخدم الميكروفون أو الكاميرا أو الموقع.</string>
+    <string name="audit_privacy_note">عرض فقط. لا يُوقف شيء إلا إذا نقرت إيقاف في أحد الصفوف.</string>
+    <string name="audit_kind_acr">التعرف على المحتوى</string>
+    <string name="audit_kind_microphone">الميكروفون</string>
+    <string name="audit_kind_camera">الكاميرا</string>
+    <string name="audit_kind_location">الموقع</string>
+    <string name="audit_granted">إذن ممنوح</string>
+    <string name="audit_on">مفعّل</string>
+    <string name="audit_off">موقوف</string>
+    <string name="audit_switch_off">إيقاف</string>
+
 
     <!-- M7 TV settings -->
     <string name="tvsettings_title">إعدادات التلفاز</string>

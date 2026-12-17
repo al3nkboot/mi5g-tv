@@ -104,6 +104,38 @@
     <string name="leftovers_error">We couldn\'t check just now. Is the TV still on?</string>
     <string name="leftovers_notice">{count, plural, one {# thing came back on the TV.} other {# things came back on the TV.}}</string>
     <string name="leftovers_notice_action">Check</string>
+    <!-- Post-update check + privacy audit -->
+    <string name="manage_row_audit">Post-update and privacy check</string>
+    <string name="manage_row_audit_sub">What an update changed, and what can watch or listen</string>
+    <string name="audit_title">Post-update and privacy check</string>
+    <string name="audit_checking">Checking the TV...</string>
+    <string name="audit_error">We couldn\'t check just now. Is the TV still on?</string>
+    <string name="audit_check_again">Check again</string>
+    <string name="audit_changes_title">Since you switched things off</string>
+    <string name="audit_no_changes">No changes. Everything is still as you left it.</string>
+    <string name="audit_nothing_recorded">Nothing was switched off by this app yet, so there is nothing to compare.</string>
+    <string name="audit_re_enabled">Back on after an update</string>
+    <string name="audit_removed">Removed from the TV</string>
+    <string name="audit_version_changed">Updated, still off</string>
+    <string name="audit_unchanged">Still off</string>
+    <string name="audit_protected">Back on, kept on for safety</string>
+    <string name="audit_reapply">Switch the returned ones off again</string>
+    <string name="audit_reapply_note">Nothing changes until you tap. A restore point is saved first.</string>
+    <string name="audit_working">Working...</string>
+    <string name="audit_done">Done. The report above is fresh from the TV.</string>
+    <string name="audit_failed">That didn\'t finish. Nothing was changed silently; check again.</string>
+    <string name="audit_privacy_title">Privacy: watch and listen</string>
+    <string name="audit_privacy_empty">Nothing found that recognises content or can use the microphone, camera or location.</string>
+    <string name="audit_privacy_note">Listed only. Nothing is switched off unless you tap Switch off on a row.</string>
+    <string name="audit_kind_acr">Content recognition</string>
+    <string name="audit_kind_microphone">Microphone</string>
+    <string name="audit_kind_camera">Camera</string>
+    <string name="audit_kind_location">Location</string>
+    <string name="audit_granted">permission granted</string>
+    <string name="audit_on">On</string>
+    <string name="audit_off">Off</string>
+    <string name="audit_switch_off">Switch off</string>
+
 
     <!-- M7 TV settings -->
     <string name="tvsettings_title">TV settings</string>
