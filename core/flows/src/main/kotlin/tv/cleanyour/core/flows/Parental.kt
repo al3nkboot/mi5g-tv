@@ -1,5 +1,6 @@
 package tv.cleanyour.core.flows
 
+import java.util.Locale
 import tv.cleanyour.core.model.PackageName
 import tv.cleanyour.core.spec.LauncherConfigDoc
 
@@ -21,7 +22,7 @@ data class ParentalWindow(val days: Set<Int>, val startMinute: Int, val endMinut
     // The config.json grammar (ParentalControl.parseWindow): "*" for every day, else the day
     // digits in order, then HH:MM-HH:MM.
     fun encode(): String {
-        fun time(m: Int) = "%02d:%02d".format(m / 60, m % 60)
+        fun time(m: Int) = String.format(Locale.US, "%02d:%02d", m / 60, m % 60)
         val d = if (days.size == 7) "*" else days.sorted().joinToString("")
         return "$d:${time(startMinute)}-${time(endMinute)}"
     }

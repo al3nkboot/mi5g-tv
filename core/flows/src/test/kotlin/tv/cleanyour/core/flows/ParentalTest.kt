@@ -1,5 +1,6 @@
 package tv.cleanyour.core.flows
 
+import java.util.Locale
 import kotlinx.coroutines.test.runTest
 import tv.cleanyour.core.model.PackageName
 import tv.cleanyour.core.model.TvId
@@ -28,6 +29,16 @@ class ParentalTest {
         // Every day picked in the sheet is "*", and unsorted days come back in order.
         assertEquals("*:09:00-10:00", ParentalWindow(setOf(7, 1, 2, 3, 4, 5, 6), 540, 600).encode())
         assertEquals("135:09:00-10:00", ParentalWindow(setOf(5, 1, 3), 540, 600).encode())
+    }
+
+    @Test fun encodeUsesAsciiDigitsUnderArabicLocale() {
+        val previous = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale("ar"))
+            assertEquals("12345:16:00-18:30", ParentalWindow(setOf(1, 2, 3, 4, 5), 16 * 60, 18 * 60 + 30).encode())
+        } finally {
+            Locale.setDefault(previous)
+        }
     }
 
     @Test fun windowsTheLauncherWouldSkipDoNotParse() {

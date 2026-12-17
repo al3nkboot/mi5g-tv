@@ -9,6 +9,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import tv.cleanyour.core.model.TvId
 import tv.cleanyour.core.ops.ShellTokens
+import tv.cleanyour.core.session.ExecResult
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RemoteMachineTest {
@@ -134,5 +135,21 @@ class RemoteMachineTest {
         machine.dispatch(RemoteIntent.OpenTvAllApps)
         runCurrent()
         assertEquals(listOf("am", "start", "-n", "com.gathin.tvhome/.AllAppsActivity"), ShellTokens.tokenize(h.session.execLines.last()))
+    }
+
+    @Test fun failedClipboardBroadcastKeepsTextAndDoesNotPaste() = runTest {
+        val h = Harness()
+        val tv = h.knownTv()
+        h.session.recording.on("dumpsys package com.midroid.mi5gtv.prayer", "Package [com.midroid.mi5gtv.prayer] versionCode=9\n")
+        h.session.recording.on(Regex("am broadcast -a com\\.midroid\\.mi5gtv\\.prayer\\.CLIP .*")) {
+            ExecResult(1, "Broadcast failed\n", "", false, 1)
+        }
+        val machine = RemoteMachine(h.manageDeps(), backgroundScope, tv.id, InMemoryRemoteFavoritesStore())
+        runCurrent()
+        machine.dispatch(RemoteIntent.UpdateText("مرحبا"))
+        machine.dispatch(RemoteIntent.SendText)
+        runCurrent()
+        assertTrue(h.session.execLines.none { ShellTokens.tokenize(it) == listOf("input", "keyevent", "279") })
+        assertEquals("مرحبا", machine.state.value.textInput)
     }
 }

@@ -101,7 +101,9 @@ class RemoteMachine(private val d: ManageDeps, scope: CoroutineScope, private va
                     send(WarningUpdate(true)); return@launch
                 }
                 send(WarningUpdate(false))
-                plan.lines.forEach { send(it) }
+                for (line in plan.lines) {
+                    if (!send(line)) return@launch
+                }
                 send(TextSent)
             }
             RemoteIntent.Reconnect -> probe()
@@ -186,7 +188,15 @@ class RemoteMachine(private val d: ManageDeps, scope: CoroutineScope, private va
         }
     }
     private fun key(button: RemoteButton) { effect(ManageEffect.HapticLight); scopeRef.launch { accessRun { TvShellRunner.run(it, ShellRenderer.keyEventLine(keyFor(button))) } } }
-    private suspend fun send(line: tv.cleanyour.core.model.ShellLine) { accessRun { TvShellRunner.run(it, line) } }
+    private suspend fun send(line: tv.cleanyour.core.model.ShellLine): Boolean {
+        var ok = false
+        accessRun {
+            val r = TvShellRunner.run(it, line)
+            if (r.exit != 0) error("shell exit ${r.exit}")
+            ok = true
+        }
+        return ok
+    }
     private suspend fun prayerModuleInstalled(): Boolean {
         var ready = false
         accessRun { session ->
