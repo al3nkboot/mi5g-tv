@@ -10,7 +10,8 @@ import org.robolectric.annotation.Config
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 
-// W8 definition of done: one exported component, the permissions exactly D16, no backup.
+// W8 definition of done: one exported activity plus the remote widget's update receiver,
+// the permissions exactly D16, no backup.
 // Robolectric reads the merged manifest, so library additions are covered too.
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = android.app.Application::class)
@@ -32,12 +33,14 @@ class ManifestTest {
         )
     }
 
-    @Test fun exactlyOneExportedComponentAndItIsTheLauncherActivity() {
+    @Test fun exactlyOneExportedActivityPlusTheRemoteWidgetReceiver() {
         val exported = info.activities.orEmpty().filter { it.exported }.map { it.name } +
             info.services.orEmpty().filter { it.exported }.map { it.name } +
             info.receivers.orEmpty().filter { it.exported }.map { it.name } +
             info.providers.orEmpty().filter { it.exported }.map { it.name }
-        assertEquals(listOf("tv.cleanyour.app.MainActivity"), exported)
+        // The widget receiver is exported only so the system widget host can request updates;
+        // it reads nothing and only rebuilds its tap target (RemoteWidgetProvider).
+        assertEquals(listOf("tv.cleanyour.app.MainActivity", "tv.cleanyour.app.RemoteWidgetProvider"), exported)
         val main = info.activities!!.single { it.name == "tv.cleanyour.app.MainActivity" }
         assertEquals("", main.taskAffinity.orEmpty())
     }

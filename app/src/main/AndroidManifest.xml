@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- W8. SECURITY 4.2 and 4.5, D16 to D18, D35. Exactly one exported component (the launcher
-     activity); the permissions are exactly D16's; no backup of any kind; cleartext off with the
-     network security config of SECURITY 4.4. Library components that would add a second exported
+<!-- W8. SECURITY 4.2 and 4.5, D16 to D18, D35. Exactly one exported activity (the launcher
+     activity) plus the remote widget's update receiver, which only rebuilds its tap target;
+     the permissions are exactly D16's; no backup of any kind; cleartext off with the
+     network security config of SECURITY 4.4. Library components that would add another exported
      component or a permission outside D16 are removed here. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
@@ -71,7 +72,25 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="mi5gtv" android:host="connect" />
             </intent-filter>
+            <!-- Home-screen remote shortcut (long-press / pinned); see RemoteEntry. -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity>
+
+        <!-- Home-screen remote widget: exported so the widget host can request updates;
+             it reads nothing and only sets the tap target to MainActivity (RemoteEntry). -->
+        <receiver
+            android:name=".RemoteWidgetProvider"
+            android:exported="true"
+            android:label="@string/app_remote_widget_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_remote_info" />
+        </receiver>
 
         <service
             android:name="tv.cleanyour.android.work.OperationService"

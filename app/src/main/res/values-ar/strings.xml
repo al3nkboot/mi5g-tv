@@ -12,4 +12,10 @@
     <string name="app_connect_link_body">{name} على العنوان {ip}. سيطلب منك التلفاز السماح لهذا الجوال.</string>
     <string name="app_connect_link_yes">اتصال</string>
     <string name="app_connect_link_no">ليس الآن</string>
+    <!-- اختصار الريموت وويدجت الشاشة الرئيسية -->
+    <string name="app_remote_shortcut_short">ريموت التلفاز</string>
+    <string name="app_remote_shortcut_long">فتح ريموت التلفاز</string>
+    <string name="app_remote_widget_title">ريموت التلفاز</string>
+    <string name="app_remote_widget_sub">اضغط للفتح</string>
+    <string name="app_remote_widget_description">يفتح ريموت آخر تلفاز استخدمته بلمسة واحدة.</string>
 </resources>
