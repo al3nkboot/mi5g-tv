@@ -23,6 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.ui.draw.clip
@@ -90,6 +91,8 @@ import tv.cleanyour.core.flows.TvAppActionStatus
 import tv.cleanyour.core.flows.TvAppFilter
 import tv.cleanyour.core.flows.TvAppManagerIntent
 import tv.cleanyour.core.flows.TvAppManagerState
+import tv.cleanyour.core.flows.TvBatchAction
+import tv.cleanyour.core.flows.TvBatchPlan
 import tv.cleanyour.core.flows.TvInstalledApp
 import tv.cleanyour.core.flows.TvSettingsState
 import tv.cleanyour.core.flows.TvToolsIntent
@@ -1632,6 +1635,67 @@ fun TvAppManagerScreen(
             TvAppFilter.SUGGESTED -> R.string.tvapps_suggested_hint
         }), Modifier.padding(top = 10.dp, start = 4.dp, end = 4.dp))
 
+        // Batch multi-select: tick several apps, one confirmed action for all of them.
+        Row(
+            Modifier.fillMaxWidth().padding(top = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            RemoteActionKey(
+                text = stringResource(if (state.selectionMode) R.string.tvapps_batch_done_selecting else R.string.tvapps_batch_select),
+                onClick = { onIntent(TvAppManagerIntent.SetSelectionMode(!state.selectionMode)) },
+                modifier = Modifier.weight(1f),
+                enabled = !state.batchBusy,
+                accented = state.selectionMode,
+            )
+            if (state.selectionMode) {
+                RemoteActionKey(
+                    text = stringResource(R.string.tvapps_batch_select_all),
+                    onClick = { onIntent(TvAppManagerIntent.SelectAllVisible) },
+                    modifier = Modifier.weight(1f),
+                    enabled = !state.batchBusy,
+                )
+                RemoteActionKey(
+                    text = stringResource(R.string.tvapps_batch_clear),
+                    onClick = { onIntent(TvAppManagerIntent.ClearChecked) },
+                    modifier = Modifier.weight(1f),
+                    enabled = !state.batchBusy && state.checked.isNotEmpty(),
+                )
+            }
+        }
+        if (state.selectionMode) {
+            Body(stringResource(R.string.tvapps_batch_hint), Modifier.padding(top = 10.dp, start = 4.dp, end = 4.dp))
+            if (state.checked.isNotEmpty()) {
+                Body(
+                    msg(R.string.tvapps_batch_selected_count, "count" to state.checked.size),
+                    Modifier.padding(top = 8.dp, start = 4.dp, end = 4.dp),
+                    color = CytTheme.colors.textPrimary,
+                )
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    RemoteActionKey(
+                        text = stringResource(R.string.tvapps_batch_disable),
+                        onClick = { onIntent(TvAppManagerIntent.AskBatch(TvBatchAction.DISABLE)) },
+                        modifier = Modifier.weight(1f),
+                        enabled = !state.batchBusy && state.batchPlan(TvBatchAction.DISABLE).let { it.targets.isNotEmpty() || it.protectedExcluded.isNotEmpty() },
+                    )
+                    RemoteActionKey(
+                        text = stringResource(R.string.tvapps_batch_enable),
+                        onClick = { onIntent(TvAppManagerIntent.AskBatch(TvBatchAction.ENABLE)) },
+                        modifier = Modifier.weight(1f),
+                        enabled = !state.batchBusy && state.batchPlan(TvBatchAction.ENABLE).targets.isNotEmpty(),
+                    )
+                    RemoteActionKey(
+                        text = stringResource(R.string.tvapps_batch_uninstall),
+                        onClick = { onIntent(TvAppManagerIntent.AskBatch(TvBatchAction.UNINSTALL)) },
+                        modifier = Modifier.weight(1f),
+                        enabled = !state.batchBusy && state.batchPlan(TvBatchAction.UNINSTALL).let { it.targets.isNotEmpty() || it.protectedExcluded.isNotEmpty() },
+                    )
+                }
+            }
+        }
+
         AppActionFeedback(state.actionStatus)
 
         if (state.loading) {
@@ -1648,7 +1712,7 @@ fun TvAppManagerScreen(
             ListGroup(Modifier.padding(top = 16.dp)) {
                 visible.forEachIndexed { i, app ->
                     if (i > 0) ListDivider()
-                    val statusText = if (app.protectedStreaming) stringResource(R.string.v16_protected_detail)
+                    val statusText = if (!app.canDisable) stringResource(R.string.v16_protected_detail)
                         else if (app.system && !app.enabled) stringResource(R.string.v16_frozen)
                         else stringResource(
                         when {
@@ -1662,12 +1726,36 @@ fun TvAppManagerScreen(
                         title = app.name,
                         subtitle = "${app.pkg.value} · $statusText",
                         leading = { AppTile(app.name, size = 40.dp * cardScale) },
-                        onClick = { onIntent(TvAppManagerIntent.SelectApp(app)) },
+                        trailing = if (state.selectionMode) {
+                            {
+                                Checkbox(
+                                    checked = app.pkg in state.checked,
+                                    onCheckedChange = { onIntent(TvAppManagerIntent.ToggleChecked(app.pkg)) },
+                                    enabled = !state.batchBusy,
+                                    modifier = Modifier.semantics { contentDescription = app.name },
+                                )
+                            }
+                        } else null,
+                        onClick = {
+                            if (state.selectionMode) onIntent(TvAppManagerIntent.ToggleChecked(app.pkg))
+                            else onIntent(TvAppManagerIntent.SelectApp(app))
+                        },
                     )
                 }
             }
         }
         Gap(48.dp)
+    }
+
+    state.pendingPlan?.let { plan ->
+        CytBottomSheet({ onIntent(TvAppManagerIntent.CancelBatch) }, scrollable = true) {
+            BatchConfirmContent(
+                plan = plan,
+                uninstallWord = state.uninstallWord,
+                hasRestorePoint = state.hasRestorePoint,
+                onIntent = onIntent,
+            )
+        }
     }
 
     state.selectedApp?.let { selected ->
@@ -1687,6 +1775,71 @@ fun TvAppManagerScreen(
 }
 
 @Composable
+internal fun ColumnScope.BatchConfirmContent(
+    plan: TvBatchPlan,
+    uninstallWord: String,
+    hasRestorePoint: Boolean,
+    onIntent: (TvAppManagerIntent) -> Unit,
+) {
+    val titleRes = when (plan.action) {
+        TvBatchAction.DISABLE -> R.string.tvapps_batch_confirm_disable_title
+        TvBatchAction.ENABLE -> R.string.tvapps_batch_confirm_enable_title
+        TvBatchAction.UNINSTALL -> R.string.tvapps_batch_confirm_uninstall_title
+    }
+    val bodyRes = when (plan.action) {
+        TvBatchAction.DISABLE -> R.string.tvapps_batch_confirm_disable_body
+        TvBatchAction.ENABLE -> R.string.tvapps_batch_confirm_enable_body
+        TvBatchAction.UNINSTALL -> R.string.tvapps_batch_confirm_uninstall_body
+    }
+    SheetHeader(title = msg(titleRes, "count" to plan.targets.size))
+    Body(stringResource(bodyRes), Modifier.padding(top = 12.dp))
+    plan.targets.forEach { app ->
+        Body("• ${app.name}", Modifier.padding(top = 6.dp, start = 4.dp), color = CytTheme.colors.textPrimary)
+    }
+    if (plan.protectedExcluded.isNotEmpty()) {
+        Banner(
+            msg(R.string.tvapps_batch_protected_title, "count" to plan.protectedExcluded.size) +
+                ": " + plan.protectedExcluded.joinToString("، ") { it.name },
+            BannerTone.INFO,
+            Modifier.padding(top = 12.dp),
+        )
+    }
+    if (plan.alreadyInState.isNotEmpty()) {
+        Body(
+            msg(R.string.tvapps_batch_already_title, "count" to plan.alreadyInState.size) +
+                ": " + plan.alreadyInState.joinToString("، ") { it.name },
+            Modifier.padding(top = 12.dp),
+        )
+    }
+    if (plan.action == TvBatchAction.UNINSTALL) {
+        // Same gate as removing one app: restore point plus the typed word «احذف».
+        Body(
+            stringResource(if (hasRestorePoint) R.string.v16_uninstall_has_restore else R.string.v16_uninstall_no_restore),
+            Modifier.padding(top = 12.dp),
+        )
+        CytTextField(
+            value = uninstallWord,
+            onValueChange = { onIntent(TvAppManagerIntent.UpdateUninstallWord(it)) },
+            label = stringResource(R.string.v16_uninstall_field),
+            modifier = Modifier.padding(top = 12.dp),
+        )
+    }
+    ActionColumn(Modifier.padding(top = 12.dp)) {
+        PrimaryButton(
+            stringResource(
+                if (plan.action == TvBatchAction.UNINSTALL && !hasRestorePoint) R.string.v16_uninstall_need_restore
+                else R.string.tvapps_batch_confirm_btn,
+            ),
+            { onIntent(TvAppManagerIntent.ConfirmBatch) },
+            enabled = plan.targets.isNotEmpty() &&
+                (plan.action != TvBatchAction.UNINSTALL ||
+                    tv.cleanyour.core.flows.uninstallUnlocked(uninstallWord, hasRestorePoint)),
+        )
+        TertiaryButton(stringResource(R.string.action_cancel), { onIntent(TvAppManagerIntent.CancelBatch) }, quiet = true)
+    }
+}
+
+@Composable
 internal fun ColumnScope.TvAppActionsContent(
     app: TvInstalledApp,
     confirmingUninstall: Boolean,
@@ -1695,7 +1848,7 @@ internal fun ColumnScope.TvAppActionsContent(
     uninstallWord: String = "",
     hasRestorePoint: Boolean = false,
 ) {
-    val working = actionStatus is TvAppActionStatus.Working
+    val working = actionStatus is TvAppActionStatus.Working || actionStatus is TvAppActionStatus.BatchWorking
     if (confirmingUninstall && !working) {
         // 1.6 item 3: permanent removal needs this TV's restore point and the typed word «احذف».
         SheetHeader(title = msg(R.string.v16_uninstall_title, "name" to app.name), subtitle = app.pkg.value)
@@ -1827,6 +1980,31 @@ private fun AppActionFeedback(status: TvAppActionStatus) {
                 TvAppActionKind.PULL_APK -> R.string.tvapps_done_pull_apk
             }
             CheckLine(msg(resId, "name" to status.appName), Modifier.padding(top = 12.dp, start = 4.dp))
+        }
+        is TvAppActionStatus.BatchWorking -> {
+            LiveLine(msg(R.string.tvapps_batch_working, "done" to status.done, "total" to status.total, "name" to status.currentName))
+        }
+        is TvAppActionStatus.BatchFinished -> {
+            val r = status.result
+            Column(Modifier.padding(top = 12.dp, start = 4.dp)) {
+                when {
+                    r.failed.isEmpty() -> CheckLine(msg(R.string.tvapps_batch_result_ok, "count" to r.succeeded.size))
+                    r.succeeded.isNotEmpty() -> Body(
+                        msg(R.string.tvapps_batch_result_partial, "ok" to r.succeeded.size, "count" to r.failed.size,
+                            "names" to r.failed.joinToString("، ") { it.name }),
+                        color = CytTheme.colors.danger,
+                    )
+                    else -> Body(
+                        msg(R.string.tvapps_batch_result_failed, "count" to r.failed.size,
+                            "names" to r.failed.joinToString("، ") { it.name }),
+                        color = CytTheme.colors.danger,
+                    )
+                }
+                if (r.protectedExcluded.isNotEmpty()) {
+                    Body(msg(R.string.tvapps_batch_result_skipped, "names" to r.protectedExcluded.joinToString("، ") { it.name }),
+                        Modifier.padding(top = 6.dp))
+                }
+            }
         }
         is TvAppActionStatus.Failed -> {
             Body(
