@@ -2,9 +2,11 @@ package tv.cleanyour.core.backup
 
 import tv.cleanyour.core.model.Level
 import tv.cleanyour.core.model.PackageName
+import kotlinx.serialization.json.JsonPrimitive
 import tv.cleanyour.core.spec.LauncherConfigDoc
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class SettingsExportTest {
@@ -67,5 +69,42 @@ class SettingsExportTest {
         }
         val big = SettingsExportCodec.decode(ByteArray(SettingsExportCodec.MAX_BYTES + 1) { ' '.code.toByte() })
         assertTrue(big is SettingsDecode.Rejected && big.error == SettingsImportError.CORRUPT)
+    }
+
+    // RFC-PARENTAL-1: the parental switches, locked apps and windows ride in the export's
+    // config, but a PIN never does: a secret-named key in the config read from the TV is
+    // dropped on encode, and an import file carrying one is rejected whole (the codec warns
+    // on the unknown key, and warnings are corrupt here).
+    @Test fun parentalSettingsExportWithoutAnyPin() {
+        val export = SettingsExport(
+            launcherConfig = LauncherConfigDoc(
+                parentalEnabled = true,
+                parentalLockedApps = listOf(PackageName("com.netflix.ninja")),
+                parentalSchedule = listOf("12345:16:00-18:30"),
+                parentalLockLauncher = true,
+                unknown = mapOf(
+                    "parental_pin" to JsonPrimitive("1234"),
+                    "kids_password" to JsonPrimitive("secret"),
+                    "shipping" to JsonPrimitive("kept"),
+                ),
+            ),
+        )
+        val text = SettingsExportCodec.encode(export).decodeToString()
+        assertTrue("\"parental_enabled\": true" in text, text)
+        assertTrue("\"parental_schedule\"" in text, text)
+        assertFalse("parental_pin" in text, text)
+        assertFalse("kids_password" in text, text)
+        assertFalse("\"1234\"" in text, text)
+        assertTrue("\"shipping\": \"kept\"" in text, "an innocent key containing 'pin' stays: $text")
+        // Without the unknown key, the export imports back with the parental settings intact.
+        val clean = export.copy(launcherConfig = export.launcherConfig?.copy(unknown = emptyMap()))
+        val cleanText = SettingsExportCodec.encode(clean).decodeToString()
+        val back = (SettingsExportCodec.decode(cleanText.encodeToByteArray()) as SettingsDecode.Ok).export
+        assertEquals(true, back.launcherConfig?.parentalEnabled)
+        assertEquals(listOf("12345:16:00-18:30"), back.launcherConfig?.parentalSchedule)
+        // The same file with a PIN key added by hand is refused, not half-applied.
+        val withPin = cleanText.replace("\"parental_enabled\"", "\"parental_pin\": \"1234\", \"parental_enabled\"")
+        val r = SettingsExportCodec.decode(withPin.encodeToByteArray())
+        assertTrue(r is SettingsDecode.Rejected && r.error == SettingsImportError.CORRUPT, withPin)
     }
 }

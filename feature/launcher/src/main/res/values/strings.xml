@@ -157,4 +157,38 @@
     <string name="theme_new_year_desc">Four fireworks pictures from four cities.</string>
     <string name="theme_family">Family</string>
     <string name="theme_family_desc">A family drawn in single lines, recoloured for the time of day.</string>
+
+    <!-- M2 Parental control (RFC-PARENTAL-1): the phone sheet. The PIN itself is set on the TV. -->
+    <string name="home_row_parental">Parental control</string>
+    <string name="home_row_parental_off">Off</string>
+    <string name="home_row_parental_on_apps">{count, plural, one {# locked app} other {# locked apps}}</string>
+    <string name="home_row_parental_on_every">Every app asks for the PIN</string>
+    <string name="parental_title">Parental control</string>
+    <string name="parental_note">Locked apps ask for the parent PIN before they open. The PIN is set on the TV (Mi5G settings, Parental control) and stays there; this phone never sees or sends it. Nothing takes effect until a PIN exists on the TV.</string>
+    <string name="parental_enabled">Parental control</string>
+    <string name="parental_enabled_note">While it is on, the TV\'s Mi5G settings ask for the PIN too.</string>
+    <string name="parental_lock_every">Lock every app</string>
+    <string name="parental_lock_every_note">Every app asks for the PIN, not only the locked ones below.</string>
+    <string name="parental_locked_apps">Locked apps</string>
+    <string name="parental_locked_apps_note">These apps ask for the PIN, except inside an allowed time below.</string>
+    <string name="parental_no_apps">No apps to choose from yet. Connect to the TV once so this phone knows its apps.</string>
+    <string name="parental_allowed_times">Allowed times</string>
+    <string name="parental_allowed_times_note">Inside an allowed time, locked apps open freely. Outside it, the PIN opens them.</string>
+    <string name="parental_no_times">No allowed times. Locked apps always ask for the PIN.</string>
+    <string name="parental_add_time">Add an allowed time</string>
+    <string name="parental_edit_time">Allowed time</string>
+    <string name="parental_every_day">Every day</string>
+    <string name="parental_day_mon">Mon</string>
+    <string name="parental_day_tue">Tue</string>
+    <string name="parental_day_wed">Wed</string>
+    <string name="parental_day_thu">Thu</string>
+    <string name="parental_day_fri">Fri</string>
+    <string name="parental_day_sat">Sat</string>
+    <string name="parental_day_sun">Sun</string>
+    <string name="parental_from">From</string>
+    <string name="parental_until">Until</string>
+    <string name="parental_crosses_midnight">This time crosses midnight; it belongs to the day it starts on.</string>
+    <string name="parental_same_time">The start and end are the same, so this time would never apply. Move one of them.</string>
+    <string name="parental_remove_time">Remove</string>
+    <string name="parental_save">Save to the TV</string>
 </resources>

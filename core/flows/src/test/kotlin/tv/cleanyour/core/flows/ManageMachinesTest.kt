@@ -683,6 +683,43 @@ class ManageMachinesTest {
         assertEquals(six - six[1], again.state.value.dock.map { it.pkg })
     }
 
+
+    // RFC-PARENTAL-1: saving parental control on the phone pushes the four parental keys with
+    // the saved dock and look, keeps the choice per TV, and a later theme push carries the same
+    // set (so the TV, which imports a set once, keeps any edits made on the TV itself).
+    @Test fun parentalChoicePushesWithTheLookAndIsKept() = runTest(timeout = 30.seconds) {
+        val h = Harness()
+        val tv = h.knownTv().copy(launcher = LauncherState(1, Samples.zeroHash, Samples.zeroHash, Samples.zeroHash)).also { h.tvs.upsert(it) }
+        val dock = listOf(PackageName("com.netflix.ninja"), PackageName("com.google.android.youtube.tv"))
+        HomePrefs(h.documents).save(tv.id, HomeChoice(dock, "aurora", cards = false))
+        val m = HomeScreenMachine(h.manageDeps(encoder = ConfigEncoder.Codec), backgroundScope, tv.id)
+        settle()
+        assertEquals(ParentalChoice(), m.state.value.parental, "off until the phone sets it")
+        val choice = ParentalChoice(
+            enabled = true,
+            lockedApps = listOf(PackageName("com.google.android.youtube.tv")),
+            schedule = listOf(ParentalWindow(setOf(1, 2, 3, 4, 5), 16 * 60, 18 * 60 + 30)),
+        )
+        m.dispatch(HomeScreenIntent.SetParental(choice)); settle()
+        val doc = h.planner.requests.filterIsInstance<PlanRequest.ApplyTheme>().last().doc
+        assertEquals(dock, doc.dockApps)
+        assertEquals(true, doc.parentalEnabled)
+        assertEquals(choice.lockedApps, doc.parentalLockedApps)
+        assertEquals(listOf("12345:16:00-18:30"), doc.parentalSchedule)
+        assertEquals(false, doc.parentalLockLauncher)
+        assertEquals(choice, HomePrefs(h.documents).load(tv.id)?.parental)
+        assertEquals(choice, m.state.value.parental)
+        // A later look carries the same parental set and keeps the choice.
+        m.dispatch(HomeScreenIntent.SetTheme("aurora")); settle()
+        val again = h.planner.requests.filterIsInstance<PlanRequest.ApplyTheme>().last().doc
+        assertEquals(true, again.parentalEnabled)
+        assertEquals(listOf("12345:16:00-18:30"), again.parentalSchedule)
+        assertEquals(choice, HomePrefs(h.documents).load(tv.id)?.parental)
+        // Turning it off pushes parental_enabled false, so the TV switches it off too.
+        m.dispatch(HomeScreenIntent.SetParental(choice.copy(enabled = false))); settle()
+        assertEquals(false, h.planner.requests.filterIsInstance<PlanRequest.ApplyTheme>().last().doc.parentalEnabled)
+    }
+
     // RF-LAUNCHER-250 F4: a new look, and "Restore mine", push the dock as it was saved, even with an
     // app of it switched off on the TV since (the sheet shows it without), so dock_apps stays the same
     // and the TV's own dock edit keeps applying (upstream #340). Up to 18 apps under Six columns.

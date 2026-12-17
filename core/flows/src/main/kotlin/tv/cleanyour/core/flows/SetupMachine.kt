@@ -805,10 +805,13 @@ class SetupMachine(
             keepDebuggingOn = draft.keepDebuggingOn,
             wizardWifi = wifi,
         )
-        val cards = Cards.of(deps.homePrefs?.let { attempt { it.load(record.id) }.getOrNull() }?.cards, snap.launcherOverlay, Cards.SETUP_DEFAULT)
-        val look = if (!installHome) null else attempt { Look.encode(deps.encoder, deps.blobs, theme, dock, cards) }
+        val keptChoice = deps.homePrefs?.let { attempt { it.load(record.id) }.getOrNull() }
+        val cards = Cards.of(keptChoice?.cards, snap.launcherOverlay, Cards.SETUP_DEFAULT)
+        // A re-setup keeps this phone's parental choice for the TV (RFC-PARENTAL-1); a first
+        // setup has none, so no parental keys are pushed and the TV's settings stand.
+        val look = if (!installHome) null else attempt { Look.encode(deps.encoder, deps.blobs, theme, dock, cards, keptChoice?.parental) }
             .onFailure { deps.log.line("setup: the look could not be encoded, planned without it") }.getOrNull()
-        setupHome = look?.let { it.digest to HomeChoice(it.doc.dockApps.orEmpty(), draft.themeId, cards) }
+        setupHome = look?.let { it.digest to HomeChoice(it.doc.dockApps.orEmpty(), draft.themeId, cards, parental = keptChoice?.parental) }
         // RFC-CURTAIN-1: the TV shows the progress unless Custom switched it off (Simple never shows
         // the switch). An asset that does not match its pin is never offered; the plan goes without it.
         val showOnTv = draft.level == Level.SIMPLE || draft.curtain
