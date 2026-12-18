@@ -308,7 +308,7 @@ class HomeScreenMachine(
         val dock = choice?.dock?.takeIf { it.isNotEmpty() }
             ?: snap?.let { DockPicker.Ranking.pick(profile, it.packages.keys, it.hdmi.isNotEmpty(), profile?.liveTv, "ar") }.orEmpty()
         val cards = Cards.of(choice?.cards, snap?.launcherOverlay, Cards.SETUP_DEFAULT)
-        val look = attempt { Look.encode(d.encoder, d.blobs, theme(choice?.themeId), dock, cards, choice?.parental) }.getOrNull()
+        val look = attempt { Look.encode(d.encoder, d.blobs, theme(choice?.themeId), dock, cards, choice?.parental, profile?.liveTv) }.getOrNull()
             ?: return effect(ManageEffect.Snackbar(SnackKind.FAILED, "", false))
         val kept = look.doc.dockApps.orEmpty()
         val r = writer.write(tvId, PlanRequest.UpdateLauncher(pin, look.config, look.wallpaper, pictures = look.pictures, installFresh = true), fresh = true) { send(BusyNow(it)) }

@@ -809,7 +809,7 @@ class SetupMachine(
         val cards = Cards.of(keptChoice?.cards, snap.launcherOverlay, Cards.SETUP_DEFAULT)
         // A re-setup keeps this phone's parental choice for the TV (RFC-PARENTAL-1); a first
         // setup has none, so no parental keys are pushed and the TV's settings stand.
-        val look = if (!installHome) null else attempt { Look.encode(deps.encoder, deps.blobs, theme, dock, cards, keptChoice?.parental) }
+        val look = if (!installHome) null else attempt { Look.encode(deps.encoder, deps.blobs, theme, dock, cards, keptChoice?.parental, profile()?.liveTv) }
             .onFailure { deps.log.line("setup: the look could not be encoded, planned without it") }.getOrNull()
         setupHome = look?.let { it.digest to HomeChoice(it.doc.dockApps.orEmpty(), draft.themeId, cards, parental = keptChoice?.parental) }
         // RFC-CURTAIN-1: the TV shows the progress unless Custom switched it off (Simple never shows
@@ -1313,10 +1313,12 @@ class SetupMachine(
         val s = session ?: return
         send(Ev.RestartUpdate(RestartState.Restarting(since)))
         val start = deps.clock.monotonicMs()
-        var outcome = attempt { s.awaitBoot(3 * 60_000) }.getOrElse { BootOutcome.Timeout }
+        // Issue #60: a SLOW_BOOT set takes about five minutes to settle, so both waits double.
+        val slowBoot = profile()?.let { Quirk.SLOW_BOOT in it.quirks } == true
+        var outcome = attempt { s.awaitBoot(if (slowBoot) 6 * 60_000 else 3 * 60_000) }.getOrElse { BootOutcome.Timeout }
         if (outcome is BootOutcome.Timeout) {
             mutableExtras.update { it.copy(restartSlow = true) }
-            outcome = attempt { s.awaitBoot(2 * 60_000) }.getOrElse { BootOutcome.Timeout }
+            outcome = attempt { s.awaitBoot(if (slowBoot) 4 * 60_000 else 2 * 60_000) }.getOrElse { BootOutcome.Timeout }
         }
         val after = maxOf(deps.clock.monotonicMs() - start, 0)
         if (outcome is BootOutcome.Timeout) { notBack(after); return }

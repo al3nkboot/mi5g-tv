@@ -1,0 +1,21 @@
+# Amlogic t950s_be30ak (Android 14, SDK 34, the maker's own launcher com.zeasn.launcher).
+# Facts from the TV report and the full system package list in issue #60: stock home is
+# com.zeasn.launcher/.ui.MainActivity, the inputs app is com.cultraview.livetv/.MainActivity
+# (reporter-tested), and the set has no Accessibility menu. The reporter warns the inputs and
+# boot are tied to com.zeasn.launcher, so the profile keeps it enabled
+# (STOCK_LAUNCHER_KEEP_ENABLED + neverDisable) and the home switch is set-home-activity only,
+# with no Accessibility involved. Cold boot takes about five minutes to reach a stable home
+# screen, so the profile carries SLOW_BOOT and boot waits run twice as long. Only packages the
+# reporter's own list confirms are named, and every group asks first: nothing switches off by
+# default on a set nobody here has field-tested yet.
+
+# Retail demo mode (optional)
+com.cultraview.retail                               # Retail demo mode
+com.ctv.hotelsetting                                 # Hotel mode settings
+
+# Preloaded apps (optional)
+zeasn.open.technical.tv.store                       # Zeasn app store
+com.cultraview.guide                                # Maker's guide app
+
+# Screensaver (optional)
+com.cultraview.screensaver                          # Maker's screensaver

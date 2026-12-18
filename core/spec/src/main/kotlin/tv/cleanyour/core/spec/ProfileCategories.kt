@@ -92,8 +92,11 @@ object KnownLaunchers {
     // CVTE's own home on HiDPT sets (issues #27, #57): named only by that profile, never generic,
     // so an unknown TV handing HOME to it is still treated as the person's choice.
     val CVTE_MARS = Component(PackageName("com.cvte.tv.launcher.mars"), ".ui.home.HomeActivity")
+    // Zeasn's own home on the Amlogic t950s_be30ak (issue #60): named only by that profile,
+    // never generic. The reporter warns the inputs and boot are tied to it, so it stays enabled.
+    val ZEASN = Component(PackageName("com.zeasn.launcher"), ".ui.MainActivity")
 
-    val byPackage: Map<PackageName, Component> = listOf(TVLAUNCHER, LEANBACK, LAUNCHERX, FIRE_TV, CVTE_MARS).associateBy { it.pkg }
+    val byPackage: Map<PackageName, Component> = listOf(TVLAUNCHER, LEANBACK, LAUNCHERX, FIRE_TV, CVTE_MARS, ZEASN).associateBy { it.pkg }
 
     // What an unknown model may hand HOME back to (ProfileResolution.None and the sure sets).
     val generic: List<Component> = listOf(TVLAUNCHER, LEANBACK, LAUNCHERX)

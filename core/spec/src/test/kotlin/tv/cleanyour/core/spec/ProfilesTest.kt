@@ -25,7 +25,7 @@ class ProfilesTest {
 
     @Test fun everyConvertedUpstreamExampleParsesWithCuratedMetadata() {
         assertEquals(552, upstream.size)   // v3.7.0 folders plus the 10 new 2026-12-17 folders; the Mi5G lists live in core/spec/mi5g-examples
-        assertEquals(335, examples.size)
+        assertEquals(336, examples.size)  // + amlogic-t950s-be30ak (issue #60)
         for (e in examples) {
             val profile = DebloatTxtParser.parse(e.debloatTxt, e.folder)
             assertEquals(e.folder, profile.id)
@@ -150,6 +150,23 @@ class ProfilesTest {
         assertTrue(KnownLaunchers.CVTE_MARS !in KnownLaunchers.generic)
         assertTrue(Quirk.STOCK_LAUNCHER_KEEP_ENABLED in hidpt.quirks)
         assertTrue(KnownLaunchers.CVTE_MARS.pkg in hidpt.neverDisable)
+    }
+
+    // Issue #60: the Amlogic t950s_be30ak's Zeasn home owns the inputs and boot, the set has no
+    // Accessibility menu, and cold boot takes about five minutes. The profile must name the
+    // Zeasn home and the Cultraview inputs app, keep both enabled, carry the slow-boot wait,
+    // and ask before switching anything off.
+    @Test fun theT950sProfileIsSafeAndSlowBoot() {
+        val t950s = BundledProfileSource.bundled.profiles.first { it.id == "amlogic-t950s-be30ak" }
+        assertEquals(listOf(KnownLaunchers.ZEASN), t950s.stockLaunchers)
+        assertTrue(KnownLaunchers.ZEASN !in KnownLaunchers.generic)
+        assertEquals(p("com.cultraview.livetv"), t950s.liveTv)
+        assertTrue(Quirk.STOCK_LAUNCHER_KEEP_ENABLED in t950s.quirks)
+        assertTrue(Quirk.SLOW_BOOT in t950s.quirks)
+        assertTrue(KnownLaunchers.ZEASN.pkg in t950s.neverDisable)
+        assertTrue(p("com.cultraview.livetv") in t950s.neverDisable)
+        assertTrue(t950s.groups.all { it.default == GroupDefault.ASK })
+        assertEquals(listOf("t950s_be30ak"), t950s.match.devices)
     }
 
     // Issue #4: the Nokia Streaming Box 8000 firmware refuses every pm disable and its stock

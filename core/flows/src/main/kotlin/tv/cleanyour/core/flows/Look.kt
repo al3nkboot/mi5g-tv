@@ -30,9 +30,13 @@ internal class Look(val doc: LauncherConfigDoc, val digest: Sha256, val config: 
     companion object {
         suspend fun encode(
             encoder: ConfigEncoder, blobs: BlobStore, theme: Theme?, dock: List<PackageName>, cards: Boolean,
-            parental: ParentalChoice? = null,
+            parental: ParentalChoice? = null, liveTv: PackageName? = null,
         ): Look {
-            val base = DockLayers.applyTo(theme?.doc ?: LauncherConfigDoc(), dock).copy(moduleCards = cards)
+            // The profile's inputs app (issue #60: com.cultraview.livetv) is what the launcher's
+            // inputs shortcut opens; without it the launcher falls back to its built-in default,
+            // which does nothing on boards whose inputs live in the maker's own app.
+            val base = DockLayers.applyTo(theme?.doc ?: LauncherConfigDoc(), dock)
+                .copy(moduleCards = cards, liveTvPackage = liveTv?.value ?: (theme?.doc?.liveTvPackage))
             val doc = (parental?.applyTo(base) ?: base).withoutSecretKeys()
             val bytes = encoder.encode(doc)
             return Look(doc, sha256Of(bytes), blobs.putBytes(bytes), theme?.wallpaper, pictures(theme, blobs))
