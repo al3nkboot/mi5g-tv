@@ -19,11 +19,13 @@ class SeedIndexTest {
     @Test fun seedVerifiesAgainstTheCompiledRoot() {
         val verdict = TrustRoots.indexVerifier().verify(index, indexSig, keys, keysSig, null, MinisignIndexVerifier.VERIFY_IGNORING_EXPIRY)
         val ok = verdict as? IndexVerdict.Ok ?: error("seed does not verify: $verdict")
-        assertEquals(13, ok.index.sequence)
-        // 2.7.2: prayer 2.3.0 / versionCode 8 (Hijri occasions and the evening reminder).
+        assertEquals(14, ok.index.sequence)
+        // Next release: prayer 2.3.1 / versionCode 9 (signature-permission TimesProvider).
         val prayer = ok.index.modules.first { it.id == "prayer-weather" }.versions.single()
-        assertEquals(8L, prayer.versionCode)
-        assertEquals(Sha256("6c9fc53c4037d13bebd0610d02766501d7ca5a1fb35235c778b79394c2e2cdf0"), prayer.artifact.sha256)
+        assertEquals(9L, prayer.versionCode)
+        assertEquals("2.3.1", prayer.versionName)
+        assertEquals(3_044_404L, prayer.artifact.size)
+        assertEquals(Sha256("71abda4532fb02ccc7850fa917e65b1e067ed7ec7bfe045fb14c09030cf8d51e"), prayer.artifact.sha256)
         // 2.7.2: Score 2.2.0 / versionCode 5 (formations and the player page).
         val score = ok.index.modules.first { it.id == "tv-matches" }.versions.single()
         assertEquals(5L, score.versionCode)

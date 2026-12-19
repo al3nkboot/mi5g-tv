@@ -1,8 +1,8 @@
 {
  "schema": 1,
- "sequence": 13,
- "generated": "2026-12-19T11:37:03Z",
- "expires": "2027-03-19T11:37:03Z",
+ "sequence": 14,
+ "generated": "2026-12-19T12:39:16Z",
+ "expires": "2027-03-19T12:39:16Z",
  "modules": [
   {
    "id": "adguard-dns",
@@ -61,13 +61,13 @@
    "artwork": null,
    "versions": [
     {
-     "version_code": 8,
-     "version_name": "2.3.0",
-     "released": "2026-12-11T19:05:00Z",
+     "version_code": 9,
+     "version_name": "2.3.1",
+     "released": "2026-12-19T12:39:16Z",
      "apk": {
-      "url": "https://github.com/al3nkboot/mi5g-tv/releases/download/v2.7.2/mi5g-tv-prayer.apk",
-      "size": 3040113,
-      "sha256": "6c9fc53c4037d13bebd0610d02766501d7ca5a1fb35235c778b79394c2e2cdf0",
+      "url": "https://github.com/al3nkboot/mi5g-tv/releases/latest/download/mi5g-tv-prayer.apk",
+      "size": 3044404,
+      "sha256": "71abda4532fb02ccc7850fa917e65b1e067ed7ec7bfe045fb14c09030cf8d51e",
       "signer_sha256": "c1f317965f154fe5e79fe7483abd5dd5dec7df57d87f3a645a5fd12f39a5480c"
      },
      "permissions": [
