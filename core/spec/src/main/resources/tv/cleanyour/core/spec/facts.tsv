@@ -40,6 +40,10 @@ cm.aptoidetv.pt.cvt_platform7	Aptoide TV	Third-party app store	preloads
 cn.cvte.tv.factory.autotest	CVTE factory test	Factory test tool	demo
 cn.tcl.odm.android.vstoresubclient	Zeasn store client	App store client for TCL-made sets	preloads
 co.sensara.tv.mitv	Sensara TV guide	Partner TV guide with sponsored show picks	ads
+com.ctv.hotelsetting	Hotel settings	Hotel mode settings on this TV	brand
+com.cultraview.guide	Cultraview guide	Programme guide from the TV maker	brand
+com.cultraview.retail	Cultraview retail mode	Retail demo mode from the TV maker	demo
+com.cultraview.screensaver	Cultraview screensaver	Screensaver from the TV maker	screensaver
 com.FDGEntertainment.redball4.gp	Red Ball 4	Preloaded game	preloads
 com.Smartdevice.emanual	Skyworth e-manual	On-screen user manual	preloads
 com.aajtak.firetv	Aaj Tak	News app preloaded on this TV	streaming
@@ -1001,6 +1005,7 @@ tv.twitch.android.app	Twitch	Live game streaming app	streaming
 tv.wuaki.apptv	Rakuten TV	Film rental and streaming app	streaming
 tv.yacine.app	ياسين تيفي (Yacine TV)	Arabic live football and sports streaming app	streaming
 uk.co.bbc.iplayer	BBC iPlayer	BBC channels and programmes	streaming
+zeasn.open.technical.tv.store	Zeasn TV store	App store on Zeasn-made sets	preloads
 zeasn.open.technical.tv.store.stellamore.tv	Zeasn App Store	App store tile that shows Google ads	ads
 com.abclocal.kabc.news	News	Listed in a Gulf TV debloat profile (abclocal)	streaming
 com.amazon.dummy.soundpicker	Soundpicker	Listed in a Gulf TV debloat profile (amazon)	other
