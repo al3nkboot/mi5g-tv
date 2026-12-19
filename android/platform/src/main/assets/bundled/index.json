@@ -1,303 +1,303 @@
 {
-  "schema": 1,
-  "sequence": 12,
-  "generated": "2026-12-11T19:05:00Z",
-  "expires": "2027-03-11T19:05:00Z",
-  "modules": [
+ "schema": 1,
+ "sequence": 13,
+ "generated": "2026-12-19T11:37:03Z",
+ "expires": "2027-03-19T11:37:03Z",
+ "modules": [
+  {
+   "id": "adguard-dns",
+   "name": "مانع الإعلانات والـ DNS العائلي",
+   "one_line": "حجب الإعلانات والحماية العائلية على التلفاز",
+   "description": "يفعّل خادم AdGuard DNS أو Mullvad المشفّر على التلفاز لحجب الإعلانات المزعجة ومتتبعات الخصوصية وحماية العائلة، مع فحص ذكي لمنفذ 853 وإرجاع تلقائي فوري على شاشات شاومي في حال حظر الراوتر للمنفذ لمنع انقطاع الإنترنت.",
+   "package": "com.midroid.mi5gtv.dns",
+   "type": "card",
+   "tier": "verified",
+   "publisher": "al3nkboot",
+   "source": "https://github.com/al3nkboot/mi5g-tv",
+   "licence": "MIT",
+   "accent": "#14998E",
+   "artwork": null,
+   "versions": [
     {
-      "id": "adguard-dns",
-      "name": "مانع الإعلانات والـ DNS العائلي",
-      "one_line": "حجب الإعلانات والحماية العائلية على التلفاز",
-      "description": "يفعّل خادم AdGuard DNS أو Mullvad المشفّر على التلفاز لحجب الإعلانات المزعجة ومتتبعات الخصوصية وحماية العائلة، مع فحص ذكي لمنفذ 853 وإرجاع تلقائي فوري على شاشات شاومي في حال حظر الراوتر للمنفذ لمنع انقطاع الإنترنت.",
-      "package": "com.midroid.mi5gtv.dns",
-      "type": "card",
-      "tier": "verified",
-      "publisher": "al3nkboot",
-      "source": "https://github.com/al3nkboot/mi5g-tv",
-      "licence": "MIT",
-      "accent": "#14998E",
-      "artwork": null,
-      "versions": [
-        {
-          "version_code": 3,
-          "version_name": "1.2.0",
-          "released": "2026-10-26T10:00:00Z",
-          "apk": {
-            "url": "https://github.com/al3nkboot/mi5g-tv/releases/download/v1.5.0/mi5g-tv-dns.apk",
-            "size": 74431,
-            "sha256": "64779a082c41d779f66ccc9188b519d79c83eeaeb022b3e96d983d4fc7e58106",
-            "signer_sha256": "c1f317965f154fe5e79fe7483abd5dd5dec7df57d87f3a645a5fd12f39a5480c"
-          },
-          "permissions": [
-            {
-              "permission": "android.permission.INTERNET",
-              "plain_words": "يفحص زمن استجابة خادم DNS المختار للتأكد من عمله بنجاح."
-            }
-          ],
-          "network": "يتصل فقط بخادم DNS المشفّر الذي تختاره (AdGuard أو Cloudflare) لتصفية الإعلانات.",
-          "min_sdk": 26,
-          "abis": [
-            "armeabi-v7a",
-            "arm64-v8a",
-            "x86",
-            "x86_64"
-          ],
-          "post_install": []
-        }
-      ]
-    },
-    {
-      "id": "prayer-weather",
-      "name": "مواقيتي",
-      "one_line": "مواقيت الصلاة والأذان على التلفاز مع إعدادات من الهاتف",
-      "description": "مواقيت الصلاة الخمس والشروق بمحرك مواقيتي وتقويم عُمان، مع الأذان الكامل فوق أي تطبيق (الأذان الإجباري)، وتنبيه قبل الأذان، وودجت عائم اختياري للصلاة القادمة، وتذكير الجمعة بسورة الكهف، وإذاعة القرآن الكريم المباشرة. تُضبط الإعدادات من هاتفك، مع خيار حساب العصر حنفي أو شافعي، وتعديل وتنبيه لكل صلاة على حدة، وأذان فجر منفصل.",
-      "package": "com.midroid.mi5gtv.prayer",
-      "type": "card",
-      "tier": "verified",
-      "publisher": "al3nkboot",
-      "source": "https://github.com/al3nkboot/mi5g-tv",
-      "licence": "MIT",
-      "accent": "#2EC4B6",
-      "artwork": null,
-      "versions": [
-        {
-          "version_code": 8,
-          "version_name": "2.3.0",
-          "released": "2026-12-11T19:05:00Z",
-          "apk": {
-            "url": "https://github.com/al3nkboot/mi5g-tv/releases/download/v2.7.2/mi5g-tv-prayer.apk",
-            "size": 3040113,
-            "sha256": "6c9fc53c4037d13bebd0610d02766501d7ca5a1fb35235c778b79394c2e2cdf0",
-            "signer_sha256": "c1f317965f154fe5e79fe7483abd5dd5dec7df57d87f3a645a5fd12f39a5480c"
-          },
-          "permissions": [
-            {
-              "permission": "android.permission.INTERNET",
-              "plain_words": "يشغّل بث إذاعات القرآن الكريم العامة عند طلبك فقط."
-            },
-            {
-              "permission": "android.permission.SYSTEM_ALERT_WINDOW",
-              "plain_words": "يعرض تنبيه الصلاة والأذان والودجت العائم فوق أي تطبيق."
-            },
-            {
-              "permission": "android.permission.USE_EXACT_ALARM",
-              "plain_words": "يضبط منبّهًا دقيقًا لكل وقت صلاة."
-            },
-            {
-              "permission": "android.permission.RECEIVE_BOOT_COMPLETED",
-              "plain_words": "يعيد جدولة التنبيهات بعد تشغيل التلفاز."
-            },
-            {
-              "permission": "android.permission.FOREGROUND_SERVICE",
-              "plain_words": "يبقى الأذان والودجت يعملان أثناء استخدام تطبيقات أخرى."
-            }
-          ],
-          "network": "يحسب مواقيت الصلاة محليًا بدون إنترنت؛ الإنترنت فقط لبث الإذاعة عند تشغيلها.",
-          "min_sdk": 26,
-          "abis": [
-            "armeabi-v7a",
-            "arm64-v8a",
-            "x86",
-            "x86_64"
-          ],
-          "post_install": []
-        }
-      ]
-    },
-    {
-      "id": "tv-speedtest",
-      "name": "قياس سرعة الإنترنت",
-      "one_line": "فحص سرعة التنزيل والبنق وجودة بث 4K على التلفاز",
-      "description": "أداة مصممة لشاشة التلفاز والريموت لقياس سرعة التنزيل الفعلية (Mbps) وزمن الاستجابة (Ping) واستقرار الشبكة (Jitter)، مع تقييم فوري لمدى جاهزية اتصال التلفاز لبث الفيديو بدقة 4K HDR والمباريات المباشرة.",
-      "package": "com.midroid.mi5gtv.speedtest",
-      "type": "card",
-      "tier": "verified",
-      "publisher": "al3nkboot",
-      "source": "https://github.com/al3nkboot/mi5g-tv",
-      "licence": "MIT",
-      "accent": "#3A86E8",
-      "artwork": null,
-      "versions": [
-        {
-          "version_code": 2,
-          "version_name": "1.1.0",
-          "released": "2026-10-24T12:00:00Z",
-          "apk": {
-            "url": "https://github.com/al3nkboot/mi5g-tv/releases/download/v1.3.1/mi5g-tv-speedtest.apk",
-            "size": 82626,
-            "sha256": "d0b0c6762941498110167ca054b102301ff859c36c248aa98dc25757b37b4b5f",
-            "signer_sha256": "c1f317965f154fe5e79fe7483abd5dd5dec7df57d87f3a645a5fd12f39a5480c"
-          },
-          "permissions": [
-            {
-              "permission": "android.permission.INTERNET",
-              "plain_words": "يقيس سرعة التنزيل وزمن الاستجابة (Ping) عند الضغط على زر الفحص."
-            }
-          ],
-          "network": "يتصل بخوادم قياس السرعة عبر HTTPS فقط عندما تضغط على زر بدء الفحص.",
-          "min_sdk": 26,
-          "abis": [
-            "armeabi-v7a",
-            "arm64-v8a",
-            "x86",
-            "x86_64"
-          ],
-          "post_install": []
-        }
-      ]
-    },
-    {
-      "id": "tv-files",
-      "name": "مدير ملفات التلفاز",
-      "one_line": "تصفح مجلد التنزيلات والذاكرة وملفات USB بالريموت",
-      "description": "متصفح ملفات خفيف وسريع مصمم خصيصًا لريموت التلفاز بدون أي إعلانات. يعرض المساحة الحرة والمستخدمة على التلفاز ويتيح تصفح مجلد التنزيلات (Download) والأفلام والصور ووحدات تخزين USB بسهولة.",
-      "package": "com.midroid.mi5gtv.files",
-      "type": "card",
-      "tier": "verified",
-      "publisher": "al3nkboot",
-      "source": "https://github.com/al3nkboot/mi5g-tv",
-      "licence": "MIT",
-      "accent": "#9B6BFF",
-      "artwork": null,
-      "versions": [
-        {
-          "version_code": 2,
-          "version_name": "1.1.0",
-          "released": "2026-10-24T12:00:00Z",
-          "apk": {
-            "url": "https://github.com/al3nkboot/mi5g-tv/releases/download/v1.3.1/mi5g-tv-files.apk",
-            "size": 70335,
-            "sha256": "e119611de04ea185d44f541884436274acae40d18737a053555f0769afe985cc",
-            "signer_sha256": "c1f317965f154fe5e79fe7483abd5dd5dec7df57d87f3a645a5fd12f39a5480c"
-          },
-          "permissions": [
-            {
-              "permission": "android.permission.READ_EXTERNAL_STORAGE",
-              "plain_words": "يعرض الملفات والمجلدات الموجودة في ذاكرة التلفاز ومجلد التنزيلات."
-            }
-          ],
-          "network": "لا يتصل بالإنترنت إطلاقًا؛ يعمل محليًا بالكامل على التلفاز.",
-          "min_sdk": 26,
-          "abis": [
-            "armeabi-v7a",
-            "arm64-v8a",
-            "x86",
-            "x86_64"
-          ],
-          "post_install": []
-        }
-      ]
-    },
-    {
-      "id": "tv-matches",
-      "name": "Mi5G Score",
-      "one_line": "نتائج ومواعيد فرقك المفضلة وجداول الترتيب",
-      "description": "بطاقة وتطبيق رياضي مصمم لشاشة التلفاز والريموت يعرض نتائج ومواعيد مباريات اليوم والغد مباشرةً بالتوقيت المحلي، مع إمكانية اختيار فرقك ودورياتك المفضلة (دوري روشن السعودي، دوري أبطال أوروبا، الدوري الإنجليزي، الإسباني، الإيطالي، المصري، القطري، الإماراتي، ودوري أبطال آسيا) بضغطة زر، مع البطولات الكبرى، وتذكير قبل انطلاق المباراة، وملاحظة عند تعارضها مع وقت الصلاة، ونتيجة مباشرة مثبّتة في زاوية الشاشة.",
-      "package": "com.midroid.mi5gtv.matches",
-      "type": "card",
-      "tier": "verified",
-      "publisher": "al3nkboot",
-      "source": "https://github.com/al3nkboot/mi5g-tv",
-      "licence": "MIT",
-      "accent": "#10B981",
-      "artwork": null,
-      "versions": [
-        {
-          "version_code": 5,
-          "version_name": "2.2.0",
-          "released": "2026-12-11T19:05:00Z",
-          "apk": {
-            "url": "https://github.com/al3nkboot/mi5g-tv/releases/download/v2.7.2/mi5g-tv-score.apk",
-            "size": 287307,
-            "sha256": "8dab7bdd518af18005bf12311b54ab621dc09d213dccb8b7bdf29c8e5b70bee1",
-            "signer_sha256": "c1f317965f154fe5e79fe7483abd5dd5dec7df57d87f3a645a5fd12f39a5480c"
-          },
-          "permissions": [
-            {
-              "permission": "android.permission.INTERNET",
-              "plain_words": "يجلب نتائج ومواعيد المباريات وجداول الترتيب من ESPN."
-            },
-            {
-              "permission": "android.permission.SYSTEM_ALERT_WINDOW",
-              "plain_words": "يعرض النتيجة المثبّتة وتنبيه انطلاق المباراة فوق أي تطبيق."
-            },
-            {
-              "permission": "android.permission.SCHEDULE_EXACT_ALARM",
-              "plain_words": "يضبط منبّهًا دقيقًا قبل انطلاق المباراة التي طلبت التذكير بها."
-            },
-            {
-              "permission": "android.permission.RECEIVE_BOOT_COMPLETED",
-              "plain_words": "يعيد جدولة تذكيرات المباريات بعد تشغيل التلفاز."
-            },
-            {
-              "permission": "android.permission.FOREGROUND_SERVICE",
-              "plain_words": "يبقي النتيجة المثبّتة تتحدّث أثناء استخدام تطبيقات أخرى."
-            },
-            {
-              "permission": "android.permission.POST_NOTIFICATIONS",
-              "plain_words": "يعرض إشعار التذكير إذا تعذّر عرضه فوق الشاشة."
-            }
-          ],
-          "network": "يجلب النتائج والمواعيد وجداول الترتيب من واجهة ESPN العامة فقط.",
-          "min_sdk": 26,
-          "abis": [
-            "armeabi-v7a",
-            "arm64-v8a",
-            "x86",
-            "x86_64"
-          ],
-          "post_install": []
-        }
-      ]
-    },
-    {
-      "id": "retro",
-      "name": "Retro",
-      "one_line": "NES games on the TV",
-      "description": "An open source game browser and NES player made for low end TVs. It downloads free homebrew games from their authors' own pages and checks each one before it is stored. Your own game files in the Roms folder on the TV show up too.",
-      "package": "io.github.udhaykumarbala.retro",
-      "type": "app",
-      "tier": "community",
-      "publisher": "udhaykumarbala",
-      "source": "https://github.com/udhaykumarbala/tv-vibehack-retro",
-      "licence": "GPL-3.0",
-      "accent": "#E8A33D",
-      "artwork": null,
-      "versions": [
-        {
-          "version_code": 1,
-          "version_name": "0.1.0",
-          "released": "2026-10-19T09:20:32Z",
-          "apk": {
-            "url": "https://github.com/udhaykumarbala/tv-vibehack-retro/releases/download/v0.1.0/retro-release.apk",
-            "size": 3663466,
-            "sha256": "a3bcf445e1062d9e905b1d21b347236a6831e9ace6bfa1e76f9d154acf2d9db8",
-            "signer_sha256": "0202281bb726dbc12b82622dee50a278656128a82204db3cf055f8f5c006e405"
-          },
-          "permissions": [
-            {
-              "permission": "android.permission.INTERNET",
-              "plain_words": "Downloads free homebrew games and cover art over HTTPS."
-            },
-            {
-              "permission": "android.permission.READ_EXTERNAL_STORAGE",
-              "plain_words": "Reads your own game files from the Roms/NES folder on the TV."
-            },
-            {
-              "permission": "io.github.udhaykumarbala.retro.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
-              "plain_words": "Used only inside Retro itself; no other app can use it."
-            }
-          ],
-          "network": "Connects only to the pages and download links of the games you pick, and to their cover art, over HTTPS.",
-          "min_sdk": 26,
-          "abis": [
-            "armeabi-v7a",
-            "arm64-v8a"
-          ],
-          "post_install": []
-        }
-      ]
+     "version_code": 3,
+     "version_name": "1.2.0",
+     "released": "2026-10-26T10:00:00Z",
+     "apk": {
+      "url": "https://github.com/al3nkboot/mi5g-tv/releases/download/v1.5.0/mi5g-tv-dns.apk",
+      "size": 74431,
+      "sha256": "64779a082c41d779f66ccc9188b519d79c83eeaeb022b3e96d983d4fc7e58106",
+      "signer_sha256": "c1f317965f154fe5e79fe7483abd5dd5dec7df57d87f3a645a5fd12f39a5480c"
+     },
+     "permissions": [
+      {
+       "permission": "android.permission.INTERNET",
+       "plain_words": "يفحص زمن استجابة خادم DNS المختار للتأكد من عمله بنجاح."
+      }
+     ],
+     "network": "يتصل فقط بخادم DNS المشفّر الذي تختاره (AdGuard أو Cloudflare) لتصفية الإعلانات.",
+     "min_sdk": 26,
+     "abis": [
+      "armeabi-v7a",
+      "arm64-v8a",
+      "x86",
+      "x86_64"
+     ],
+     "post_install": []
     }
-  ],
-  "revoked": []
+   ]
+  },
+  {
+   "id": "prayer-weather",
+   "name": "مواقيتي",
+   "one_line": "مواقيت الصلاة والأذان على التلفاز مع إعدادات من الهاتف",
+   "description": "مواقيت الصلاة الخمس والشروق بمحرك مواقيتي وتقويم عُمان، مع الأذان الكامل فوق أي تطبيق (الأذان الإجباري)، وتنبيه قبل الأذان، وودجت عائم اختياري للصلاة القادمة، وتذكير الجمعة بسورة الكهف، وإذاعة القرآن الكريم المباشرة. تُضبط الإعدادات من هاتفك، مع خيار حساب العصر حنفي أو شافعي، وتعديل وتنبيه لكل صلاة على حدة، وأذان فجر منفصل.",
+   "package": "com.midroid.mi5gtv.prayer",
+   "type": "card",
+   "tier": "verified",
+   "publisher": "al3nkboot",
+   "source": "https://github.com/al3nkboot/mi5g-tv",
+   "licence": "MIT",
+   "accent": "#2EC4B6",
+   "artwork": null,
+   "versions": [
+    {
+     "version_code": 8,
+     "version_name": "2.3.0",
+     "released": "2026-12-11T19:05:00Z",
+     "apk": {
+      "url": "https://github.com/al3nkboot/mi5g-tv/releases/download/v2.7.2/mi5g-tv-prayer.apk",
+      "size": 3040113,
+      "sha256": "6c9fc53c4037d13bebd0610d02766501d7ca5a1fb35235c778b79394c2e2cdf0",
+      "signer_sha256": "c1f317965f154fe5e79fe7483abd5dd5dec7df57d87f3a645a5fd12f39a5480c"
+     },
+     "permissions": [
+      {
+       "permission": "android.permission.INTERNET",
+       "plain_words": "يشغّل بث إذاعات القرآن الكريم العامة عند طلبك فقط."
+      },
+      {
+       "permission": "android.permission.SYSTEM_ALERT_WINDOW",
+       "plain_words": "يعرض تنبيه الصلاة والأذان والودجت العائم فوق أي تطبيق."
+      },
+      {
+       "permission": "android.permission.USE_EXACT_ALARM",
+       "plain_words": "يضبط منبّهًا دقيقًا لكل وقت صلاة."
+      },
+      {
+       "permission": "android.permission.RECEIVE_BOOT_COMPLETED",
+       "plain_words": "يعيد جدولة التنبيهات بعد تشغيل التلفاز."
+      },
+      {
+       "permission": "android.permission.FOREGROUND_SERVICE",
+       "plain_words": "يبقى الأذان والودجت يعملان أثناء استخدام تطبيقات أخرى."
+      }
+     ],
+     "network": "يحسب مواقيت الصلاة محليًا بدون إنترنت؛ الإنترنت فقط لبث الإذاعة عند تشغيلها.",
+     "min_sdk": 26,
+     "abis": [
+      "armeabi-v7a",
+      "arm64-v8a",
+      "x86",
+      "x86_64"
+     ],
+     "post_install": []
+    }
+   ]
+  },
+  {
+   "id": "tv-speedtest",
+   "name": "قياس سرعة الإنترنت",
+   "one_line": "فحص سرعة التنزيل والبنق وجودة بث 4K على التلفاز",
+   "description": "أداة مصممة لشاشة التلفاز والريموت لقياس سرعة التنزيل الفعلية (Mbps) وزمن الاستجابة (Ping) واستقرار الشبكة (Jitter)، مع تقييم فوري لمدى جاهزية اتصال التلفاز لبث الفيديو بدقة 4K HDR والمباريات المباشرة.",
+   "package": "com.midroid.mi5gtv.speedtest",
+   "type": "card",
+   "tier": "verified",
+   "publisher": "al3nkboot",
+   "source": "https://github.com/al3nkboot/mi5g-tv",
+   "licence": "MIT",
+   "accent": "#3A86E8",
+   "artwork": null,
+   "versions": [
+    {
+     "version_code": 2,
+     "version_name": "1.1.0",
+     "released": "2026-10-24T12:00:00Z",
+     "apk": {
+      "url": "https://github.com/al3nkboot/mi5g-tv/releases/download/v1.3.1/mi5g-tv-speedtest.apk",
+      "size": 82626,
+      "sha256": "d0b0c6762941498110167ca054b102301ff859c36c248aa98dc25757b37b4b5f",
+      "signer_sha256": "c1f317965f154fe5e79fe7483abd5dd5dec7df57d87f3a645a5fd12f39a5480c"
+     },
+     "permissions": [
+      {
+       "permission": "android.permission.INTERNET",
+       "plain_words": "يقيس سرعة التنزيل وزمن الاستجابة (Ping) عند الضغط على زر الفحص."
+      }
+     ],
+     "network": "يتصل بخوادم قياس السرعة عبر HTTPS فقط عندما تضغط على زر بدء الفحص.",
+     "min_sdk": 26,
+     "abis": [
+      "armeabi-v7a",
+      "arm64-v8a",
+      "x86",
+      "x86_64"
+     ],
+     "post_install": []
+    }
+   ]
+  },
+  {
+   "id": "tv-files",
+   "name": "مدير ملفات التلفاز",
+   "one_line": "تصفح مجلد التنزيلات والذاكرة وملفات USB بالريموت",
+   "description": "متصفح ملفات خفيف وسريع مصمم خصيصًا لريموت التلفاز بدون أي إعلانات. يعرض المساحة الحرة والمستخدمة على التلفاز ويتيح تصفح مجلد التنزيلات (Download) والأفلام والصور ووحدات تخزين USB بسهولة.",
+   "package": "com.midroid.mi5gtv.files",
+   "type": "card",
+   "tier": "verified",
+   "publisher": "al3nkboot",
+   "source": "https://github.com/al3nkboot/mi5g-tv",
+   "licence": "MIT",
+   "accent": "#9B6BFF",
+   "artwork": null,
+   "versions": [
+    {
+     "version_code": 2,
+     "version_name": "1.1.0",
+     "released": "2026-10-24T12:00:00Z",
+     "apk": {
+      "url": "https://github.com/al3nkboot/mi5g-tv/releases/download/v1.3.1/mi5g-tv-files.apk",
+      "size": 70335,
+      "sha256": "e119611de04ea185d44f541884436274acae40d18737a053555f0769afe985cc",
+      "signer_sha256": "c1f317965f154fe5e79fe7483abd5dd5dec7df57d87f3a645a5fd12f39a5480c"
+     },
+     "permissions": [
+      {
+       "permission": "android.permission.READ_EXTERNAL_STORAGE",
+       "plain_words": "يعرض الملفات والمجلدات الموجودة في ذاكرة التلفاز ومجلد التنزيلات."
+      }
+     ],
+     "network": "لا يتصل بالإنترنت إطلاقًا؛ يعمل محليًا بالكامل على التلفاز.",
+     "min_sdk": 26,
+     "abis": [
+      "armeabi-v7a",
+      "arm64-v8a",
+      "x86",
+      "x86_64"
+     ],
+     "post_install": []
+    }
+   ]
+  },
+  {
+   "id": "tv-matches",
+   "name": "Mi5G Score",
+   "one_line": "نتائج ومواعيد فرقك المفضلة وجداول الترتيب",
+   "description": "بطاقة وتطبيق رياضي مصمم لشاشة التلفاز والريموت يعرض نتائج ومواعيد مباريات اليوم والغد مباشرةً بالتوقيت المحلي، مع إمكانية اختيار فرقك ودورياتك المفضلة (دوري روشن السعودي، دوري أبطال أوروبا، الدوري الإنجليزي، الإسباني، الإيطالي، المصري، القطري، الإماراتي، ودوري أبطال آسيا) بضغطة زر، مع البطولات الكبرى، وتذكير قبل انطلاق المباراة، وملاحظة عند تعارضها مع وقت الصلاة، ونتيجة مباشرة مثبّتة في زاوية الشاشة.",
+   "package": "com.midroid.mi5gtv.matches",
+   "type": "card",
+   "tier": "verified",
+   "publisher": "al3nkboot",
+   "source": "https://github.com/al3nkboot/mi5g-tv",
+   "licence": "MIT",
+   "accent": "#10B981",
+   "artwork": null,
+   "versions": [
+    {
+     "version_code": 5,
+     "version_name": "2.2.0",
+     "released": "2026-12-11T19:05:00Z",
+     "apk": {
+      "url": "https://github.com/al3nkboot/mi5g-tv/releases/download/v2.7.2/mi5g-tv-score.apk",
+      "size": 287307,
+      "sha256": "8dab7bdd518af18005bf12311b54ab621dc09d213dccb8b7bdf29c8e5b70bee1",
+      "signer_sha256": "c1f317965f154fe5e79fe7483abd5dd5dec7df57d87f3a645a5fd12f39a5480c"
+     },
+     "permissions": [
+      {
+       "permission": "android.permission.INTERNET",
+       "plain_words": "يجلب نتائج ومواعيد المباريات وجداول الترتيب من ESPN."
+      },
+      {
+       "permission": "android.permission.SYSTEM_ALERT_WINDOW",
+       "plain_words": "يعرض النتيجة المثبّتة وتنبيه انطلاق المباراة فوق أي تطبيق."
+      },
+      {
+       "permission": "android.permission.SCHEDULE_EXACT_ALARM",
+       "plain_words": "يضبط منبّهًا دقيقًا قبل انطلاق المباراة التي طلبت التذكير بها."
+      },
+      {
+       "permission": "android.permission.RECEIVE_BOOT_COMPLETED",
+       "plain_words": "يعيد جدولة تذكيرات المباريات بعد تشغيل التلفاز."
+      },
+      {
+       "permission": "android.permission.FOREGROUND_SERVICE",
+       "plain_words": "يبقي النتيجة المثبّتة تتحدّث أثناء استخدام تطبيقات أخرى."
+      },
+      {
+       "permission": "android.permission.POST_NOTIFICATIONS",
+       "plain_words": "يعرض إشعار التذكير إذا تعذّر عرضه فوق الشاشة."
+      }
+     ],
+     "network": "يجلب النتائج والمواعيد وجداول الترتيب من واجهة ESPN العامة فقط.",
+     "min_sdk": 26,
+     "abis": [
+      "armeabi-v7a",
+      "arm64-v8a",
+      "x86",
+      "x86_64"
+     ],
+     "post_install": []
+    }
+   ]
+  },
+  {
+   "id": "retro",
+   "name": "Retro",
+   "one_line": "NES games on the TV",
+   "description": "An open source game browser and NES player made for low end TVs. It downloads free homebrew games from their authors' own pages and checks each one before it is stored. Your own game files in the Roms folder on the TV show up too.",
+   "package": "io.github.udhaykumarbala.retro",
+   "type": "app",
+   "tier": "community",
+   "publisher": "udhaykumarbala",
+   "source": "https://github.com/udhaykumarbala/tv-vibehack-retro",
+   "licence": "GPL-3.0",
+   "accent": "#E8A33D",
+   "artwork": null,
+   "versions": [
+    {
+     "version_code": 1,
+     "version_name": "0.1.0",
+     "released": "2026-10-19T09:20:32Z",
+     "apk": {
+      "url": "https://github.com/udhaykumarbala/tv-vibehack-retro/releases/download/v0.1.0/retro-release.apk",
+      "size": 3663466,
+      "sha256": "a3bcf445e1062d9e905b1d21b347236a6831e9ace6bfa1e76f9d154acf2d9db8",
+      "signer_sha256": "0202281bb726dbc12b82622dee50a278656128a82204db3cf055f8f5c006e405"
+     },
+     "permissions": [
+      {
+       "permission": "android.permission.INTERNET",
+       "plain_words": "Downloads free homebrew games and cover art over HTTPS."
+      },
+      {
+       "permission": "android.permission.READ_EXTERNAL_STORAGE",
+       "plain_words": "Reads your own game files from the Roms/NES folder on the TV."
+      },
+      {
+       "permission": "io.github.udhaykumarbala.retro.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+       "plain_words": "Used only inside Retro itself; no other app can use it."
+      }
+     ],
+     "network": "Connects only to the pages and download links of the games you pick, and to their cover art, over HTTPS.",
+     "min_sdk": 26,
+     "abis": [
+      "armeabi-v7a",
+      "arm64-v8a"
+     ],
+     "post_install": []
+    }
+   ]
+  }
+ ],
+ "revoked": []
 }

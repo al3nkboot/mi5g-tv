@@ -19,7 +19,7 @@ class SeedIndexTest {
     @Test fun seedVerifiesAgainstTheCompiledRoot() {
         val verdict = TrustRoots.indexVerifier().verify(index, indexSig, keys, keysSig, null, MinisignIndexVerifier.VERIFY_IGNORING_EXPIRY)
         val ok = verdict as? IndexVerdict.Ok ?: error("seed does not verify: $verdict")
-        assertEquals(12, ok.index.sequence)
+        assertEquals(13, ok.index.sequence)
         // 2.7.2: prayer 2.3.0 / versionCode 8 (Hijri occasions and the evening reminder).
         val prayer = ok.index.modules.first { it.id == "prayer-weather" }.versions.single()
         assertEquals(8L, prayer.versionCode)
