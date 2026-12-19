@@ -150,6 +150,16 @@ class ProfilesTest {
         assertTrue(KnownLaunchers.CVTE_MARS !in KnownLaunchers.generic)
         assertTrue(Quirk.STOCK_LAUNCHER_KEEP_ENABLED in hidpt.quirks)
         assertTrue(KnownLaunchers.CVTE_MARS.pkg in hidpt.neverDisable)
+        // Issue #60: the reporter's Source/HDMI panel is a settings activity with no leanback
+        // entry point, confirmed over ADB; the profile binds it as the source panel and keeps
+        // every CVTE package he listed enabled.
+        assertEquals("com.cvte.tv.setting/.TvSettingActivity", hidpt.sourcePanel?.flat)
+        assertEquals(null, hidpt.liveTv)
+        for (pkg in listOf("com.cvte.tv.setting", "com.cvte.tvservice", "com.cvte.tv.globalui",
+            "com.cvte.tv.launcher.mars", "com.cvte.settings", "com.cvte.tv.api.impl")) {
+            assertTrue(p(pkg) in hidpt.neverDisable, "$pkg must never be disabled on hidpt-smart-tv")
+            assertTrue(hidpt.groups.none { g -> g.packages.any { it.name == p(pkg) } }, "$pkg is listed for switch-off")
+        }
     }
 
     // Issue #60: the Amlogic t950s_be30ak's Zeasn home owns the inputs and boot, the set has no
@@ -161,6 +171,7 @@ class ProfilesTest {
         assertEquals(listOf(KnownLaunchers.ZEASN), t950s.stockLaunchers)
         assertTrue(KnownLaunchers.ZEASN !in KnownLaunchers.generic)
         assertEquals(p("com.cultraview.livetv"), t950s.liveTv)
+        assertEquals(null, t950s.sourcePanel)
         assertTrue(Quirk.STOCK_LAUNCHER_KEEP_ENABLED in t950s.quirks)
         assertTrue(Quirk.SLOW_BOOT in t950s.quirks)
         assertTrue(KnownLaunchers.ZEASN.pkg in t950s.neverDisable)

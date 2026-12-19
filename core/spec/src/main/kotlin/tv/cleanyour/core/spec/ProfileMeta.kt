@@ -16,6 +16,7 @@ internal data class FolderMeta(
     val platform: String,
     val stockLaunchers: List<String> = emptyList(),
     val liveTv: String? = null,
+    val sourcePanel: String? = null,
     val setupWraith: String? = null,
     val quirks: List<String> = emptyList(),
     val neverDisable: List<String> = emptyList(),

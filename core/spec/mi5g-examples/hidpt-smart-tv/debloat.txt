@@ -7,6 +7,8 @@
 # profile keeps com.cvte.tv.launcher.mars enabled (STOCK_LAUNCHER_KEEP_ENABLED + neverDisable) and the
 # home switch is set-home-activity only. CVTE firmware of this family also sends the Home key and boot
 # as MAIN + HOME + COMMON_HOME, so the Mi5G launcher declares a COMMON_HOME filter beside HOME.
+# Issue #60: Source/HDMI and quick settings live in com.cvte.tv.setting/.TvSettingActivity (reporter,
+# over ADB), bound as the profile source panel; all six CVTE packages he listed are neverDisable.
 
 # Content, ads and recommendation rows
 com.google.android.tvrecommendations                # Home screen recommendation ad service
