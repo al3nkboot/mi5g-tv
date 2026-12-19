@@ -27,7 +27,7 @@ internal object ProfileBundleJson {
     @Serializable data class ProfileDto(
         val id: String, val match: MatchDto, val platform: String, val stockLaunchers: List<String>, val liveTv: String?,
         val setupWraith: String?, val quirks: List<String>, val groups: List<GroupDto>, val neverDisable: List<String>,
-        val suggestedDock: List<String>, val tested: TestedDto?, val sourceSha256: String,
+        val suggestedDock: List<String>, val tested: TestedDto?, val sourceSha256: String, val sourcePanel: String? = null,
     )
     @Serializable data class MatchDto(val models: List<String>, val devices: List<String>, val brand: String?, val sdkMin: Int?, val sdkMax: Int?, val fingerprintPrefix: String?)
     @Serializable data class TestedDto(val by: String?, val firmware: String?, val daysLivedWith: Int?, val rebootTested: Boolean)
@@ -51,7 +51,7 @@ internal object ProfileBundleJson {
                 p.id, p.match.let { MatchDto(it.models, it.devices, it.brand, it.sdkMin, it.sdkMax, it.fingerprintPrefix) }, p.platform.name,
                 p.stockLaunchers.map { it.flat }, p.liveTv?.value, p.setupWraith?.value, p.quirks.map { it.name }.sorted(), p.groups.map { it.dto() },
                 p.neverDisable.map { it.value }, p.suggestedDock.map { it.value },
-                p.tested?.let { TestedDto(it.by, it.firmware, it.daysLivedWith, it.rebootTested) }, p.sourceSha256.hex,
+                p.tested?.let { TestedDto(it.by, it.firmware, it.daysLivedWith, it.rebootTested) }, p.sourceSha256.hex, p.sourcePanel?.flat,
             )
         },
         sureSets = b.sureSets.map { s -> SureSetDto(s.brand, s.profileIds, s.groups.map { it.dto() }, s.stockLaunchers.map { it.flat }) },
@@ -70,6 +70,7 @@ internal object ProfileBundleJson {
                     quirks = p.quirks.map { Quirk.valueOf(it) }.toSet(), groups = p.groups.map { it.model() },
                     neverDisable = p.neverDisable.map(::PackageName).toSet(), suggestedDock = p.suggestedDock.map(::PackageName),
                     tested = p.tested?.let { TestedInfo(it.by, it.firmware, it.daysLivedWith, it.rebootTested) }, sourceSha256 = Sha256(p.sourceSha256),
+                    sourcePanel = p.sourcePanel?.let(::component),
                 )
             },
             d.sureSets.map { s -> SureSet(s.brand, s.profiles, s.groups.map { it.model() }, s.stockLaunchers.map(::component)) },

@@ -199,7 +199,8 @@ class ModulesMachine(
         val choice = d.homePrefs.load(tvId)
         if (Cards.current(d, tvId, choice, overlay)) return null
         val theme = choice?.themeId?.let { id -> d.themes.bundled().firstOrNull { it.id == id } }
-        val look = Look.encode(d.encoder, d.blobs, theme, choice?.dock.orEmpty(), cards = true, parental = choice?.parental)
+        val profile = d.profileOf(tv)
+        val look = Look.encode(d.encoder, d.blobs, theme, choice?.dock.orEmpty(), cards = true, parental = choice?.parental, liveTv = profile?.liveTv, sourcePanel = profile?.sourcePanel)
         return look to HomeChoice(look.doc.dockApps.orEmpty(), theme?.id, cards = true, parental = choice?.parental)
     }
 

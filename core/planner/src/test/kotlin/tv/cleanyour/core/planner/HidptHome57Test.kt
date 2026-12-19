@@ -1,6 +1,7 @@
 package tv.cleanyour.core.planner
 
 import tv.cleanyour.core.model.EnabledState
+import tv.cleanyour.core.model.PackageName
 import tv.cleanyour.core.model.Op
 import tv.cleanyour.core.model.PackageState
 import tv.cleanyour.core.spec.BundledProfileSource
@@ -26,6 +27,11 @@ class HidptHome57Test {
             extra = mapOf(
                 PlannerFixtures.installedLauncher(),
                 cvte.pkg to PackageState(EnabledState.ENABLED, true, 1, null, false, false, "CVTE Home", false),
+                // Issue #60: every CVTE package the reporter listed, present as system apps.
+                *listOf("com.cvte.tv.setting", "com.cvte.tvservice", "com.cvte.tv.globalui",
+                    "com.cvte.settings", "com.cvte.tv.api.impl").map {
+                    PackageName(it) to PackageState(EnabledState.ENABLED, true, 1, null, false, false, it, false)
+                }.toTypedArray(),
             ),
         )
         // Everything the profile lists is kept, so the only switch-off the plan could still hold
@@ -42,6 +48,7 @@ class HidptHome57Test {
         val off = p.steps.map { it.op }.filterIsInstance<Op.Disable>().map { it.pkg }
         assertTrue(off.none { it in system }, "the HiDPT plan switches off system packages: $off")
         assertTrue(cvte.pkg !in off, "the HiDPT plan switches off the CVTE home: $off")
+        assertTrue(off.none { it.value.startsWith("com.cvte.") }, "the HiDPT plan switches off a CVTE package: $off")
         // The switch itself still runs, by set-home-activity alone, inside its guarded section,
         // and the rollback needs no Enable for a home that was never switched off.
         assertTrue(p.steps.any { it.op == Op.SetHome(PlannerFixtures.launcher) }, p.steps.map { it.op }.toString())

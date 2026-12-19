@@ -3891,16 +3891,22 @@
         "com.cvte.tv.launcher.mars"
       ],
       "liveTv": null,
+      "sourcePanel": "com.cvte.tv.setting/.TvSettingActivity",
       "setupWraith": null,
       "quirks": [
         "STOCK_LAUNCHER_KEEP_ENABLED"
       ],
       "neverDisable": [
-        "com.cvte.tv.launcher.mars"
+        "com.cvte.tv.setting",
+        "com.cvte.tvservice",
+        "com.cvte.tv.globalui",
+        "com.cvte.tv.launcher.mars",
+        "com.cvte.settings",
+        "com.cvte.tv.api.impl"
       ],
       "suggestedDock": [],
       "tested": {
-        "by": "Facts from the TV report in issue #27; package list is the shared Android TV baseline",
+        "by": "Facts from the TV reports in issues #27, #57 and #60; Source/HDMI panel component confirmed by the reporter over ADB in #60, not field-tested yet",
         "firmware": null,
         "daysLivedWith": null,
         "rebootTested": false

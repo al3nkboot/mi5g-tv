@@ -1,5 +1,6 @@
 package tv.cleanyour.core.spec
 
+import tv.cleanyour.core.model.Component
 import tv.cleanyour.core.model.GroupDefault
 import tv.cleanyour.core.model.PackageEntry
 import tv.cleanyour.core.model.PackageGroup
@@ -196,6 +197,11 @@ internal object DebloatTxt {
             suggestedDock = meta?.suggestedDock?.map(::PackageName) ?: emptyList(),
             tested = tested,
             sourceSha256 = sha256(text),
+            sourcePanel = meta?.sourcePanel?.let { flat ->
+                val i = flat.indexOf('/')
+                require(i > 0) { "not a component: $flat" }
+                Component(PackageName(flat.substring(0, i)), flat.substring(i + 1))
+            },
         )
     }
 }

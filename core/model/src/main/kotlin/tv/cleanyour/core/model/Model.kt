@@ -113,4 +113,7 @@ data class ProfileMatch(val models: List<String>, val devices: List<String>, val
 data class TestedInfo(val by: String?, val firmware: String?, val daysLivedWith: Int?, val rebootTested: Boolean)
 data class Profile(val id: String, val match: ProfileMatch, val platform: Platform, val stockLaunchers: List<Component>,
     val liveTv: PackageName?, val setupWraith: PackageName?, val quirks: Set<Quirk>, val groups: List<PackageGroup>,
-    val neverDisable: Set<PackageName>, val suggestedDock: List<PackageName>, val tested: TestedInfo?, val sourceSha256: Sha256)
+    val neverDisable: Set<PackageName>, val suggestedDock: List<PackageName>, val tested: TestedInfo?, val sourceSha256: Sha256,
+    // Issue #60: the maker's own Source/HDMI panel as an explicit component, for sets whose
+    // inputs live in a settings activity with no leanback entry point (hidpt-smart-tv).
+    val sourcePanel: Component? = null)
