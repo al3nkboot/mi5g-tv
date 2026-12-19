@@ -14,6 +14,7 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <permission android:name="com.midroid.mi5gtv.prayer.permission.READ_TIMES" android:protectionLevel="signature" />
 
     <application
         android:allowBackup="false"
@@ -82,6 +83,7 @@
         <provider
             android:name=".TimesProvider"
             android:authorities="com.midroid.mi5gtv.prayer.times"
-            android:exported="true" />
+            android:exported="true"
+            android:readPermission="com.midroid.mi5gtv.prayer.permission.READ_TIMES" />
     </application>
 </manifest>
