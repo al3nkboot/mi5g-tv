@@ -2,6 +2,61 @@
   "schema": 1,
   "upstreamCommit": "f63a1eb",
   "profiles": {
+    "amlogic-t950s-be30ak": {
+      "match": {
+        "models": [
+          "t950s_be30ak"
+        ],
+        "devices": [
+          "t950s_be30ak"
+        ],
+        "brand": "Amlogic",
+        "sdkMin": 34,
+        "sdkMax": 34,
+        "fingerprintPrefix": null
+      },
+      "platform": "ANDROID_TV",
+      "stockLaunchers": [
+        "com.zeasn.launcher"
+      ],
+      "liveTv": "com.cultraview.livetv",
+      "setupWraith": null,
+      "quirks": [
+        "STOCK_LAUNCHER_KEEP_ENABLED",
+        "SLOW_BOOT"
+      ],
+      "neverDisable": [
+        "com.zeasn.launcher",
+        "com.cultraview.livetv",
+        "com.cultraview.tvboot",
+        "android.cultraview.tv.service",
+        "com.cultraview.setting"
+      ],
+      "suggestedDock": [
+        "com.cultraview.livetv"
+      ],
+      "tested": {
+        "by": "Facts and the full system package list from the TV report in issue #60; not field-tested yet",
+        "firmware": "UP1A.231005.007.A1",
+        "daysLivedWith": null,
+        "rebootTested": false
+      },
+      "groups": {
+        "Retail demo mode (optional)": {
+          "category": "demo",
+          "ask": true
+        },
+        "Preloaded apps (optional)": {
+          "category": "preloads",
+          "ask": true
+        },
+        "Screensaver (optional)": {
+          "category": "screensaver",
+          "ask": true
+        }
+      },
+      "packages": {}
+    },
     "acer-ar32ap2841hdfl": {
       "match": {
         "models": [

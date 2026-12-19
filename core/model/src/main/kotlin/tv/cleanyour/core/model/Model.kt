@@ -103,7 +103,10 @@ enum class Quirk { HDMI_SWITCH, HOME_TAKEOVER_SETUPWRAITH, EXTRA_HOME_CLAIMERS, 
     WIRELESS_DEBUG_PAIRING_REQUIRED, USB_POWER_CUT_WHILE_DEBUGGING, SETTLE_BEFORE_REBOOT, STOCK_LAUNCHER_KEEP_ENABLED,
     // RF-PROFILES-63 P11: the profile's own report says the wizard's RecoveryActivity takes Home once
     // the stock launcher is off and can crash-loop the TV there, so the wizard is switched off first.
-    WIZARD_FIRST }
+    WIZARD_FIRST,
+    // Issue #60: cold boot takes about five minutes to reach a stable home screen, so boot
+    // waits run twice as long or the switch times out while the set is still starting.
+    SLOW_BOOT }
 data class PackageEntry(val name: PackageName, val note: String?)
 data class PackageGroup(val id: String, val title: String, val default: GroupDefault, val packages: List<PackageEntry>)
 data class ProfileMatch(val models: List<String>, val devices: List<String>, val brand: String?, val sdkMin: Int?, val sdkMax: Int?, val fingerprintPrefix: String?)

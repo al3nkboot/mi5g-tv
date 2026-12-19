@@ -22,6 +22,7 @@ import tv.cleanyour.core.model.PackageState
 import tv.cleanyour.core.model.Prior
 import tv.cleanyour.core.model.ProbeKind
 import tv.cleanyour.core.model.Profile
+import tv.cleanyour.core.model.Quirk
 import tv.cleanyour.core.model.ReadArg
 import tv.cleanyour.core.model.Sha256
 import tv.cleanyour.core.model.SettingKey
@@ -583,7 +584,10 @@ class DefaultEngine(
             is Op.Settle -> { delay(op.seconds * 1000L); return Outcome.Ok }
             Op.Reboot -> {
                 session.reboot()
-                return when (session.awaitBoot(bootTimeoutMs)) {
+                // Issue #60: a SLOW_BOOT set needs about five minutes to reach a stable home
+                // screen, so its boot wait doubles instead of timing out mid-start.
+                val waitMs = if (run.profile?.let { Quirk.SLOW_BOOT in it.quirks } == true) bootTimeoutMs * 2 else bootTimeoutMs
+                return when (session.awaitBoot(waitMs)) {
                     is BootOutcome.Back -> Outcome.Ok
                     BootOutcome.Timeout -> Outcome.Lost(AdbError.Transport.Timeout("boot"))
                 }
