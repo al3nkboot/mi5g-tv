@@ -1,4 +1,5 @@
 # package	name	description	category
+# Every shipped profile package needs a row here (ProfilesTest).
 ae.dmi.awaan	أوان (Awaan)	Dubai Media streaming app	streaming
 air.ITVMobilePlayer	ITVX	UK ITV streaming app	streaming
 air.com.vudu.air.DownloaderTablet	Vudu (Fandango at Home)	Movie rental and purchase app	streaming
