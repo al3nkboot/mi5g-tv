@@ -51,6 +51,8 @@ public final class ControlCenterActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         KidsProfile.guard(this);   // 2.4 M7: kids profile PIN
+        DisplayComfort.applyToWindow(this);   // 3.0: chosen display mode / AFR for Mi5G windows
+        DisplayComfort.syncNight(this);       // 3.0: night layer back after a reboot
         float dp = getResources().getDisplayMetrics().density;
         FrameLayout scrim = new FrameLayout(this);
         scrim.setBackgroundColor(0x66000000);
@@ -107,8 +109,12 @@ public final class ControlCenterActivity extends Activity {
                 () -> start(new Intent(Intent.ACTION_VIEW, Uri.parse("https://fast.com"))));
         Rows.add(this, rows, R.drawable.ic_wifi, getString(R.string.mi5g_cc_wifi), null,
                 () -> start(new Intent(Settings.ACTION_WIFI_SETTINGS)));
+        // 3.0: Bluetooth headphone panel (paired/found, connect/disconnect) inside Comfort.
         Rows.add(this, rows, R.drawable.ic_bluetooth, getString(R.string.mi5g_cc_bluetooth), null,
-                () -> start(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS)));
+                () -> start(new Intent(this, ComfortActivity.class)
+                        .putExtra(ComfortActivity.EXTRA_SECTION, ComfortActivity.SECTION_BLUETOOTH)));
+        Rows.add(this, rows, R.drawable.ic_picture, getString(R.string.mi5g_comfort), null,
+                () -> start(new Intent(this, ComfortActivity.class)));
         Rows.add(this, rows, R.drawable.ic_speaker, getString(R.string.mi5g_cc_sound), null,
                 () -> start(new Intent(Settings.ACTION_SOUND_SETTINGS)));
         Rows.add(this, rows, R.drawable.ic_memory, getString(R.string.mi5g_cc_ram), null, this::freeMemory);
