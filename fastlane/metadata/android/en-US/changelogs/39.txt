@@ -1,0 +1,1 @@
+3.0.0: customizable home screen, per-app remote buttons, display modes and night layer, content rows, and package safety tiers with unsafe packages locked by default. Not tested on a real TV yet.

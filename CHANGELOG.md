@@ -2,6 +2,31 @@
 
 All notable changes to the app. Versions follow [semantic versioning](https://semver.org/).
 
+## 3.0.0 (2026-12-22)
+
+<div dir="rtl">
+
+### الشاشة الرئيسية
+- أزرار ريموت قابلة للتخصيص لكل تطبيق، ولوحة سريعة، واختصارات مركبة حتى أربعة إجراءات.
+- حزم أيقونات وصفوف فئات بأسماء ومرشحات، واختيار ما يُفتح عند إقلاع التلفاز.
+- أوضاع عرض ومطابقة معدل إطارات وطبقة ليلية وإعدادات راحة أوضح.
+- صفوف محتوى جديدة: معاينة ومتابعة مشاهدة ووسائط محلية ومن وحدات التخزين الخارجية.
+
+### الأمان والحماية
+- مستويات أمان للحزم تظهر قبل أي إيقاف، والحزم غير الآمنة مقفلة افتراضيًا ولا تُفتح إلا من الإعداد.
+- حماية أوسع لشاشات فيستل ذات لوحة طوكيو حتى لا تُعطَّل حزم الريسيفر والمداخل ومشغّل المصنع.
+
+### إضافات سابقة لم تُنشر
+- إدخال نص عربي عبر حافظة التلفاز، واختصار وودجت للريموت، وإجراءات جماعية للتطبيقات.
+- وضع فأرة للريموت ورقابة أبوية من الهاتف، وإصلاحا ملف الأجهزة الآمن ومداخل هاي دي بي تي.
+
+### التحقق
+- لم تُختبر الميزات الجديدة على تلفاز حقيقي بعد، ونسخة التجربة تصل قبل النشر.
+
+</div>
+
+New in 3.0.0: customizable per-app remote buttons with a quick panel and compound shortcuts, icon packs, named category rows and boot target, display modes with frame-rate matching and a night layer, new home content rows, package safety tiers with unsafe packages locked by default, wider Vestel tokyo protection, plus the previously unreleased Arabic clipboard input, remote shortcut and widget, batch app actions, remote mouse mode, phone parental controls and the #60 fixes. Not tested on a real TV yet; a trial build comes before publishing.
+
 ## 2.9.0 (2026-12-17)
 
 <div dir="rtl">
