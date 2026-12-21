@@ -822,8 +822,11 @@ com.utsmta.app	recommended	R1-demo
 com.vectorunit.purple.googleplay	recommended	R1-preloads
 com.verizon.tv.ams	recommended	R1-tracking
 com.verizon.tv.launcher	unsafe	U3-home-screen
+com.vestel.overlay.tvcenter	unsafe	U7-system-never-disable
+com.vestel.overlay.tvinput	unsafe	U4-tv-input
 com.vestel.smartcenter	recommended	R1-tracking
 com.vestel.smartlogger	recommended	R1-tracking
+com.vestel.tv.service	unsafe	U7-system-never-disable
 com.vestel.tv.speedup	advanced	A1-brand
 com.vestel.vestelreporter	recommended	R1-tracking
 com.vewd.core.integration.dia	expert	E2-never-disable

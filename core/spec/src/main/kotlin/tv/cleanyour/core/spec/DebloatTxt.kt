@@ -156,7 +156,7 @@ internal object DebloatTxt {
             val (gc, gask) = meta?.groups?.get(g.title)?.let { ProfileCategory.of(it.category) to it.ask } ?: ProfileCategory.guess(g.title)
             for (e in g.entries) {
                 if (!seen.add(e.pkg)) continue
-                if (e.pkg == KnownLaunchers.SETUPWRAITH) { setupWraith = e.pkg; quirks += Quirk.HOME_TAKEOVER_SETUPWRAITH; continue }
+                if (e.pkg == KnownLaunchers.SETUPWRAITH) { setupWraith = e.pkg; if (meta?.quirks == null) quirks += Quirk.HOME_TAKEOVER_SETUPWRAITH; continue }
                 if (e.pkg in KnownLaunchers.byPackage) { stockPkgs += e.pkg; continue }
                 val override = meta?.packages?.get(e.pkg.value)
                 val (c, ask) = when {
@@ -167,7 +167,9 @@ internal object DebloatTxt {
                 placed += Placed(c, ask, PackageEntry(e.pkg, e.note))
             }
         }
-        if (setupWraith != null) quirks += Quirk.HOME_TAKEOVER_SETUPWRAITH
+        // Curated meta quirks are authoritative: a named setup wizard alone does not claim Home
+        // (Vestel tokyo keeps the stock launcher enabled instead, issue #21).
+        if (setupWraith != null && meta?.quirks == null) quirks += Quirk.HOME_TAKEOVER_SETUPWRAITH
 
         val groups = placed.groupBy { it.category.groupId(it.ask) }.entries
             .sortedWith(compareBy<Map.Entry<String, List<Placed>>>({ (_, v) -> if (v.first().category.default(v.first().ask) == GroupDefault.DISABLE) 0 else 1 }, { (_, v) -> v.first().category.ordinal }))
