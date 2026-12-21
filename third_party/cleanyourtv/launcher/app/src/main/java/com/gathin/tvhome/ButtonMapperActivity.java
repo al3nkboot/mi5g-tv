@@ -10,21 +10,29 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 import java.util.Map;
+import java.util.function.Consumer;
 
 /**
- * Mi5G 2.0 button mapper: any remote button, with an action per press, double press, triple press
- * and hold. Runs through InputKeyService, so it works over every app once that service is on.
+ * Button mapper: any remote button, with an action per press, double press, triple press and hold,
+ * globally or only inside one chosen app, plus composite shortcuts of two actions in order. Runs
+ * through InputKeyService (or HomeKeyService alone), so it works over every app once a service is on.
  */
 public final class ButtonMapperActivity extends Activity {
     static final String SMARTTUBE = "com.teamsmart.videomanager.tv";
     static final int[] PATTERNS = {PressPattern.SINGLE, PressPattern.DOUBLE, PressPattern.TRIPLE, PressPattern.HOLD};
     private LinearLayout rows;
     private boolean capturing;
+    /** Package the captured button will be scoped to; null captures a global rule. */
+    private String captureScope;
+    /** Action assigned straight to the captured button's single press; null asks as usual. */
+    private String captureAction;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         float dp = getResources().getDisplayMetrics().density;
+        float fontScale = getResources().getConfiguration().fontScale;
+        int width = (int) ((fontScale > 1.3f ? 680 : 560) * dp);
         ScrollView scroll = new ScrollView(this);
         scroll.setBackgroundColor(0xFF0B1F1E);
         LinearLayout col = new LinearLayout(this);
@@ -37,7 +45,7 @@ public final class ButtonMapperActivity extends Activity {
         title.setTextSize(26f);
         title.setTypeface(getResources().getFont(R.font.cairo), Typeface.BOLD);
         title.setGravity(Rows.start());
-        col.addView(title, new LinearLayout.LayoutParams((int) (560 * dp), -2));
+        col.addView(title, new LinearLayout.LayoutParams(width, -2));
         col.setGravity(Rows.start());
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
@@ -46,7 +54,7 @@ public final class ButtonMapperActivity extends Activity {
         rows = new LinearLayout(this);
         rows.setOrientation(LinearLayout.VERTICAL);
         panel.addView(rows);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams((int) (560 * dp), -2);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(width, -2);
         lp.topMargin = (int) (16 * dp);
         col.addView(panel, lp);
         scroll.addView(col);
@@ -89,16 +97,33 @@ public final class ButtonMapperActivity extends Activity {
         }
     }
 
-    String actionLabel(String a) {
-        if (a.startsWith("input:")) return a.substring(6);
-        if (a.startsWith("app:")) {
-            try {
-                return String.valueOf(getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(a.substring(4), 0)));
-            } catch (Exception e) {
-                return a.substring(4);
-            }
+    String appLabel(String pkg) {
+        try {
+            return String.valueOf(getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(pkg, 0)));
+        } catch (Exception e) {
+            return pkg;
         }
+    }
+
+    String actionLabel(String a) {
+        if (a.startsWith("seq:")) {
+            StringBuilder b = new StringBuilder();
+            for (String step : ButtonMap.steps(a)) {
+                if (b.length() > 0) b.append(" + ");
+                b.append(actionLabel(step));
+            }
+            return b.toString();
+        }
+        if (a.startsWith("input:")) {
+            String id = a.substring(6);
+            String name = HomeLayout.load(this).inputName(id);
+            if (!name.isEmpty()) return name;
+            for (ArrangeServer.InputRow in : ArrangeServer.inputs(this)) if (in.id.equals(id)) return in.label;
+            return id;
+        }
+        if (a.startsWith("app:")) return appLabel(a.substring(4));
         switch (a) {
+            case "quick_panel": return getString(R.string.mi5g_quick_panel);
             case "control_center": return getString(R.string.mi5g_action_control_center);
             case "settings": return getString(R.string.mi5g_action_settings);
             case "home": return getString(R.string.mi5g_action_home);
@@ -106,17 +131,29 @@ public final class ButtonMapperActivity extends Activity {
             case "recents": return getString(R.string.mi5g_action_recents);
             case "ignore": return getString(R.string.mi5g_action_ignore);
             case "inputs": return getString(R.string.mi5g_action_inputs);
+            case "mute": return getString(R.string.mi5g_action_mute);
+            case "sleep": return getString(R.string.mi5g_action_sleep);
+            case "screensaver": return getString(R.string.mi5g_action_screensaver);
+            case "store": return getString(R.string.mi5g_action_store);
             default: return a;
         }
     }
 
+    private void capture(String scope, String action) {
+        capturing = true;
+        captureScope = scope;
+        captureAction = action;
+        Toast.makeText(this, R.string.mi5g_mapper_press, Toast.LENGTH_LONG).show();
+    }
+
     private void build() {
         rows.removeAllViews();
-        Map<Integer, Map<String, String>> map = ButtonMap.load(this);
-        Rows.add(this, rows, R.drawable.ic_keys, getString(R.string.mi5g_mapper_add), null, () -> {
-            capturing = true;
-            Toast.makeText(this, R.string.mi5g_mapper_press, Toast.LENGTH_LONG).show();
-        });
+        ButtonMap.Rules rules = ButtonMap.loadRules(this);
+        Rows.add(this, rows, R.drawable.ic_keys, getString(R.string.mi5g_mapper_add), null,
+                () -> capture(null, null));
+        Rows.add(this, rows, R.drawable.ic_apps, getString(R.string.mi5g_mapper_add_app), null, this::pickApp);
+        Rows.add(this, rows, R.drawable.ic_settings, getString(R.string.mi5g_mapper_quick_panel), null,
+                () -> capture(null, "quick_panel"));
         Rows.add(this, rows, R.drawable.ic_play, getString(R.string.mi5g_mapper_youtube), null, () -> {
             ButtonMap.put(this, 190, PressPattern.SINGLE, "app:" + SMARTTUBE);
             ButtonMap.put(this, 4065, PressPattern.SINGLE, "app:" + SMARTTUBE);
@@ -126,66 +163,147 @@ public final class ButtonMapperActivity extends Activity {
             ButtonMap.put(this, KeyEvent.KEYCODE_SETTINGS, PressPattern.SINGLE, "control_center");
             saved();
         });
-        if (map.isEmpty()) {
+        if (rules.isEmpty()) {
             TextView empty = new TextView(this);
             empty.setText(R.string.mi5g_mapper_empty);
             empty.setTextColor(0x99FFFFFF);
             empty.setPadding(24, 16, 24, 16);
             rows.addView(empty);
         }
-        for (Map.Entry<Integer, Map<String, String>> e : map.entrySet()) {
+        for (Map.Entry<Integer, Map<String, String>> e : rules.global.entrySet()) {
             int code = e.getKey();
-            Rows.add(this, rows, R.drawable.ic_keys, keyName(code), summary(e.getValue()), () -> pickPattern(code));
+            Rows.add(this, rows, R.drawable.ic_keys, keyName(code), summary(e.getValue()),
+                    () -> pickPattern(code, null));
+        }
+        for (Map.Entry<String, Map<Integer, Map<String, String>>> app : rules.perApp.entrySet()) {
+            for (Map.Entry<Integer, Map<String, String>> e : app.getValue().entrySet()) {
+                int code = e.getKey();
+                String scope = app.getKey();
+                Rows.add(this, rows, R.drawable.ic_apps,
+                        getString(R.string.mi5g_mapper_in_app, appLabel(scope), keyName(code)),
+                        summary(e.getValue()), () -> pickPattern(code, scope));
+            }
         }
         rows.getChildAt(0).requestFocus();
     }
 
     private void saved() {
         InputKeyService.reloadIfRunning();
+        HomeKeyService.reloadIfRunning();
         build();
     }
 
-    private void pickPattern(int code) {
+    /** Chooses the app a new rule will belong to, then captures the button. */
+    private void pickApp() {
+        LinearLayout list = listDialog(getString(R.string.mi5g_mapper_pick_app));
+        for (String[] app : Mi5gSettingsActivity.apps(this)) {
+            Rows.add(this, list, 0, app[1], null, () -> {
+                dismissList();
+                capture(app[0], null);
+            });
+        }
+        showList(list);
+    }
+
+    private void pickPattern(int code, String scope) {
         LinearLayout[] r = new LinearLayout[1];
-        Dialog d = TileMenu.panel(this, keyName(code), r);
-        Map<String, String> cur = ButtonMap.load(this).get(code);
+        String title = scope == null ? keyName(code)
+                : getString(R.string.mi5g_mapper_in_app, appLabel(scope), keyName(code));
+        Dialog d = TileMenu.panel(this, title, r);
+        ButtonMap.Rules rules = ButtonMap.loadRules(this);
+        Map<Integer, Map<String, String>> byCode = scope == null ? rules.global : rules.perApp.get(scope);
+        Map<String, String> cur = byCode == null ? null : byCode.get(code);
         for (int p : PATTERNS) {
             String a = cur == null ? null : cur.get(PressPattern.suffix(p));
             Rows.add(this, r[0], 0, patternLabel(p), a == null ? getString(R.string.mi5g_action_none) : actionLabel(a),
-                    () -> { d.dismiss(); pickAction(code, p); });
+                    () -> { d.dismiss(); pickAction(code, p, scope); });
         }
         d.show();
         r[0].getChildAt(1).requestFocus();
     }
 
-    private void pickAction(int code, int pattern) {
-        LinearLayout[] r = new LinearLayout[1];
-        Dialog d = TileMenu.panel(this, keyName(code) + " · " + patternLabel(pattern), r);
-        ScrollView sv = new ScrollView(this);
-        LinearLayout list = new LinearLayout(this);
-        list.setOrientation(LinearLayout.VERTICAL);
-        sv.addView(list);
-        r[0].addView(sv, new LinearLayout.LayoutParams(-1, (int) (320 * getResources().getDisplayMetrics().density)));
-        Rows.add(this, list, R.drawable.ic_remove, getString(R.string.mi5g_action_none), null,
-                () -> { d.dismiss(); ButtonMap.put(this, code, pattern, null); saved(); });
+    private void pickAction(int code, int pattern, String scope) {
+        LinearLayout list = listDialog(keyName(code) + " · " + patternLabel(pattern));
+        Rows.add(this, list, R.drawable.ic_remove, getString(R.string.mi5g_action_none), null, () -> {
+            dismissList();
+            ButtonMap.put(this, scope, code, pattern, null);
+            saved();
+        });
+        Rows.add(this, list, R.drawable.ic_keys, getString(R.string.mi5g_mapper_composite), null, () -> {
+            dismissList();
+            pickStep(code, pattern, scope, null);
+        });
+        actionRows(list, action -> {
+            dismissList();
+            ButtonMap.put(this, scope, code, pattern, action);
+            saved();
+        });
+        showList(list);
+    }
+
+    /** Composite shortcut: two actions picked one after the other, run in that order. */
+    private void pickStep(int code, int pattern, String scope, String first) {
+        LinearLayout list = listDialog(getString(first == null
+                ? R.string.mi5g_mapper_composite_first : R.string.mi5g_mapper_composite_second));
+        actionRows(list, action -> {
+            dismissList();
+            if (first == null) pickStep(code, pattern, scope, action);
+            else {
+                ButtonMap.put(this, scope, code, pattern, "seq:" + first + "+" + action);
+                saved();
+            }
+        });
+        showList(list);
+    }
+
+    /** Every pickable single action: fixed actions, specific inputs, then installed apps. */
+    private void actionRows(LinearLayout list, Consumer<String> picked) {
         for (String a : ButtonMap.FIXED_ACTIONS) {
-            Rows.add(this, list, 0, actionLabel(a), null, () -> { d.dismiss(); ButtonMap.put(this, code, pattern, a); saved(); });
+            Rows.add(this, list, 0, actionLabel(a), null, () -> picked.accept(a));
         }
         for (ArrangeServer.InputRow in : ArrangeServer.inputs(this)) {
-            Rows.add(this,list,R.drawable.ic_input,in.label,null,()->{d.dismiss();ButtonMap.put(this,code,pattern,"input:"+in.id);saved();});
+            Rows.add(this, list, R.drawable.ic_input, in.label, null, () -> picked.accept("input:" + in.id));
         }
         for (String[] app : Mi5gSettingsActivity.apps(this)) {
-            Rows.add(this, list, 0, app[1], null, () -> { d.dismiss(); ButtonMap.put(this, code, pattern, "app:" + app[0]); saved(); });
+            Rows.add(this, list, 0, app[1], null, () -> picked.accept("app:" + app[0]));
         }
-        d.show();
-        list.getChildAt(0).requestFocus();
+    }
+
+    private Dialog listDialog;
+    private LinearLayout listRows;
+
+    private LinearLayout listDialog(String title) {
+        LinearLayout[] r = new LinearLayout[1];
+        listDialog = TileMenu.panel(this, title, r);
+        ScrollView sv = new ScrollView(this);
+        listRows = new LinearLayout(this);
+        listRows.setOrientation(LinearLayout.VERTICAL);
+        sv.addView(listRows);
+        r[0].addView(sv, new LinearLayout.LayoutParams(-1, (int) (320 * getResources().getDisplayMetrics().density)));
+        return listRows;
+    }
+
+    private void showList(LinearLayout list) {
+        listDialog.show();
+        if (list.getChildCount() > 0) list.getChildAt(0).requestFocus();
+    }
+
+    private void dismissList() {
+        if (listDialog != null) listDialog.dismiss();
     }
 
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
         if (capturing && !isNavigation(keyCode)) {
             capturing = false;
-            pickPattern(keyCode);
+            if (captureAction != null) {
+                ButtonMap.put(this, captureScope, keyCode, PressPattern.SINGLE, captureAction);
+                captureAction = null;
+                saved();
+            } else {
+                pickPattern(keyCode, captureScope);
+            }
+            captureScope = null;
             return true;
         }
         return super.onKeyDown(keyCode, event);
