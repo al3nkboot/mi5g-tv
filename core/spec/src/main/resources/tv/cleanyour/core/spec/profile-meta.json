@@ -6857,8 +6857,11 @@
       ],
       "liveTv": "com.mediatek.wwtv.tvcenter",
       "setupWraith": null,
-      "quirks": [],
+      "quirks": [
+        "STOCK_LAUNCHER_KEEP_ENABLED"
+      ],
       "neverDisable": [
+        "com.google.android.tvlauncher",
         "com.mediatek.wwtv.tvcenter",
         "com.mediatek.tvinput",
         "com.vestel.tv.keycontroller",
