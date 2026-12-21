@@ -420,6 +420,16 @@
     <string name="v16_protected_note">تطبيق بث محمي. يمكن فتحه أو إيقافه، ولا يُجمَّد ولا يُحذف.</string>
     <string name="v16_protected_detail">محمي</string>
     <string name="v16_frozen">مجمّد</string>
+    <!-- مستويات الأمان: مقدار الحذر قبل إيقاف حزمة. غير الآمن مقفل افتراضيًا. -->
+    <string name="tier_recommended">الأمان: موصى به</string>
+    <string name="tier_advanced">الأمان: متقدم</string>
+    <string name="tier_expert">الأمان: خبير</string>
+    <string name="tier_unsafe">الأمان: غير آمن</string>
+    <string name="tier_locked">مقفل</string>
+    <string name="tier_unsafe_note">مستوى أمان غير آمن: هذا التطبيق مقفل، فلا يمكن تجميده أو حذفه حتى تفتحه هنا.</string>
+    <string name="tier_unlock">فتح هذا التطبيق</string>
+    <string name="tier_unlocked_note">فتحته أنت. تجميده قد يعطّل التلفاز؛ ويمكنك فك تجميده من هنا.</string>
+    <string name="tier_batch_locked">التطبيقات غير الآمنة المقفلة غير مشمولة: {names}. افتح كل واحد من صفحته أولاً.</string>
     <string name="v16_freeze">تجميد</string>
     <string name="v16_unfreeze">فك التجميد</string>
     <string name="v16_uninstall_btn">حذف نهائي…</string>

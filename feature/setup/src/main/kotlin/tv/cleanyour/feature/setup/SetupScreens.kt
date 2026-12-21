@@ -347,11 +347,11 @@ internal fun ColumnScope.CustomiseContent(
                 undo.show(text) { actions.intent(SetupIntent.Keep(row.pkg, keep = !row.off)) }
             }
         } else {
-            CollapsedGroupsCard(seg.map { c -> DiffGroup(c.id, c.title, c.rows.map { it.toItem() }) }, { open = open + it.key }, Modifier.padding(top = 10.dp))
+            CollapsedGroupsCard(seg.map { c -> DiffGroup(c.id, c.title, c.rows.map { it.toItem(locale.language == "ar") }) }, { open = open + it.key }, Modifier.padding(top = 10.dp))
         }
     }
     if (protectedRows.isNotEmpty()) {
-        ProtectedGroupSection(stringResource(R.string.customise_protected_title), protectedRows.map { it.toItem() }, onWhy, Modifier.padding(top = 16.dp), showPackageNames = custom)
+        ProtectedGroupSection(stringResource(R.string.customise_protected_title), protectedRows.map { it.toItem(locale.language == "ar") }, onWhy, Modifier.padding(top = 16.dp), showPackageNames = custom)
     }
     Overline(stringResource(R.string.customise_group_home), Modifier.padding(start = 4.dp, top = 16.dp, bottom = 8.dp))
     ListGroup {
@@ -393,7 +393,12 @@ internal fun ColumnScope.CustomiseContent(
     )
 }
 
-private fun RowSummary.toItem() = DiffItem(pkg.value, friendlyName, description, pkg.value, off, fixed = protected && off)
+// Safety tiers (v3): the plan list shows each row's tier; a locked unsafe row has
+// nothing to flip (the planner keeps it on until it is explicitly unlocked).
+private fun RowSummary.toItem(arabic: Boolean): DiffItem {
+    val desc = listOfNotNull(description.ifEmpty { null }, safetyTier?.label(arabic)).joinToString(" · ")
+    return DiffItem(pkg.value, friendlyName, desc, pkg.value, off, fixed = (protected && off) || unsafeLocked)
+}
 
 // A protected row that stays on: the "We keep these" group.
 private fun RowSummary.kept() = protected && !off
@@ -403,8 +408,9 @@ private fun RowSummary.kept() = protected && !off
 private fun GroupSection(g: GroupSummary, custom: Boolean, onCollapse: () -> Unit, onToggle: (RowSummary) -> Unit) {
     var expanded by rememberSaveable(g.id) { mutableStateOf(false) }
     val visible = if (expanded || g.rows.size <= 6) g.rows.size else 4
+    val arabic = LocalConfiguration.current.locales[0].language == "ar"
     DiffGroupSection(
-        DiffGroup(g.id, g.title, g.rows.map { it.toItem() }),
+        DiffGroup(g.id, g.title, g.rows.map { it.toItem(arabic) }),
         onToggle = { item -> g.rows.firstOrNull { it.pkg.value == item.key && !it.protected }?.let(onToggle) },
         modifier = Modifier.padding(top = 16.dp), showPackageNames = custom, visibleCount = visible, onShowMore = { expanded = true },
         onCollapse = onCollapse,

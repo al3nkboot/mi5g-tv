@@ -35,6 +35,7 @@ import tv.cleanyour.core.planner.PlanKind
 import tv.cleanyour.core.planner.PlanSummary
 import tv.cleanyour.core.planner.RowSummary
 import tv.cleanyour.core.planner.Step
+import tv.cleanyour.core.spec.SafetyTier
 import tv.cleanyour.core.store.DocumentStore
 
 // Where the plan as reviewed lives while its run is open (`tvs/<tvId>/plans/<planId>.json`,
@@ -144,6 +145,7 @@ object PlanJson {
                     buildJsonObject {
                         put("pkg", r.pkg.value); put("friendlyName", r.friendlyName); put("description", r.description)
                         put("off", r.off); put("protected", r.protected); r.whyProtected?.let { put("whyProtected", it) }
+                        r.safetyTier?.let { put("safetyTier", it.id) }; put("unsafeLocked", r.unsafeLocked)
                     }
                 }))
             }
@@ -157,7 +159,8 @@ object PlanJson {
             val go = g.jsonObject
             GroupSummary(go.str("id"), go.str("title"), go.int("off"), go.int("total"), go.arr("rows").map { r ->
                 val ro = r.jsonObject
-                RowSummary(PackageName(ro.str("pkg")), ro.str("friendlyName"), ro.str("description"), ro.bool("off"), ro.bool("protected"), ro.optStr("whyProtected"))
+                RowSummary(PackageName(ro.str("pkg")), ro.str("friendlyName"), ro.str("description"), ro.bool("off"), ro.bool("protected"), ro.optStr("whyProtected"),
+                    ro.optStr("safetyTier")?.let { SafetyTier.of(it) }, ro["unsafeLocked"]?.jsonPrimitive?.content == "true")
             })
         },
         keepNames = o.arr("keepNames").map { it.jsonPrimitive.content },

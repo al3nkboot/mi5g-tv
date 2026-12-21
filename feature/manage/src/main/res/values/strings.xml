@@ -427,6 +427,16 @@
     <string name="v16_protected_note">Protected streaming app. It can be opened or stopped, never frozen or removed.</string>
     <string name="v16_protected_detail">Protected</string>
     <string name="v16_frozen">Frozen</string>
+    <!-- Safety tiers (v3): how much care switching a package off needs. Unsafe is locked by default. -->
+    <string name="tier_recommended">Safety: Recommended</string>
+    <string name="tier_advanced">Safety: Advanced</string>
+    <string name="tier_expert">Safety: Expert</string>
+    <string name="tier_unsafe">Safety: Unsafe</string>
+    <string name="tier_locked">Locked</string>
+    <string name="tier_unsafe_note">Unsafe safety tier: this app is locked, so it cannot be frozen or removed until you unlock it here.</string>
+    <string name="tier_unlock">Unlock this app</string>
+    <string name="tier_unlocked_note">Unlocked by you. Freezing it may break the TV; you can unfreeze it here.</string>
+    <string name="tier_batch_locked">Locked unsafe apps are not included: {names}. Unlock each one from its own page first.</string>
     <string name="v16_freeze">Freeze</string>
     <string name="v16_unfreeze">Unfreeze</string>
     <string name="v16_uninstall_btn">Remove permanently…</string>
