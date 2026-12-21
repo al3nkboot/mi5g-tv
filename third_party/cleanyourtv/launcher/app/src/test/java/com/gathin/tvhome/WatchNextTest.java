@@ -82,6 +82,42 @@ public class WatchNextTest {
     assertEquals("", items.get(2).poster);
   }
 
+  // #48 prototype: newest first, and a duplicate title keeps its most recently engaged row.
+  @Test public void newestFirstAndDedupeKeepsNewest() {
+    String[] cols = {"title", "package_name", "intent_uri",
+        "last_playback_position_millis", "duration_millis", "last_engagement_time_millis"};
+    MatrixCursor c = new MatrixCursor(cols);
+    c.addRow(new Object[] {"Older Show", "com.example.tv", "https://example.com/old", 10L, 100L, 1000L});
+    c.addRow(new Object[] {"Newest Show", "com.example.tv", "https://example.com/new", 10L, 100L, 3000L});
+    // Same title as the first row but engaged later, from another app: this row wins the card.
+    c.addRow(new Object[] {"older show", "com.other.tv", "https://example.com/old2", 50L, 100L, 2000L});
+    // No engagement time (preview/vendor row): sorts last, never displaces a Watch Next row.
+    c.addRow(new Object[] {"Unknown Time", "com.example.tv", "https://example.com/u", 10L, 100L, 0L});
+    List<ContinueWatching.Item> items = ContinueWatching.dedupe(ContinueWatching.rows(c, false));
+    assertEquals(3, items.size());
+    assertEquals("Newest Show", items.get(0).title);
+    assertEquals("com.other.tv", items.get(1).pkg);
+    assertEquals(50, items.get(1).progress());
+    assertEquals("Unknown Time", items.get(2).title);
+  }
+
+  @Test public void episodeSubtitleFromWhicheverPartsExist() {
+    assertEquals("S1 E2 \u00b7 Pilot", ContinueWatching.subtitle(1, 2, " Pilot "));
+    assertEquals("E3", ContinueWatching.subtitle(0, 3, ""));
+    assertEquals("Finale", ContinueWatching.subtitle(0, 0, "Finale"));
+    assertEquals("", ContinueWatching.subtitle(0, 0, "  "));
+    String[] cols = {"title", "package_name", "intent_uri",
+        "last_playback_position_millis", "duration_millis",
+        "season_number", "episode_number", "episode_title"};
+    MatrixCursor c = new MatrixCursor(cols);
+    c.addRow(new Object[] {"Show", "com.example.tv", "https://example.com/s", 10L, 100L, 2L, 5L, "The Turn"});
+    assertEquals("S2 E5 \u00b7 The Turn", ContinueWatching.rows(c, false).get(0).subtitle);
+    // A provider without the episode/engagement columns still yields a card, with neither.
+    List<ContinueWatching.Item> bare = ContinueWatching.rows(programs(), false);
+    assertEquals("", bare.get(0).subtitle);
+    assertEquals(0, bare.get(0).engaged);
+  }
+
   @Test public void epgPermissionIsTheOneNamedInTheCatalogue() {
     // The name is the contract with the TV provider, not a local choice.
     assertEquals("com.android.providers.tv.permission.READ_EPG_DATA", ContinueWatching.EPG);

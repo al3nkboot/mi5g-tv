@@ -54,9 +54,26 @@
         <intent>
             <action android:name="org.adw.launcher.icons.ACTION_PICK_ICON" />
         </intent>
+        <!-- Local-media row opens items in a suitable player/viewer. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <data android:mimeType="video/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <data android:mimeType="image/*" />
+        </intent>
     </queries>
 
     <uses-permission android:name="android.permission.READ_TV_LISTINGS" />
+    <!-- Home content rows: optional local-media row (MediaStore video/photos, incl. USB volumes).
+         Requested at runtime only when the owner turns the row on; without it the row stays off
+         with the reason stated (ContentRows). -->
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <!-- 2.7 (issue #48): Continue Watching reads Watch Next, which some vendor firmware gates behind the
          TV provider's EPG permission. It is a system permission: declaring it is honest, and the row
          falls back with a stated reason when it is not granted (ContinueWatching.reason). -->

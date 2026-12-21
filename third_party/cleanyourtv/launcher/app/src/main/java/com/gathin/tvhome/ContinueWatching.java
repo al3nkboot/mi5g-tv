@@ -18,9 +18,14 @@ final class ContinueWatching {
  private static volatile int lastStatus = EMPTY;
  static boolean enabled(Context c){return c.getSharedPreferences(Config.SETTINGS_NAME,Context.MODE_PRIVATE).getBoolean(KEY,false);}
  static final class Item {
-  final String title,pkg,uri,poster;final long position,duration;
+  final String title,pkg,uri,poster,subtitle;final long position,duration,engaged;
   Item(String t,String p,String u,long pos,long dur){this(t,p,u,pos,dur,"");}
-  Item(String t,String p,String u,long pos,long dur,String poster){title=t;pkg=p;uri=u;position=pos;duration=dur;this.poster=poster==null?"":poster;}
+  Item(String t,String p,String u,long pos,long dur,String poster){this(t,p,u,pos,dur,poster,0,"");}
+  // #48 prototype: engaged is the provider's last-engagement time (0 = unknown, sorts last);
+  // it stays on the device, only ordering the row. subtitle is the episode line, "" when absent.
+  Item(String t,String p,String u,long pos,long dur,String poster,long engaged,String subtitle){
+   title=t;pkg=p;uri=u;position=pos;duration=dur;this.poster=poster==null?"":poster;
+   this.engaged=Math.max(0,engaged);this.subtitle=subtitle==null?"":subtitle;}
   int progress(){return position>0&&duration>position?(int)Math.max(1,Math.min(99,position*100.0/duration)):-1;}
  }
  /** The state to show in Settings: on and working, on but the provider shows nothing, or refused. */
@@ -32,10 +37,24 @@ final class ContinueWatching {
    default: return "empty";
   }
  }
+ /** One card per title, newest first: a duplicate keeps its most recently engaged row (ties keep
+  *  provider order), so a preview row with no engagement time never displaces a Watch Next row. */
  static List<Item> dedupe(List<Item> items){
   LinkedHashMap<String,Item> unique=new LinkedHashMap<>();
-  for(Item i:items){String title=java.text.Normalizer.normalize(i.title,java.text.Normalizer.Form.NFKC).trim().replaceAll("\\s+"," ").toLowerCase(Locale.ROOT);if(!title.isEmpty()&&!unique.containsKey(title))unique.put(title,i);}
-  return new ArrayList<>(unique.values());
+  for(Item i:items){String title=java.text.Normalizer.normalize(i.title,java.text.Normalizer.Form.NFKC).trim().replaceAll("\\s+"," ").toLowerCase(Locale.ROOT);
+   if(title.isEmpty())continue;Item kept=unique.get(title);if(kept==null||i.engaged>kept.engaged)unique.put(title,i);}
+  List<Item> out=new ArrayList<>(unique.values());
+  out.sort((a,b)->Long.compare(b.engaged,a.engaged)); // stable: equal times keep provider order
+  return out;
+ }
+ /** "S1 E2 · Episode title" from whichever parts the provider gave; "" when it gave none. */
+ static String subtitle(long season,long episode,String episodeTitle){
+  StringBuilder out=new StringBuilder();
+  if(season>0)out.append('S').append(season);
+  if(episode>0){if(out.length()>0)out.append(' ');out.append('E').append(episode);}
+  String ep=episodeTitle==null?"":episodeTitle.trim();
+  if(!ep.isEmpty()){if(out.length()>0)out.append(" \u00b7 ");out.append(ep.substring(0,Math.min(128,ep.length())));}
+  return out.toString();
  }
  static List<Item> read(Context c){
   List<Item> items=new ArrayList<>();boolean refused=false;
@@ -61,7 +80,11 @@ final class ContinueWatching {
    if(preview&&(pos<=0||(dur>0&&pos>=dur)))continue;
    // 2.7.1 (issue #52): the provider's poster art, so a card looks like the title, not a text chip.
    String poster=str(cursor,"poster_art_uri");if(poster.isEmpty())poster=str(cursor,"thumbnail_uri");
-   items.add(new Item(title.substring(0,Math.min(512,title.length())),pkg,uri,pos,dur,poster));
+   // #48 prototype: recency + episode line. Columns are read by name off a null projection, so a
+   // provider without them (preview rows, vendor firmware) simply yields 0/"" via str/num.
+   long engaged=num(cursor,"last_engagement_time_millis");
+   String subtitle=subtitle(num(cursor,"season_number"),num(cursor,"episode_number"),str(cursor,"episode_title"));
+   items.add(new Item(title.substring(0,Math.min(512,title.length())),pkg,uri,pos,dur,poster,engaged,subtitle));
   }
   return items;
  }
@@ -83,6 +106,7 @@ final class ContinueWatching {
    card.addView(art,new LinearLayout.LayoutParams((int)(204*d),(int)(115*d)));
    loadArt(a,art,item);
    TextView title=new TextView(a);title.setText(item.title);title.setMaxLines(1);title.setEllipsize(android.text.TextUtils.TruncateAt.END);title.setTextSize(16);title.setTypeface(a.getResources().getFont(R.font.cairo));title.setTextColor(0xFFFFFFFF);title.setPadding(0,(int)(6*d),0,0);card.addView(title);
+   if(!item.subtitle.isEmpty()){TextView sub=new TextView(a);sub.setText(item.subtitle);sub.setMaxLines(1);sub.setEllipsize(android.text.TextUtils.TruncateAt.END);sub.setTextSize(13);sub.setTypeface(a.getResources().getFont(R.font.cairo));sub.setTextColor(0xFFCCCCCC);card.addView(sub);}
    if(item.progress()>=0){ProgressBar progress=new ProgressBar(a,null,android.R.attr.progressBarStyleHorizontal);progress.setMax(100);progress.setProgress(item.progress());card.addView(progress,new LinearLayout.LayoutParams(-1,(int)(8*d)));}
    card.setOnFocusChangeListener((v,f)->v.setBackgroundColor(f?0xFF0E6F66:0xFF12302E));
    card.setOnClickListener(v->open(a,item));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams((int)(220*d),LinearLayout.LayoutParams.WRAP_CONTENT);lp.setMargins((int)(4*d),0,(int)(4*d),0);row.addView(card,lp);

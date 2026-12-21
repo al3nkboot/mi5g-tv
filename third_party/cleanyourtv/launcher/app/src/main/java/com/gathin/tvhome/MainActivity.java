@@ -442,6 +442,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         };
         findViewById(R.id.recentAppsRow).addOnLayoutChangeListener(rowsMoved);
         findViewById(R.id.continueRow).addOnLayoutChangeListener(rowsMoved);
+        findViewById(R.id.previewRows).addOnLayoutChangeListener(rowsMoved);
+        findViewById(R.id.localMediaRow).addOnLayoutChangeListener(rowsMoved);
         greeting = findViewById(R.id.greeting);
         clockBlock = findViewById(R.id.leftBlock);
         View bar=findViewById(R.id.topButtons);
@@ -798,6 +800,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         updateInputsButton();
         seedDeviceStates();   // Mi5G 2.0.2
         ContinueWatching.refresh(this, findViewById(R.id.continueRow));
+        ContentRows.refresh(this, findViewById(R.id.previewRows), findViewById(R.id.localMediaRow));
         RecentApps.refresh(this, findViewById(R.id.recentAppsRow));   // Mi5G 2.5 (issue 48)
         CategoryRows.refresh(this, findViewById(R.id.categoryRows), Config.load(this));   // Mi5G v3
         if (showStats) startStats();
@@ -1595,7 +1598,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         int[] rootLoc = new int[2];
         root.getLocationOnScreen(rootLoc);
         float bottom = 0f;
-        for (int id : new int[] {R.id.recentAppsRow, R.id.continueRow}) {
+        for (int id : new int[] {R.id.recentAppsRow, R.id.continueRow, R.id.previewRows, R.id.localMediaRow}) {
             View row = findViewById(id);
             if (row == null || row.getVisibility() != View.VISIBLE) continue;
             int[] loc = new int[2];
