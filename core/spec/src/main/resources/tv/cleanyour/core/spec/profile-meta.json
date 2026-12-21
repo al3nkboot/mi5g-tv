@@ -6856,11 +6856,20 @@
         "com.google.android.tvlauncher"
       ],
       "liveTv": "com.mediatek.wwtv.tvcenter",
-      "setupWraith": null,
-      "quirks": [],
+      "setupWraith": "com.google.android.tungsten.setupwraith",
+      "quirks": [
+        "STOCK_LAUNCHER_KEEP_ENABLED"
+      ],
       "neverDisable": [
+        "com.google.android.tvlauncher",
+        "com.google.android.leanbacklauncher.partnercustomizer",
         "com.mediatek.wwtv.tvcenter",
         "com.mediatek.tvinput",
+        "com.mediatek.tv.service",
+        "com.android.providers.tv",
+        "com.vestel.tv.service",
+        "com.vestel.overlay.tvcenter",
+        "com.vestel.overlay.tvinput",
         "com.vestel.tv.keycontroller",
         "com.vestel.tv.rcupdater"
       ],

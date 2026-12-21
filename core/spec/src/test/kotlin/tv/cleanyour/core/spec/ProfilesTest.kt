@@ -180,6 +180,32 @@ class ProfilesTest {
         assertEquals(listOf("t950s_be30ak"), t950s.match.devices)
     }
 
+    // Issue #21: on the Vestel 17MB171 (device tokyo) switching the default home left the set
+    // force-booting into the internal receiver (Live TV / DTV) instead of Home, persisting even
+    // after uninstall and factory reset, before the setup wizard was even completed. The
+    // profile must keep the stock launcher enabled so the switch is set-home-activity only,
+    // and never disable the receiver, inputs or Vestel key/update packages. The reporter's
+    // disabled list also proves this set has the tungsten setup wizard, so the profile names
+    // it (without the takeover quirk: it stays protected).
+    @Test fun theVestelTokyoProfileKeepsStockLauncherEnabled() {
+        val tokyo = BundledProfileSource.bundled.profiles.first { it.id == "my-android-tv-tokyo" }
+        assertEquals(listOf(p("com.google.android.tvlauncher")), tokyo.stockLaunchers.map { it.pkg })
+        assertEquals(p("com.mediatek.wwtv.tvcenter"), tokyo.liveTv)
+        assertEquals(p("com.google.android.tungsten.setupwraith"), tokyo.setupWraith)
+        assertTrue(Quirk.HOME_TAKEOVER_SETUPWRAITH !in tokyo.quirks)
+        assertTrue(Quirk.STOCK_LAUNCHER_KEEP_ENABLED in tokyo.quirks)
+        for (pkg in listOf("com.google.android.tvlauncher",
+            "com.google.android.leanbacklauncher.partnercustomizer",
+            "com.mediatek.wwtv.tvcenter", "com.mediatek.tvinput", "com.mediatek.tv.service",
+            "com.android.providers.tv", "com.vestel.tv.service", "com.vestel.overlay.tvcenter",
+            "com.vestel.overlay.tvinput", "com.vestel.tv.keycontroller",
+            "com.vestel.tv.rcupdater")) {
+            assertTrue(p(pkg) in tokyo.neverDisable, "$pkg must never be disabled on my-android-tv-tokyo")
+            assertTrue(tokyo.groups.none { g -> g.packages.any { it.name == p(pkg) } }, "$pkg is listed for switch-off")
+        }
+        assertEquals(listOf("tokyo"), tokyo.match.devices)
+    }
+
     // Issue #4: the Nokia Streaming Box 8000 firmware refuses every pm disable and its stock
     // home cannot be replaced, so its profile is recognition only: no group disables by default.
     @Test fun theNokia8000ProfileIsRecognitionOnly() {

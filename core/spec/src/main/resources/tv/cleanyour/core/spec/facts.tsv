@@ -819,8 +819,11 @@ com.utsmta.app	Factory test	Factory test app that starts from a USB stick	demo
 com.vectorunit.purple.googleplay	Beach Buggy Racing 2	Preloaded game	preloads
 com.verizon.tv.ams	Verizon event recorder	Records app, screen and power events; crash reports	tracking
 com.verizon.tv.launcher	Verizon home	The stock home; also the remote pairing screen	launcher
+com.vestel.overlay.tvcenter	Vestel Live TV overlay	Vestel customization layer for the MediaTek receiver	system
+com.vestel.overlay.tvinput	Vestel inputs overlay	Vestel customization layer for the MediaTek inputs	system
 com.vestel.smartcenter	Vestel SmartCenter	Background service that sees which apps you run	tracking
 com.vestel.smartlogger	Vestel logger	Vestel logging service	tracking
+com.vestel.tv.service	Vestel TV service	Core Vestel TV service	system
 com.vestel.tv.speedup	Vestel speed up	Memory cleaner that can read system logs	brand
 com.vestel.vestelreporter	Vestel reporter	Sends usage reports to Vestel at boot	tracking
 com.vewd.core.integration.dia	Vewd	Web app store and browser	preloads
