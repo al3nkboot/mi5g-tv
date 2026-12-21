@@ -95,6 +95,22 @@ public class ButtonMapTest {
         assertEquals("seq:mute+sleep", ButtonMap.resolve(rules, 82, "H", "com.netflix.ninja"));
     }
 
+    @Test public void ignoreIsNeverOfferedAsCompositeStep() {
+        // The picker offers only isCompositeStep actions, so choosing "ignore" inside a
+        // composite (which would invalidate and silently drop the rule) cannot happen.
+        assertTrue(!ButtonMap.isCompositeStep("ignore"));
+        assertTrue(!ButtonMap.isCompositeStep("seq:home+mute"));
+        assertTrue(!ButtonMap.isCompositeStep(null));
+        assertTrue(!ButtonMap.isCompositeStep("unknown_action"));
+        for (String a : ButtonMap.FIXED_ACTIONS) {
+            assertEquals(!"ignore".equals(a), ButtonMap.isCompositeStep(a));
+        }
+        assertTrue(ButtonMap.isCompositeStep("app:com.netflix.ninja"));
+        // Four steps is the cap the UI now allows; a fifth is still rejected.
+        assertEquals("seq:home+back+mute+sleep",
+                ButtonMap.validAction("seq:home+back+mute+sleep"));
+    }
+
     @Test public void badCompositesAreRejected() {
         assertNull(ButtonMap.validAction("seq:mute"));                    // one step is not composite
         assertNull(ButtonMap.validAction("seq:mute+seq:home+back"));      // no nesting

@@ -153,9 +153,10 @@
     <string name="mi5g_mapper_pick_app">Only inside which app?</string>
     <string name="mi5g_mapper_in_app">%1$s only · %2$s</string>
     <string name="mi5g_mapper_quick_panel">One button \u2192 Quick Panel</string>
-    <string name="mi5g_mapper_composite">Composite shortcut (two actions)</string>
+    <string name="mi5g_mapper_composite">Composite shortcut (up to four actions)</string>
     <string name="mi5g_mapper_composite_first">First action</string>
     <string name="mi5g_mapper_composite_second">Then</string>
+    <string name="mi5g_mapper_composite_done">Done — save shortcut</string>
     <string name="mi5g_action_mute">Mute / unmute</string>
     <string name="mi5g_action_sleep">Sleep now</string>
     <string name="mi5g_action_screensaver">Screensaver</string>

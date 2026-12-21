@@ -9,12 +9,14 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
 /**
  * Button mapper: any remote button, with an action per press, double press, triple press and hold,
- * globally or only inside one chosen app, plus composite shortcuts of two actions in order. Runs
+ * globally or only inside one chosen app, plus composite shortcuts of up to four actions in order. Runs
  * through InputKeyService (or HomeKeyService alone), so it works over every app once a service is on.
  */
 public final class ButtonMapperActivity extends Activity {
@@ -231,7 +233,7 @@ public final class ButtonMapperActivity extends Activity {
         });
         Rows.add(this, list, R.drawable.ic_keys, getString(R.string.mi5g_mapper_composite), null, () -> {
             dismissList();
-            pickStep(code, pattern, scope, null);
+            pickStep(code, pattern, scope, new ArrayList<>());
         });
         actionRows(list, action -> {
             dismissList();
@@ -241,24 +243,45 @@ public final class ButtonMapperActivity extends Activity {
         showList(list);
     }
 
-    /** Composite shortcut: two actions picked one after the other, run in that order. */
-    private void pickStep(int code, int pattern, String scope, String first) {
-        LinearLayout list = listDialog(getString(first == null
+    /**
+     * Composite shortcut: 2 to {@link ButtonMap#MAX_SEQ} actions picked one after the other, run
+     * in that order. From the second step on, a Done row saves what is picked so far; the fourth
+     * step saves at once. "Ignore" is never offered as a step (ButtonMap.isCompositeStep), so
+     * picking it cannot silently invalidate the whole rule.
+     */
+    private void pickStep(int code, int pattern, String scope, List<String> steps) {
+        LinearLayout list = listDialog(getString(steps.isEmpty()
                 ? R.string.mi5g_mapper_composite_first : R.string.mi5g_mapper_composite_second));
+        if (steps.size() >= 2) {
+            Rows.add(this, list, R.drawable.ic_keys, getString(R.string.mi5g_mapper_composite_done),
+                    actionLabel("seq:" + String.join("+", steps)), () -> {
+                        dismissList();
+                        ButtonMap.put(this, scope, code, pattern, "seq:" + String.join("+", steps));
+                        saved();
+                    });
+        }
         actionRows(list, action -> {
             dismissList();
-            if (first == null) pickStep(code, pattern, scope, action);
-            else {
-                ButtonMap.put(this, scope, code, pattern, "seq:" + first + "+" + action);
+            steps.add(action);
+            if (steps.size() >= ButtonMap.MAX_SEQ) {
+                ButtonMap.put(this, scope, code, pattern, "seq:" + String.join("+", steps));
                 saved();
+            } else {
+                pickStep(code, pattern, scope, steps);
             }
-        });
+        }, true);
         showList(list);
     }
 
     /** Every pickable single action: fixed actions, specific inputs, then installed apps. */
     private void actionRows(LinearLayout list, Consumer<String> picked) {
+        actionRows(list, picked, false);
+    }
+
+    /** As above; {@code compositeStep} hides actions that cannot be a composite step ("ignore"). */
+    private void actionRows(LinearLayout list, Consumer<String> picked, boolean compositeStep) {
         for (String a : ButtonMap.FIXED_ACTIONS) {
+            if (compositeStep && !ButtonMap.isCompositeStep(a)) continue;
             Rows.add(this, list, 0, actionLabel(a), null, () -> picked.accept(a));
         }
         for (ArrangeServer.InputRow in : ArrangeServer.inputs(this)) {

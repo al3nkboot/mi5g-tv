@@ -133,9 +133,10 @@
     <string name="mi5g_mapper_pick_app">داخل أي تطبيق فقط؟</string>
     <string name="mi5g_mapper_in_app">داخل %1$s فقط · %2$s</string>
     <string name="mi5g_mapper_quick_panel">زر واحد ← اللوحة السريعة</string>
-    <string name="mi5g_mapper_composite">اختصار مركّب (فعلان)</string>
+    <string name="mi5g_mapper_composite">اختصار مركّب (حتى أربعة أفعال)</string>
     <string name="mi5g_mapper_composite_first">الفعل الأول</string>
     <string name="mi5g_mapper_composite_second">ثم</string>
+    <string name="mi5g_mapper_composite_done">تم — حفظ الاختصار</string>
     <string name="mi5g_action_mute">كتم الصوت / إلغاء الكتم</string>
     <string name="mi5g_action_sleep">النوم الآن</string>
     <string name="mi5g_action_screensaver">شاشة التوقف</string>

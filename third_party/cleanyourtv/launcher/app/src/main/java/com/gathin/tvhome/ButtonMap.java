@@ -71,6 +71,13 @@ final class ButtonMap {
         return null;
     }
 
+    /** Whether an action may be one step of a composite: never "ignore" (a no-op step would
+     *  invalidate the whole shortcut) and never a composite itself. The step picker offers only
+     *  these, so a rule can never be silently lost to an invalid step. */
+    static boolean isCompositeStep(String a) {
+        return a != null && !"ignore".equals(a) && !a.startsWith("seq:") && validAction(a) != null;
+    }
+
     /** The steps of a composite action, or a single-element list for a plain one. */
     static List<String> steps(String action) {
         if (action == null) return Collections.emptyList();
@@ -164,8 +171,11 @@ final class ButtonMap {
         put(ctx, null, keyCode, pattern, action);
     }
 
-    /** Saves one rule; {@code scopePackage} null is a global rule. A null action removes the rule. */
+    /** Saves one rule; {@code scopePackage} null is a global rule. A null action removes the rule.
+     *  An action this version cannot run is refused, keeping any existing rule instead of
+     *  storing a value the parser would silently drop. */
     static void put(Context ctx, String scopePackage, int keyCode, int pattern, String action) {
+        if (action != null && validAction(action) == null) return;
         SharedPreferences.Editor e = prefs(ctx).edit();
         if (action == null) e.remove(key(scopePackage, keyCode, pattern));
         else e.putString(key(scopePackage, keyCode, pattern), action);
