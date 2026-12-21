@@ -190,8 +190,12 @@ class ProfilesTest {
         assertEquals(listOf(p("com.google.android.tvlauncher")), tokyo.stockLaunchers.map { it.pkg })
         assertEquals(p("com.mediatek.wwtv.tvcenter"), tokyo.liveTv)
         assertTrue(Quirk.STOCK_LAUNCHER_KEEP_ENABLED in tokyo.quirks)
-        for (pkg in listOf("com.google.android.tvlauncher", "com.mediatek.wwtv.tvcenter",
-            "com.mediatek.tvinput", "com.vestel.tv.keycontroller", "com.vestel.tv.rcupdater")) {
+        for (pkg in listOf("com.google.android.tvlauncher",
+            "com.google.android.leanbacklauncher.partnercustomizer",
+            "com.mediatek.wwtv.tvcenter", "com.mediatek.tvinput", "com.mediatek.tv.service",
+            "com.android.providers.tv", "com.vestel.tv.service", "com.vestel.overlay.tvcenter",
+            "com.vestel.overlay.tvinput", "com.vestel.tv.keycontroller",
+            "com.vestel.tv.rcupdater")) {
             assertTrue(p(pkg) in tokyo.neverDisable, "$pkg must never be disabled on my-android-tv-tokyo")
             assertTrue(tokyo.groups.none { g -> g.packages.any { it.name == p(pkg) } }, "$pkg is listed for switch-off")
         }
