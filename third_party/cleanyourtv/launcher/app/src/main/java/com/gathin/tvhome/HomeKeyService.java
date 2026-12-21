@@ -26,6 +26,13 @@ public class HomeKeyService extends AccessibilityService {
     private boolean settingsPanel;
     /** app_keys, the same map InputKeyService reads, for setups that run only this service. */
     private Map<Integer, String> appKeys = Collections.emptyMap();
+    /**
+     * Button-mapper rules, run here only while InputKeyService is not running: a setup with just
+     * this helper still gets its mapped buttons (global and per-app), and with both services on
+     * InputKeyService alone fires them, never both.
+     */
+    static HomeKeyService instance;
+    private final MappedKeys mapped = new MappedKeys();
 
     @Override
     protected void onServiceConnected() {
@@ -36,6 +43,16 @@ public class HomeKeyService extends AccessibilityService {
         settingsKeycodes = config.settingsKeycodes;
         settingsPanel = config.settingsKeyPanel;
         appKeys = RemoteKeys.parseAppKeys(config.appKeys);
+        instance = this;
+        mapped.reload(this);
+    }
+
+    static void reloadIfRunning() { if (instance != null) instance.mapped.reload(instance); }
+
+    @Override
+    public boolean onUnbind(Intent intent) {
+        if (instance == this) instance = null;
+        return super.onUnbind(intent);
     }
 
     private boolean isSettingsKey(KeyEvent event) {
@@ -47,6 +64,7 @@ public class HomeKeyService extends AccessibilityService {
 
     @Override
     protected boolean onKeyEvent(KeyEvent event) {
+        if (InputKeyService.instance == null && mapped.onKeyEvent(this, event)) return true;
         // The stock launcher handled the remote's Settings button; with it disabled the button does nothing.
         if (isSettingsKey(event)) {
             if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) {
@@ -89,6 +107,7 @@ public class HomeKeyService extends AccessibilityService {
 
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
+        mapped.onAccessibilityEvent(event);   // tracks the foreground app for per-app rules
     }
 
     @Override

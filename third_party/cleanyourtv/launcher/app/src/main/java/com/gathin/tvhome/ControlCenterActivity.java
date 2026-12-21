@@ -166,12 +166,8 @@ public final class ControlCenterActivity extends Activity {
         rows.getChildAt(0).requestFocus();
     }
 
-    /** 2.4 M2: the store's own category first (Google TV hides its tile), then its TV entry. */
     private void openPlayStore() {
-        Intent market = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_MARKET).setPackage("com.android.vending");
-        Intent tv = getPackageManager().getLeanbackLaunchIntentForPackage("com.android.vending");
-        if (getPackageManager().resolveActivity(market, 0) != null) start(market);
-        else if (tv != null) start(tv);
+        if (RemoteKeys.openStore(this)) finish();
         else android.widget.Toast.makeText(this, R.string.not_available, android.widget.Toast.LENGTH_SHORT).show();
     }
 

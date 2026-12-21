@@ -3,10 +3,6 @@ package com.gathin.tvhome;
 import android.accessibilityservice.AccessibilityService;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
-import android.os.Handler;
-import android.os.Looper;
-import android.os.SystemClock;
-import java.util.HashMap;
 import android.view.KeyEvent;
 import android.view.accessibility.AccessibilityEvent;
 import java.util.Collections;
@@ -26,11 +22,9 @@ public class InputKeyService extends AccessibilityService {
 
     private int[] inputKeycodes = new int[0];
     private Map<Integer, String> appKeys = Collections.emptyMap();
-    // Mi5G 2.0 button mapper: per-key press patterns from ButtonMap; reloaded on every connect and save.
+    // Button mapper: global and per-app rules from ButtonMap; reloaded on every connect and save.
     static InputKeyService instance;
-    private Map<Integer, Map<String, String>> mapped = Collections.emptyMap();
-    private final Map<Integer, PressPattern> patterns = new HashMap<>();
-    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final MappedKeys mapped = new MappedKeys();
 
     @Override
     protected void onServiceConnected() {
@@ -53,7 +47,7 @@ public class InputKeyService extends AccessibilityService {
 
     private android.content.BroadcastReceiver screenOn;
 
-    void reloadMap() { mapped = ButtonMap.load(this); patterns.clear(); }
+    void reloadMap() { mapped.reload(this); }
 
     static void reloadIfRunning() { if (instance != null) instance.reloadMap(); }
 
@@ -64,58 +58,6 @@ public class InputKeyService extends AccessibilityService {
         return super.onUnbind(intent);
     }
 
-    /** Runs a mapper action; global actions need this service, the rest are plain intents. */
-    void run(String action) {
-        if (action == null) return;
-        switch (action) {
-            case "ignore": break;
-            case "home": performGlobalAction(GLOBAL_ACTION_HOME); break;
-            case "back": performGlobalAction(GLOBAL_ACTION_BACK); break;
-            case "recents": performGlobalAction(GLOBAL_ACTION_RECENTS); break;
-            case "control_center": ControlCenterActivity.open(this); break;
-            case "settings":
-                try {
-                    startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-                } catch (ActivityNotFoundException | SecurityException ignored) {
-                }
-                break;
-            case "inputs":
-                try {
-                    startActivity(new Intent(ACTION_VIEW_INPUTS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-                } catch (ActivityNotFoundException | SecurityException ignored) {
-                }
-                break;
-            default:
-                if (action.startsWith("app:")) RemoteKeys.launch(this, action.substring(4));
-                else if(action.startsWith("input:")) InputLauncher.open(this,action.substring(6));
-        }
-    }
-
-    private boolean onMappedKey(KeyEvent event, Map<String, String> byPattern) {
-        int code = event.getKeyCode();
-        long now = SystemClock.uptimeMillis();
-        // Only single press mapped: fire on release without waiting for a possible second press.
-        boolean onlySingle = byPattern.size() == 1 && byPattern.containsKey("1");
-        PressPattern p = patterns.computeIfAbsent(code, c -> new PressPattern());
-        int r;
-        if (event.getAction() == KeyEvent.ACTION_DOWN) {
-            r = onlySingle ? PressPattern.NONE : p.down(now, event.getRepeatCount());
-        } else {
-            if (event.isCanceled()) return true;
-            r = onlySingle ? PressPattern.SINGLE : p.up(now);
-            long at = p.deadline();
-            if (r == PressPattern.NONE && at > 0) {
-                handler.postAtTime(() -> fire(byPattern, p.timeout(SystemClock.uptimeMillis())), code, at);
-            }
-        }
-        fire(byPattern, r);
-        return true;
-    }
-
-    private void fire(Map<String, String> byPattern, int pattern) {
-        if (pattern != PressPattern.NONE) run(byPattern.get(PressPattern.suffix(pattern)));
-    }
-
     private boolean isInputKey(int keyCode) {
         if (keyCode == KeyEvent.KEYCODE_TV || keyCode == KeyEvent.KEYCODE_TV_INPUT) return true;
         for (int code : inputKeycodes) if (keyCode == code) return true;
@@ -124,8 +66,7 @@ public class InputKeyService extends AccessibilityService {
 
     @Override
     protected boolean onKeyEvent(KeyEvent event) {
-        Map<String, String> byPattern = mapped.get(event.getKeyCode());
-        if (byPattern != null && !byPattern.isEmpty()) return onMappedKey(event, byPattern);
+        if (mapped.onKeyEvent(this, event)) return true;
         String app = appKeys.get(event.getKeyCode());
         if (app == null && !isInputKey(event.getKeyCode())) return false;
         if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) {
@@ -143,6 +84,7 @@ public class InputKeyService extends AccessibilityService {
 
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
+        mapped.onAccessibilityEvent(event);   // tracks the foreground app for per-app rules
     }
 
     @Override
