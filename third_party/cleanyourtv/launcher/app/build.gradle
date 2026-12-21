@@ -9,6 +9,13 @@ android {
     defaultConfig {
         // Opt-in identity for firmware with a package-name HOME allowlist; see docs/devices/xiaomi-mitv-aetp0-dofus.md.
         applicationId providers.gradleProperty('launcherApplicationId').getOrElse('com.gathin.tvhome')
+        manifestPlaceholders = [
+            // On Xiaomi MFTP0 (Android 9) PowerManagerService's STR handler force-stops every
+            // process whose name has no colon. Running the launcher in a private ":home" process
+            // makes canBeKilledBySTR return false, so it survives standby (#1434).
+            // Default: the applicationId (system default, a no-op); override with :home for MFTP0.
+            launcherProcessName: providers.gradleProperty('launcherProcessName').getOrElse(providers.gradleProperty('launcherApplicationId').getOrElse('com.gathin.tvhome')),
+        ]
         minSdk 26
         targetSdk 34
         versionCode 18

@@ -64,7 +64,8 @@
         android:banner="@drawable/banner"
         android:theme="@style/Theme.TvHome"
         android:allowBackup="false"
-        android:localeConfig="@xml/locales_config">
+        android:localeConfig="@xml/locales_config"
+        android:process="${launcherProcessName}">
 
         <!-- Issue #57: directBootAware so this Home is a claimant at power-on, before the user
              unlocks. CVTE firmware (HiDPT SMART_TV) starts Home before unlock and only a
