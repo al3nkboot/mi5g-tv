@@ -4,6 +4,8 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.View;
@@ -30,6 +32,9 @@ final class WallpaperPlayer {
     private final int width;
     private final int height;
     private android.widget.VideoView video;
+    /** Mi5G v3 filters: brightness -50..50, blur radius (Lite-capped), applied once per decode. */
+    private final int brightness;
+    private final int blur;
     private boolean active;
     private boolean closed;
     private boolean loading;
@@ -40,11 +45,20 @@ final class WallpaperPlayer {
         files = new ArrayList<>(config.wallpapers);
         interval = config.wallpaperRotationMinutes * 60_000L;
         preferences = context.getSharedPreferences("wallpaper_rotation", Context.MODE_PRIVATE);
+        brightness = config.wallpaperBrightness;
+        blur = Customize.effectiveBlur(config.wallpaperBlur, EffectsMode.lite(context));
         DisplayMetrics metrics = context.getResources().getDisplayMetrics();
         width = metrics.widthPixels;
         height = metrics.heightPixels;
         image = new ImageView(context);
         image.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        if (brightness != 0) {
+            // One colour filter on the view: the GPU applies it, no per-frame CPU work.
+            float scale = Customize.brightnessScale(brightness);
+            ColorMatrix matrix = new ColorMatrix();
+            matrix.setScale(scale, scale, scale, 1f);
+            image.setColorFilter(new ColorMatrixColorFilter(matrix));
+        }
         image.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         // Mi5G 2.0.1: a video sent from the phone plays muted and looped behind Home instead of a picture.
         File clip = Mi5gWallpapers.video(context);
@@ -169,7 +183,18 @@ final class WallpaperPlayer {
                 options.inTargetDensity = scale[1];
             }
             options.inPreferredConfig = Bitmap.Config.RGB_565;
-            return BitmapFactory.decodeFile(file.getPath(), options);
+            Bitmap bitmap = BitmapFactory.decodeFile(file.getPath(), options);
+            // Blur once, here at decode: shrink the bitmap and let CENTER_CROP upscale it.
+            // Nothing runs per frame, and Lite already capped the radius (Customize.effectiveBlur).
+            int divisor = Customize.blurDivisor(blur);
+            if (bitmap != null && divisor > 1) {
+                int w = Math.max(16, bitmap.getWidth() / divisor);
+                int h = Math.max(16, bitmap.getHeight() / divisor);
+                Bitmap small = Bitmap.createScaledBitmap(bitmap, w, h, true);
+                if (small != bitmap) bitmap.recycle();
+                bitmap = small;
+            }
+            return bitmap;
         } catch (Exception | OutOfMemoryError failure) {
             return null;
         }

@@ -43,6 +43,17 @@
         <package android:name="com.xiaomi.mitv.settings" />
         <!-- Mi5G 2.0.1: the city screensaver reads the next prayer from the Mi5G prayer module. -->
         <package android:name="com.midroid.mi5gtv.prayer" />
+        <!-- Mi5G v3: icon packs / banner sets (IconPacks) answer these theme intents; without
+             the queries Android 11+ hides them from the picker and from resource reads. -->
+        <intent>
+            <action android:name="org.adw.launcher.THEMES" />
+        </intent>
+        <intent>
+            <action android:name="com.gau.go.launcherex.theme" />
+        </intent>
+        <intent>
+            <action android:name="org.adw.launcher.icons.ACTION_PICK_ICON" />
+        </intent>
     </queries>
 
     <uses-permission android:name="android.permission.READ_TV_LISTINGS" />

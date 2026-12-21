@@ -567,6 +567,13 @@ final class ArrangeServer {
         o.put("message", new JSONObject().put("line1", msg[0]).put("line2", msg[1]));
         o.put("weather", new JSONObject().put("user", user == null ? "" : user.name).put("near", ip == null ? "" : ip.shown())
                 .put("auto", Weather.ipAllowed(ctx)));
+        JSONArray cats = new JSONArray();
+        for (Customize.Category c : cfg.categories) {
+            JSONArray apps = new JSONArray();
+            for (String pkg : c.apps) apps.put(pkg);
+            cats.put(new JSONObject().put("name", c.name).put("apps", apps));
+        }
+        o.put("categories", cats);
         o.put("tiles", t).put("tvInputs", ins).put("wallpapers", Mi5gWallpapers.state(ctx));
         o.put("theme", new JSONObject().put("columns", cfg.columns).put("rows", cfg.rowsBelowDock));
         return o;
@@ -627,6 +634,23 @@ final class ArrangeServer {
                 if (HomeLayout.validPackage(p) && !LauncherSwitches.alwaysVisible(p)) s.add(p);   // 2.4 M2
             }
             TileMenu.prefs(ctx).edit().putStringSet(TileMenu.REMOVED_KEY, s).apply();
+        }
+        JSONArray categories = body.optJSONArray("categories");
+        if (categories != null) {
+            // Mi5G v3: custom category rows; stored as the on-TV choice (Customize), so they
+            // survive reboot and win over config.json until "follow theme" clears them.
+            List<Customize.Category> raw = new ArrayList<>();
+            for (int i = 0; i < categories.length(); i++) {
+                JSONObject c = categories.optJSONObject(i);
+                if (c == null) continue;
+                List<String> apps = new ArrayList<>();
+                JSONArray a = c.optJSONArray("apps");
+                for (int j = 0; a != null && j < a.length(); j++) apps.add(a.optString(j));
+                raw.add(new Customize.Category(c.optString("name"), apps));
+            }
+            TileMenu.prefs(ctx).edit()
+                    .putString(Customize.KEY_CATEGORIES, Customize.encodeCategories(raw)).apply();
+            Config.mirrorCustomize(ctx, Customize.KEY_CATEGORIES);
         }
         android.content.SharedPreferences.Editor e = TileMenu.prefs(ctx).edit();
         if (next.options.columns > 0) e.putInt("columns", next.options.columns); else e.remove("columns");

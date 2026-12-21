@@ -226,6 +226,8 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     private final Map<String, String> launchActions;
     /** Tile names and bundled banners that replace the app's own (config.xml, app_labels and app_banners). */
     private final Map<String, String> appLabels, appBanners;
+    /** Mi5G v3: chosen icon pack / banner set package, "" for the apps' own art. */
+    private final String iconPack;
     /** Mi5G 2.0.1: what the phone arranged (names, folders, pinned inputs, look). */
     private HomeLayout layout = HomeLayout.EMPTY;
     private final Map<String, List<Entry>> folderApps = new HashMap<>();
@@ -257,6 +259,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         this.launchActions = cfg.launchActions;
         this.appLabels = cfg.appLabels;
         this.appBanners = cfg.appBanners;
+        this.iconPack = cfg.iconPack;
         // Tiles keep their identity across reload(), so a focused tile stays on its app instead of
         // its view being rebound to whatever app now sits in that slot.
         setHasStableIds(true);
@@ -314,9 +317,11 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                     : arabicOr(pkg, ri, pm), pkg);   // 2.4 M2: Arabic names (v1.7 #3)
             if (!seen.add(pkg + '\n' + label)) continue;
             Drawable banner = TileMenu.customImage(ctx, pkg);
+            if (banner == null) banner = IconPacks.banner(ctx, iconPack, pkg);
             if (banner == null) banner = bundledBanner(appBanners.get(pkg));
             if (banner == null) banner = loadBanner(pm, ri);
-            Drawable icon = ri.loadIcon(pm);
+            Drawable icon = IconPacks.icon(ctx, iconPack, pkg, ri.activityInfo.name);
+            if (icon == null) icon = ri.loadIcon(pm);
             Entry entry = card != null ? new Entry(Entry.CARD, label, component, banner, icon, card.caption, card.accent)
                     : new Entry(label, component, banner, icon);
             HomeLayout.Folder folder = layout.folderOf(pkg);
@@ -391,14 +396,17 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     }
 
     /** Mi5G 2.5 (issue 48): tiles for the recently used apps row, in the given (newest first) order. */
-    void reloadRecent(java.util.List<String> packages) {
+    void reloadRecent(java.util.List<String> packages) { reloadRecent(packages, false); }
+
+    /** keepSettings: category rows may hold Settings; the recent row never shows it. */
+    void reloadRecent(java.util.List<String> packages, boolean keepSettings) {
         PackageManager pm = ctx.getPackageManager();
         items.clear();
         leanbackPackages = new java.util.HashSet<>();
         java.util.Set<String> seen = new java.util.HashSet<>();
         for (String pkg : packages) {
             if (pkg == null || pkg.equals(ctx.getPackageName()) || seen.contains(pkg)) continue;
-            if (pkg.toLowerCase().contains("settings")) continue;
+            if (!keepSettings && pkg.toLowerCase().contains("settings")) continue;
             android.content.pm.ApplicationInfo ai;
             try { ai = pm.getApplicationInfo(pkg, 0); } catch (android.content.pm.PackageManager.NameNotFoundException e) { continue; }
             if (!ai.enabled) continue;
@@ -411,12 +419,13 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             String label;
             try { label = String.valueOf(pm.getApplicationLabel(ai)); } catch (RuntimeException e) { label = pkg; }
             label = Cards.cleanLabel(label, pkg);
-            Drawable banner = null;
-            if (ri != null) {
+            Drawable banner = IconPacks.banner(ctx, iconPack, pkg);
+            if (banner == null && ri != null) {
                 try { banner = loadBanner(pm, ri); } catch (RuntimeException ignored) { }
             }
-            Drawable icon = null;
-            try { icon = pm.getApplicationIcon(pkg); } catch (android.content.pm.PackageManager.NameNotFoundException ignored) { }
+            Drawable icon = IconPacks.icon(ctx, iconPack, pkg,
+                    ri != null && ri.activityInfo != null ? ri.activityInfo.name : null);
+            if (icon == null) try { icon = pm.getApplicationIcon(pkg); } catch (android.content.pm.PackageManager.NameNotFoundException ignored) { }
             String activity = (ri != null && ri.activityInfo != null) ? ri.activityInfo.name : (launch.getComponent() != null ? launch.getComponent().getClassName() : pkg + ".Main");
             Entry entry = new Entry(label, new ComponentName(pkg, activity), banner, icon);
             if (leanback != null) leanbackPackages.add(pkg);
@@ -453,9 +462,10 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             if (ri == null || ri.activityInfo == null || !ri.activityInfo.exported) continue;
             String label = Cards.cleanLabel(layout.names.containsKey(store) ? layout.names.get(store) : arabicOr(store, ri, pm), store);
             Drawable banner = TileMenu.customImage(ctx, store);
+            if (banner == null) banner = IconPacks.banner(ctx, iconPack, store);
             if (banner == null) banner = loadBanner(pm, ri);
-            Drawable icon;
-            try { icon = ri.loadIcon(pm); } catch (RuntimeException e) { icon = null; }
+            Drawable icon = IconPacks.icon(ctx, iconPack, store, ri.activityInfo.name);
+            if (icon == null) try { icon = ri.loadIcon(pm); } catch (RuntimeException e) { icon = null; }
             return new Entry(label, new ComponentName(store, ri.activityInfo.name), banner, icon);
         }
         return null;

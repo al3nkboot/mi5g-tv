@@ -295,6 +295,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             reloadApps(false);
             if (appLibrary != null) appLibrary.refresh();
             RecentApps.refresh(MainActivity.this, findViewById(R.id.recentAppsRow));   // Mi5G 2.5 (issue 48)
+            CategoryRows.refresh(MainActivity.this, findViewById(R.id.categoryRows), Config.load(MainActivity.this));
         }
     };
     // Upstream wait_storage (#4843) and the user-unlocked rebuild (#4893): tiles for apps on
@@ -798,6 +799,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         seedDeviceStates();   // Mi5G 2.0.2
         ContinueWatching.refresh(this, findViewById(R.id.continueRow));
         RecentApps.refresh(this, findViewById(R.id.recentAppsRow));   // Mi5G 2.5 (issue 48)
+        CategoryRows.refresh(this, findViewById(R.id.categoryRows), Config.load(this));   // Mi5G v3
         if (showStats) startStats();
         sky.update();
         if (!safeMode) wallpaperPlayer.start();   // 2.4 M2: no wallpaper video in safe mode

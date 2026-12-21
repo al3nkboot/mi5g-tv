@@ -67,6 +67,10 @@ footer .primary { flex:1; }
     <p class="note">أنشئ مجلدًا ثم اختره لأي تطبيق في قائمة التطبيقات.</p>
     <div id="folderList"></div>
     <button id="addFolder">+ مجلد جديد</button>
+    <h2>صفوف الفئات في الرئيسية</h2>
+    <p class="note">صف مخصّص باسم تختاره يظهر في الرئيسية فوق شبكة التطبيقات. حدّد تطبيقاته، ورتّب الصفوف بـ ▲ ▼؛ ترتيب التطبيقات داخل الصف يتبع ترتيبها في قائمة التطبيقات. الحد 8 صفوف و24 تطبيقًا في الصف.</p>
+    <div id="categoryList"></div>
+    <button id="addCategory">+ صف فئة جديد</button>
   </section>
   <section id="inputs">
     <p class="note">ثبّت أي مدخل (HDMI وغيره) كبطاقة في الرئيسية، باسم الجهاز الذي يعرفه التلفاز أو باسم تكتبه.</p>
@@ -129,7 +133,7 @@ document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   document.querySelectorAll("section").forEach(s => s.classList.toggle("show", s.id === b.dataset.tab));
 });
 
-function render() { renderTiles(); renderFolders(); renderInputs(); renderWallpaper(); renderLook();
+function render() { renderTiles(); renderFolders(); renderCategories(); renderInputs(); renderWallpaper(); renderLook();
  $("#line1").value=S.message.line1; $("#line2").value=S.message.line2;
  $("#quietOn").checked=S.quietHours!=="off"; const hours=(S.quietHours==="off"?"23:00-07:00":S.quietHours).split("-"); $("#quietStart").value=hours[0]; $("#quietEnd").value=hours[1];
  $("#weatherCity").value=S.weather.user; $("#weatherAuto").checked=S.weather.auto; $("#weatherNear").textContent=S.weather.near;
@@ -203,6 +207,22 @@ function renderFolders() {
       el("div", { class: "note", text: count + " تطبيق" })), el("button", { text: "حذف", onclick: () => { S.tiles.forEach(t => { if (t.folder === f.id) t.folder = ""; }); S.folders.splice(i, 1); render(); } })));
   });
 }
+function renderCategories() {
+  const list = $("#categoryList"); list.innerHTML = "";
+  (S.categories || []).forEach((c, i) => {
+    const name = el("input", { type: "text", maxlength: "40", value: c.name }); name.oninput = e => c.name = e.target.value;
+    const pick = el("select", { multiple: "", size: "6" });
+    S.tiles.forEach(t => { const o = el("option", { value: t.pkg, text: t.name || t.label }); if (c.apps.includes(t.pkg)) o.selected = true; pick.appendChild(o); });
+    pick.onchange = () => { c.apps = S.tiles.map(t => t.pkg).filter(pkg => [...pick.selectedOptions].some(o => o.value === pkg)); };
+    const move = d => { const j = i + d; if (j < 0 || j >= S.categories.length) return; [S.categories[i], S.categories[j]] = [S.categories[j], S.categories[i]]; renderCategories(); };
+    list.appendChild(el("div", { class: "row" }, el("span", { class: "handle", text: "▤" }),
+      el("div", { class: "grow" }, name, pick),
+      el("button", { text: "▲", onclick: () => move(-1) }),
+      el("button", { text: "▼", onclick: () => move(1) }),
+      el("button", { text: "حذف", onclick: () => { S.categories.splice(i, 1); renderCategories(); } })));
+  });
+}
+$("#addCategory").onclick = () => { S.categories = S.categories || []; if (S.categories.length >= 8) return; S.categories.push({ name: "فئة " + (S.categories.length + 1), apps: [] }); renderCategories(); };
 $("#addFolder").onclick = () => { if (S.folders.length >= 12) return; S.folders.push({ id: Math.random().toString(36).slice(2, 10), name: "مجلد " + (S.folders.length + 1), apps: [] }); render(); };
 
 function renderInputs() {
@@ -267,7 +287,8 @@ $("#save").onclick = async () => {
   const names = {}; S.tiles.forEach(t => { if (t.name.trim()) names[t.pkg] = t.name.trim(); });
   S.tvInputs.forEach(x=>{if(x.name.trim())names["input:"+x.id]=x.name.trim();});
   const body = { hiddenInputs:S.tvInputs.filter(x=>x.hiddenInMenu).map(x=>x.id), order: S.tiles.map(t => t.key), hidden: S.tiles.filter(t => t.hidden).map(t => t.pkg), names, folders,
-    inputs: S.tvInputs.filter(x => x.pinned).map(x => ({ id: x.id, name: x.name.trim() })), options: S.options };
+    inputs: S.tvInputs.filter(x => x.pinned).map(x => ({ id: x.id, name: x.name.trim() })), options: S.options,
+    categories: (S.categories || []).map(c => ({ name: c.name.trim(), apps: c.apps })) };
   try { await api("api/layout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); toast("تم الحفظ على التلفاز"); }
   catch (_) { toast("تعذّر الحفظ"); }
 };

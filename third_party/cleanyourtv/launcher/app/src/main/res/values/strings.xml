@@ -169,4 +169,15 @@
     <string name="mi5g_on">On</string>
     <string name="mi5g_off">Off</string>
     <string name="mi5g_input_pin">Open this input when the TV wakes</string>
+    <string name="mi5g_icon_pack_state">Icon pack: %1$s</string>
+    <string name="mi5g_icon_pack_none">App icons (no pack)</string>
+    <string name="mi5g_icon_pack_missing">No icon pack is installed on this TV</string>
+    <string name="mi5g_wallpaper_brightness_state">Wallpaper brightness: %1$d</string>
+    <string name="mi5g_wallpaper_blur_state">Wallpaper blur: %1$d</string>
+    <string name="mi5g_boot_target_state">Open at boot: %1$s</string>
+    <string name="mi5g_boot_home">Home</string>
+    <string name="mi5g_categories_state">Category rows: %1$d (edit from your phone)</string>
+    <string name="mi5g_categories_hint">Open Arrange from phone to create named category rows and order their apps</string>
+    <string name="mi5g_icon_pack">Icon pack</string>
+    <string name="mi5g_boot_target">Open at boot</string>
 </resources>

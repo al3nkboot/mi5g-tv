@@ -23,6 +23,9 @@ public final class LauncherSettingsActivity extends Activity {
     private TextView animationsChoice;
     private TextView advancedChoice;
     private TextView followThemeChoice;
+    private TextView iconPackChoice, brightnessChoice, blurChoice, bootTargetChoice, categoriesChoice;
+    private String iconPack = "", bootTarget = "";
+    private int brightness, blur, categoryCount;
     private int columns;
     private int rowsBelowDock;
     private boolean animations;
@@ -39,6 +42,11 @@ public final class LauncherSettingsActivity extends Activity {
         rowsBelowDock = config.rowsBelowDock;
         animations = config.animations;
         advancedEffects = config.animations && config.advancedEffects;
+        iconPack = config.iconPack;
+        brightness = config.wallpaperBrightness;
+        blur = config.wallpaperBlur;
+        bootTarget = config.bootTarget;
+        categoryCount = config.categories.size();
 
         int[] ids = {R.id.columns4, R.id.columns5, R.id.columns6, R.id.columns7};
         for (int i = 0; i < ids.length; i++) {
@@ -72,6 +80,33 @@ public final class LauncherSettingsActivity extends Activity {
         }
         wallpaperChoice = findViewById(R.id.wallpaperChoice);
         wallpaperChoice.setOnClickListener(v -> showWallpaperPicker());
+        iconPackChoice = findViewById(R.id.iconPackChoice);
+        iconPackChoice.setOnClickListener(v -> showIconPackPicker());
+        brightnessChoice = findViewById(R.id.brightnessChoice);
+        brightnessChoice.setOnClickListener(v -> {
+            brightness = brightness >= Customize.MAX_BRIGHTNESS
+                    ? Customize.MIN_BRIGHTNESS : brightness + 10;
+            choices.edit().putInt(Customize.KEY_BRIGHTNESS, brightness).apply();
+            Config.mirrorCustomize(this, Customize.KEY_BRIGHTNESS);
+            setResult(RESULT_OK);
+            refresh();
+        });
+        blurChoice = findViewById(R.id.blurChoice);
+        blurChoice.setOnClickListener(v -> {
+            int[] steps = {0, 5, 10, 15, 25};
+            int next = 0;
+            for (int step : steps) if (step > blur) { next = step; break; }
+            blur = next;
+            choices.edit().putInt(Customize.KEY_BLUR, blur).apply();
+            Config.mirrorCustomize(this, Customize.KEY_BLUR);
+            setResult(RESULT_OK);
+            refresh();
+        });
+        bootTargetChoice = findViewById(R.id.bootTargetChoice);
+        bootTargetChoice.setOnClickListener(v -> showBootTargetPicker());
+        categoriesChoice = findViewById(R.id.categoriesChoice);
+        categoriesChoice.setOnClickListener(v ->
+                Toast.makeText(this, R.string.mi5g_categories_hint, Toast.LENGTH_LONG).show());
         animationsChoice = findViewById(R.id.animationsChoice);
         animationsChoice.setOnClickListener(v -> {
             animations = !animations;
@@ -98,12 +133,23 @@ public final class LauncherSettingsActivity extends Activity {
         followThemeChoice.setOnClickListener(v -> {
             if (!hasOnTvChoices()) return;
             choices.edit().remove("columns").remove(Config.ROWS_BELOW_DOCK_KEY).remove("animations")
-                    .remove("advanced_effects").remove(Config.WALLPAPER_CHOICE_KEY).commit();
+                    .remove("advanced_effects").remove(Config.WALLPAPER_CHOICE_KEY)
+                    .remove(Customize.KEY_ICON_PACK).remove(Customize.KEY_BRIGHTNESS)
+                    .remove(Customize.KEY_BLUR).remove(Customize.KEY_BOOT_TARGET)
+                    .remove(Customize.KEY_CATEGORIES).commit();
+            // Cleared choices leave config.json too, or the mirrored values would become the theme.
+            Config.mirrorCustomize(this, Customize.KEY_ICON_PACK, Customize.KEY_BRIGHTNESS,
+                    Customize.KEY_BLUR, Customize.KEY_BOOT_TARGET, Customize.KEY_CATEGORIES);
             Config current = Config.load(this);
             columns = current.columns;
             rowsBelowDock = current.rowsBelowDock;
             animations = current.animations;
             advancedEffects = current.animations && current.advancedEffects;
+            iconPack = current.iconPack;
+            brightness = current.wallpaperBrightness;
+            blur = current.wallpaperBlur;
+            bootTarget = current.bootTarget;
+            categoryCount = current.categories.size();
             setResult(RESULT_OK);
             refresh();
         });
@@ -193,12 +239,106 @@ public final class LauncherSettingsActivity extends Activity {
                         : wallpaperCurrent != null ? wallpaperCurrent
                         : getString(R.string.wallpaper_theme_default)));
         followThemeChoice.setSelected(!hasOnTvChoices());
+        iconPackChoice.setText(getString(R.string.mi5g_icon_pack_state,
+                iconPack.isEmpty() ? getString(R.string.mi5g_icon_pack_none) : packLabel(iconPack)));
+        brightnessChoice.setText(getString(R.string.mi5g_wallpaper_brightness_state, brightness));
+        blurChoice.setText(getString(R.string.mi5g_wallpaper_blur_state, blur));
+        bootTargetChoice.setText(getString(R.string.mi5g_boot_target_state, bootLabel()));
+        categoriesChoice.setText(getString(R.string.mi5g_categories_state, categoryCount));
     }
 
     private boolean hasOnTvChoices() {
         return choices.contains("columns") || choices.contains(Config.ROWS_BELOW_DOCK_KEY)
                 || choices.contains("animations") || choices.contains("advanced_effects")
-                || choices.contains(Config.WALLPAPER_CHOICE_KEY);
+                || choices.contains(Config.WALLPAPER_CHOICE_KEY)
+                || choices.contains(Customize.KEY_ICON_PACK) || choices.contains(Customize.KEY_BRIGHTNESS)
+                || choices.contains(Customize.KEY_BLUR) || choices.contains(Customize.KEY_BOOT_TARGET)
+                || choices.contains(Customize.KEY_CATEGORIES);
+    }
+
+    private String packLabel(String pkg) {
+        try {
+            android.content.pm.PackageManager pm = getPackageManager();
+            return String.valueOf(pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)));
+        } catch (Exception e) {
+            return pkg;   // chosen pack was uninstalled; tiles already fell back to app art
+        }
+    }
+
+    private void showIconPackPicker() {
+        List<IconPacks.Pack> packs = IconPacks.installed(this);
+        if (packs.isEmpty() && iconPack.isEmpty()) {
+            Toast.makeText(this, R.string.mi5g_icon_pack_missing, Toast.LENGTH_LONG).show();
+            return;
+        }
+        String[] labels = new String[packs.size() + 1];
+        labels[0] = getString(R.string.mi5g_icon_pack_none);
+        int checked = iconPack.isEmpty() ? 0 : -1;
+        for (int i = 0; i < packs.size(); i++) {
+            labels[i + 1] = packs.get(i).label;
+            if (packs.get(i).pkg.equals(iconPack)) checked = i + 1;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.mi5g_icon_pack)
+                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
+                    dialog.dismiss();
+                    iconPack = which == 0 ? "" : packs.get(which - 1).pkg;
+                    choices.edit().putString(Customize.KEY_ICON_PACK, iconPack).apply();
+                    Config.mirrorCustomize(this, Customize.KEY_ICON_PACK);
+                    setResult(RESULT_OK);
+                    refresh();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private String bootLabel() {
+        if (bootTarget.startsWith("app:")) return packLabel(bootTarget.substring(4));
+        if (bootTarget.startsWith("input:")) {
+            for (ArrangeServer.InputRow row : ArrangeServer.inputs(this)) {
+                if (row.id.equals(bootTarget.substring(6))) return row.label;
+            }
+            return bootTarget.substring(6);
+        }
+        return getString(R.string.mi5g_boot_home);
+    }
+
+    private void showBootTargetPicker() {
+        // Home, then the TV inputs (HDMI first as listed), then leanback apps by label.
+        java.util.List<String> labels = new java.util.ArrayList<>();
+        java.util.List<String> values = new java.util.ArrayList<>();
+        labels.add(getString(R.string.mi5g_boot_home));
+        values.add("");
+        for (ArrangeServer.InputRow row : ArrangeServer.inputs(this)) {
+            labels.add(row.label);
+            values.add("input:" + row.id);
+        }
+        android.content.pm.PackageManager pm = getPackageManager();
+        java.util.List<android.content.pm.ResolveInfo> apps = new java.util.ArrayList<>(
+                pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN)
+                        .addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER), 0));
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        apps.sort((a, b) -> String.valueOf(a.loadLabel(pm))
+                .compareToIgnoreCase(String.valueOf(b.loadLabel(pm))));
+        for (android.content.pm.ResolveInfo ri : apps) {
+            if (ri.activityInfo == null || !seen.add(ri.activityInfo.packageName)
+                    || ri.activityInfo.packageName.equals(getPackageName())) continue;
+            labels.add(String.valueOf(ri.loadLabel(pm)));
+            values.add("app:" + ri.activityInfo.packageName);
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.mi5g_boot_target)
+                .setSingleChoiceItems(labels.toArray(new String[0]), values.indexOf(bootTarget),
+                        (dialog, which) -> {
+                            dialog.dismiss();
+                            bootTarget = values.get(which);
+                            choices.edit().putString(Customize.KEY_BOOT_TARGET, bootTarget).apply();
+                            Config.mirrorCustomize(this, Customize.KEY_BOOT_TARGET);
+                            setResult(RESULT_OK);
+                            refresh();
+                        })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     private void open(Intent intent) {
