@@ -5,14 +5,15 @@ plugins {
 android {
     namespace 'com.gathin.tvhome'
     compileSdk 34
+    buildToolsVersion '36.0.0'
 
     defaultConfig {
         // Opt-in identity for firmware with a package-name HOME allowlist; see docs/devices/xiaomi-mitv-aetp0-dofus.md.
         applicationId providers.gradleProperty('launcherApplicationId').getOrElse('com.gathin.tvhome')
         minSdk 26
         targetSdk 34
-        versionCode 18
-        versionName '2.16-mi5g'   // issue #57: COMMON_HOME + direct boot
+        versionCode 20
+        versionName '2.18-mi5g'   // v3 home: remote buttons, customize, comfort, content rows
     }
 
     buildTypes {
