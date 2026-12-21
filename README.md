@@ -3,6 +3,7 @@
 # 📺 Mi5G TV — منظف وأدوات التحكم الذكية لأجهزة Android TV و Google TV
 
 [![Latest Release](https://img.shields.io/github/v/release/al3nkboot/mi5g-tv?label=Release&color=14998E)](https://github.com/al3nkboot/mi5g-tv/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/al3nkboot/mi5g-tv/total?label=downloads&color=blue)](https://github.com/al3nkboot/mi5g-tv/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84)](https://github.com/al3nkboot/mi5g-tv/releases/latest)
 [![PayPal Support](https://img.shields.io/badge/PayPal-Midroid5G-00457C?logo=paypal&logoColor=white)](https://paypal.me/Midroid5G)
@@ -172,3 +173,15 @@
 - **Support Development:** [PayPal (@Midroid5G)](https://paypal.me/Midroid5G) · [@midroid5G on X](https://x.com/midroid5G)
 
 See [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES) for full license texts.
+
+<div dir="rtl">
+
+## المساهمة والمجتمع
+
+البلاغات والاقتراحات مرحب بها في [قضايا المستودع](https://github.com/al3nkboot/mi5g-tv/issues)، وانظر [دليل المساهمة](CONTRIBUTING.md) و[مدونة السلوك](CODE_OF_CONDUCT.md).
+
+</div>
+
+## Contributing & community
+
+Bug reports and suggestions are welcome in the [issue tracker](https://github.com/al3nkboot/mi5g-tv/issues); see [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
