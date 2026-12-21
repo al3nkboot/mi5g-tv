@@ -133,7 +133,7 @@ sourceSets.main {
 // test sources.
 val pinnedConfigSource by tasks.registering(Sync::class) {
     from(upstream.dir("launcher/app/src/main/java/com/gathin/tvhome")) {
-        include("Config.java", "Festival.java")
+        include("Config.java", "Festival.java", "Customize.java", "HomeLayout.java")
         into("com/gathin/tvhome/pinned")
         filter { line: String -> if (line == "package com.gathin.tvhome;") "package com.gathin.tvhome.pinned;" else line }
     }

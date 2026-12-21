@@ -2,6 +2,8 @@ package android.content;
 
 // Test stub for upstream Config.java (v2.4.0): the SharedPreferences calls it makes.
 public interface SharedPreferences {
+    boolean contains(String key);
+    java.util.Map<String, ?> getAll();
     String getString(String key, String defValue);
     int getInt(String key, int defValue);
     boolean getBoolean(String key, boolean defValue);

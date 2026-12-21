@@ -10,6 +10,10 @@ import java.util.Set;
 public final class MemoryPreferences implements SharedPreferences {
     public final Map<String, Object> values = new HashMap<>();
 
+    @Override public boolean contains(String key) { return values.containsKey(key); }
+
+    @Override public Map<String, ?> getAll() { return new HashMap<>(values); }
+
     @Override public String getString(String key, String defValue) {
         Object v = values.get(key);
         return v instanceof String ? (String) v : defValue;
