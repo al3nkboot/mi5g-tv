@@ -3,6 +3,7 @@ plugins { id("cleanyourtv.jvm") }
 
 dependencies {
     api(project(":core:model"))
+    implementation(libs.kotlinx.serialization.json)
     testImplementation(project(":testing:fixtures"))
 }
 

@@ -3,6 +3,7 @@ package tv.cleanyour.core.ops
 import tv.cleanyour.core.model.CLASS_RE
 import tv.cleanyour.core.model.Component
 import tv.cleanyour.core.model.EnabledState
+import tv.cleanyour.core.model.FILE_NAME_RE
 import tv.cleanyour.core.model.InstallFlag
 import tv.cleanyour.core.model.Op
 import tv.cleanyour.core.model.PACKAGE_RE
@@ -980,6 +981,67 @@ class ShellRenderer(private val watchdogVariant: WatchdogVariant = WatchdogVaria
                 ),
             )
         }
+
+        // ---- Split APK sessions (pm install-create/write/commit/abandon) and TV file manager ----
+        private val INSTALL_SESSION_RE = Regex("""Success:\s+created install session\s+\[([0-9]{1,19})]""")
+
+        fun pmInstallCreateLine(totalBytes: Long): ShellLine {
+            require(totalBytes > 0) { "install size must be positive" }
+            return ShellLine(ShellTokens.line(listOf(CMD, "package", "install-create", "-r", "-S", totalBytes.toString())))
+        }
+
+        fun pmInstallWriteLine(sessionId: Long, sizeBytes: Long, splitName: String, stagedApk: RemotePath): ShellLine {
+            require(sessionId >= 0) { "invalid install session id" }
+            require(sizeBytes > 0) { "install write size must be positive" }
+            require(FILE_NAME_RE.matches(splitName)) { "invalid split name" }
+            return ShellLine(
+                ShellTokens.line(
+                    listOf(
+                        CMD, "package", "install-write", "-S", sizeBytes.toString(),
+                        sessionId.toString(), splitName, stagedApk.absolute,
+                    ),
+                ),
+            )
+        }
+
+        fun pmInstallCommitLine(sessionId: Long): ShellLine {
+            require(sessionId >= 0) { "invalid install session id" }
+            return ShellLine(ShellTokens.line(listOf(CMD, "package", "install-commit", sessionId.toString())))
+        }
+
+        fun pmInstallAbandonLine(sessionId: Long): ShellLine {
+            require(sessionId >= 0) { "invalid install session id" }
+            return ShellLine(ShellTokens.line(listOf(CMD, "package", "install-abandon", sessionId.toString())))
+        }
+
+        fun parseInstallSessionId(output: String): Long? =
+            INSTALL_SESSION_RE.find(output)?.groupValues?.get(1)?.toLongOrNull()?.takeIf { it >= 0 }
+
+        fun listTvDirLine(dir: TvStoragePath): ShellLine =
+            ShellLine(ShellTokens.line(listOf("ls", "-la", dir.value)))
+
+        fun renameTvFileLine(from: TvStoragePath, to: TvStoragePath): ShellLine {
+            require(!from.isRoot && !to.isRoot) { "cannot rename the storage root" }
+            return ShellLine(ShellTokens.line(listOf("mv", from.value, to.value)))
+        }
+
+        fun deleteTvFileLine(target: TvStoragePath, recursive: Boolean): ShellLine {
+            require(!target.isRoot) { "cannot delete the storage root" }
+            return ShellLine(ShellTokens.line(listOf("rm", if (recursive) "-rf" else "-f", target.value)))
+        }
+
+        fun moveStageToTvPathLine(staged: RemotePath, dest: TvStoragePath): ShellLine {
+            require(!dest.isRoot) { "cannot move to the storage root" }
+            return ShellLine(ShellTokens.line(listOf("mv", staged.absolute, dest.value)))
+        }
+
+        fun copyTvPathToStageLine(src: TvStoragePath, staged: RemotePath): ShellLine {
+            require(!src.isRoot) { "cannot copy the storage root" }
+            return ShellLine(ShellTokens.line(listOf("cp", src.value, staged.absolute)))
+        }
+
+        fun mkdirTvDirLine(dir: TvStoragePath): ShellLine =
+            ShellLine(ShellTokens.line(listOf("mkdir", "-p", dir.value)))
     }
 }
 

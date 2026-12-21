@@ -61,10 +61,14 @@ import tv.cleanyour.core.flows.SetupStart
 import tv.cleanyour.core.flows.SetupState
 import tv.cleanyour.core.flows.SnackKind
 import tv.cleanyour.core.flows.StartDestination
+import tv.cleanyour.core.flows.LocalInstallFile
+import tv.cleanyour.core.flows.TvInstallFilesIntent
 import tv.cleanyour.core.flows.TvToolsIntent
 import tv.cleanyour.core.flows.TvWriter
 import tv.cleanyour.core.flows.CardSize
+import tv.cleanyour.core.model.BlobRef
 import tv.cleanyour.core.model.PlanId
+import tv.cleanyour.core.model.Sha256
 import tv.cleanyour.core.model.TvId
 import tv.cleanyour.feature.backup.RestoreScreen
 import tv.cleanyour.feature.connect.ConnectFlow
@@ -80,6 +84,7 @@ import tv.cleanyour.feature.manage.ReportScreen
 import tv.cleanyour.feature.manage.SwitchedOffScreen
 import tv.cleanyour.feature.manage.TvSettingsScreen
 import tv.cleanyour.feature.manage.TvAppManagerScreen
+import tv.cleanyour.feature.manage.TvInstallFilesScreen
 import tv.cleanyour.feature.manage.TvToolsScreen
 import tv.cleanyour.core.flows.Releases
 import tv.cleanyour.feature.manage.RemoteScreen
@@ -103,6 +108,7 @@ import tv.cleanyour.ui.design.theme.LocalCardScale
     @Serializable data class Restore(val tvId: String, val auto: Boolean = false) : Dest
     @Serializable data class TvSettings(val tvId: String) : Dest
     @Serializable data class TvTools(val tvId: String) : Dest
+    @Serializable data class TvInstallFiles(val tvId: String) : Dest
     @Serializable data class Remote(val tvId: String) : Dest
     @Serializable data class TvApps(val tvId: String) : Dest
     @Serializable data object AppSettings : Dest
@@ -141,6 +147,7 @@ internal fun applyRoute(stack: MutableList<NavKey>, route: String, noTvs: Boolea
         "resetup" -> id?.let { Dest.Leftovers(it, auto = true) }
         "tvsettings" -> id?.let { Dest.TvSettings(it) }
         "tools" -> id?.let { Dest.TvTools(it) }
+        "installfiles" -> id?.let { Dest.TvInstallFiles(it) }
         "remote" -> id?.let { Dest.Remote(it) }
         // 2.4: "Use as a remote only": the TV's Manage under its remote, so Back lands where the full setup is.
         // 2.4 M3 (backlog 20): the remote for another saved TV replaces the current remote, so Back still leaves it.
@@ -443,7 +450,49 @@ fun AppRoot(graph: AppGraph, start: Dest, onExit: () -> Unit) {
                             )
                         }
                     }
-                    TvToolsScreen(state, m::dispatch, onBack = { go("back") }, onRemote = { go("remote/${key.tvId}") })
+                    TvToolsScreen(
+                        state,
+                        m::dispatch,
+                        onBack = { go("back") },
+                        onRemote = { go("remote/${key.tvId}") },
+                        onInstallFiles = { go("installfiles/${key.tvId}") },
+                    )
+                }
+                entry<Dest.TvInstallFiles> { key ->
+                    val m = rememberMachine("installfiles:${key.tvId}") { graph.tvInstallFiles(it, TvId(key.tvId)) }
+                    val state by m.state.collectAsStateWithLifecycle()
+                    val pickInstallFiles = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+                        if (uris.isNotEmpty()) scope.launch {
+                            val files = withContext(Dispatchers.IO) { uris.mapNotNull { readPickedInstallFile(context, it) } }
+                            if (files.isNotEmpty()) m.dispatch(TvInstallFilesIntent.EnqueueFiles(files))
+                        }
+                    }
+                    val pickUploadFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+                        if (uri != null) scope.launch {
+                            val picked = withContext(Dispatchers.IO) { readPickedUploadFile(context, graph, uri) }
+                            if (picked != null) m.dispatch(TvInstallFilesIntent.UploadFile(picked.first, picked.second))
+                        }
+                    }
+                    val saveDownloaded = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { uri ->
+                        val file = state.downloadedFile
+                        if (uri != null && file != null) scope.launch {
+                            val written = withContext(Dispatchers.IO) {
+                                runCatching {
+                                    context.contentResolver.openOutputStream(uri)?.use { it.write(file.bytes) } != null
+                                }.getOrDefault(false)
+                            }
+                            if (written) m.dispatch(TvInstallFilesIntent.ClearDownloadedFile)
+                        }
+                    }
+                    LaunchedEffect(m) { m.effects.collect { onManageEffect(it) } }
+                    TvInstallFilesScreen(
+                        state = state,
+                        onIntent = m::dispatch,
+                        onBack = { go("back") },
+                        onPickInstallFiles = { pickInstallFiles.launch(arrayOf("*/*")) },
+                        onPickUploadFile = { pickUploadFile.launch(arrayOf("*/*")) },
+                        onSaveDownloaded = { file -> saveDownloaded.launch(file.name) },
+                    )
                 }
                 entry<Dest.Remote> { key ->
                     val m = rememberMachine("remote:${key.tvId}") { graph.remote(it, TvId(key.tvId)) }
@@ -605,6 +654,75 @@ private suspend fun readPickedApk(context: android.content.Context, graph: AppGr
         val sha = tv.cleanyour.core.model.Sha256(md.digest().joinToString("") { "%02x".format(it) })
         val blob = tmp.inputStream().use { graph.blobs.put(sha, it, total) }
         TvToolsIntent.ApkPicked(displayName, blob.size, blob)
+    } finally {
+        tmp.delete()
+    }
+}.getOrNull()
+
+private suspend fun readPickedInstallFile(context: android.content.Context, uri: Uri): LocalInstallFile? = runCatching {
+    val cr = context.contentResolver
+    var displayName = "bundle.apk"
+    cr.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+        if (c.moveToFirst()) {
+            val idx = c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+            if (idx >= 0) c.getString(idx)?.takeIf { it.isNotBlank() }?.let { displayName = it }
+        }
+    }
+    val ext = displayName.substringAfterLast('.', "").lowercase().filter { it.isLetterOrDigit() }.take(8)
+    val dir = java.io.File(context.cacheDir, "install-files").apply { mkdirs() }
+    val tmp = java.io.File.createTempFile("bundle-", if (ext.isEmpty()) ".bin" else ".$ext", dir)
+    var kept = false
+    try {
+        var total = 0L
+        cr.openInputStream(uri)?.use { input ->
+            tmp.outputStream().use { out ->
+                val buf = ByteArray(64 * 1024)
+                while (true) {
+                    val n = input.read(buf)
+                    if (n <= 0) break
+                    total += n
+                    if (total > tv.cleanyour.core.ops.SplitBundleParser.MAX_BUNDLE_BYTES) error("bundle exceeds max size")
+                    out.write(buf, 0, n)
+                }
+            }
+        } ?: return@runCatching null
+        if (total <= 0L) return@runCatching null
+        kept = true
+        LocalInstallFile(java.util.UUID.randomUUID().toString(), displayName, tmp.absolutePath, total)
+    } finally {
+        if (!kept) tmp.delete()
+    }
+}.getOrNull()
+
+private suspend fun readPickedUploadFile(context: android.content.Context, graph: AppGraph, uri: Uri): Pair<String, BlobRef>? = runCatching {
+    val cr = context.contentResolver
+    var displayName = "file"
+    cr.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+        if (c.moveToFirst()) {
+            val idx = c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+            if (idx >= 0) c.getString(idx)?.takeIf { it.isNotBlank() }?.let { displayName = it }
+        }
+    }
+    val tmp = java.io.File.createTempFile("upload-", ".tmp", context.cacheDir)
+    try {
+        val md = java.security.MessageDigest.getInstance("SHA-256")
+        var total = 0L
+        cr.openInputStream(uri)?.use { input ->
+            tmp.outputStream().use { out ->
+                val buf = ByteArray(64 * 1024)
+                while (true) {
+                    val n = input.read(buf)
+                    if (n <= 0) break
+                    total += n
+                    md.update(buf, 0, n)
+                    out.write(buf, 0, n)
+                }
+            }
+        } ?: return@runCatching null
+        if (total <= 0L) return@runCatching null
+        val sha = Sha256(md.digest().joinToString("") { "%02x".format(it) })
+        val blob = tmp.inputStream().use { graph.blobs.put(sha, it, total) }
+        displayName to blob
     } finally {
         tmp.delete()
     }

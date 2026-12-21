@@ -757,7 +757,7 @@ internal fun ColumnScope.ConfirmContent(what: AppConfirm, working: Boolean, onIn
 // M9 TV remote and tools (v1.1.0 / v1.3.0 / v1.5.0): Bundled cards quick launch, Speed boost, Downloader codes & SmartTube, Button Mapper, Force Landscape, TV Banner, Quick Cast, D-Pad remote, screenshot, and APK sideloader.
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun TvToolsScreen(state: TvToolsState, onIntent: (TvToolsIntent) -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier, onRemote: () -> Unit = {}) {
+fun TvToolsScreen(state: TvToolsState, onIntent: (TvToolsIntent) -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier, onRemote: () -> Unit = {}, onInstallFiles: () -> Unit = {}) {
     val sending = state.remoteStatus is RemoteStatus.Sending
     val boosting = state.speedBoostStatus is SpeedBoostStatus.Boosting
     val applyingScale = state.animationScaleStatus is AnimationScaleStatus.Applying
@@ -1468,6 +1468,12 @@ fun TvToolsScreen(state: TvToolsState, onIntent: (TvToolsIntent) -> Unit, onBack
 
         SectionLabel(stringResource(R.string.tvtools_apk_section))
         Body(stringResource(R.string.tvtools_apk_note), Modifier.padding(bottom = 8.dp, start = 4.dp, end = 4.dp))
+        PrimaryButton(
+            text = stringResource(R.string.tvtools_install_files),
+            onClick = onInstallFiles,
+            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+            guardObscured = false,
+        )
         when (val s = state.sideloadStatus) {
             SideloadStatus.Idle -> {
                 SecondaryButton(stringResource(R.string.tvtools_apk_pick), { onIntent(TvToolsIntent.PickApk) })

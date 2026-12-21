@@ -65,6 +65,7 @@ import tv.cleanyour.core.flows.SwitchedOffMachine
 import tv.cleanyour.core.flows.TvAccess
 import tv.cleanyour.core.flows.TvSettingsMachine
 import tv.cleanyour.core.flows.TvAppManagerMachine
+import tv.cleanyour.core.flows.TvInstallFilesMachine
 import tv.cleanyour.core.flows.TvToolsMachine
 import tv.cleanyour.core.flows.RemoteMachine
 import tv.cleanyour.core.model.TvId
@@ -246,6 +247,7 @@ class AppGraph(context: Context, val appVersion: String = versionOf(context), va
     fun restorePoint(scope: CoroutineScope, tvId: TvId, auto: Boolean = false) = RestorePointMachine(manageDeps, scope, tvId, auto)
     fun tvSettings(scope: CoroutineScope, tvId: TvId) = TvSettingsMachine(manageDeps, scope, tvId)
     fun tvTools(scope: CoroutineScope, tvId: TvId) = TvToolsMachine(manageDeps, scope, tvId)
+    fun tvInstallFiles(scope: CoroutineScope, tvId: TvId) = TvInstallFilesMachine(manageDeps, scope, tvId)
     fun remote(scope: CoroutineScope, tvId: TvId) = RemoteMachine(manageDeps, scope, tvId, remoteFavorites)
     fun tvApps(scope: CoroutineScope, tvId: TvId) = TvAppManagerMachine(manageDeps, scope, tvId)
     fun appSettings(scope: CoroutineScope) = AppSettingsMachine(manageDeps, scope)
