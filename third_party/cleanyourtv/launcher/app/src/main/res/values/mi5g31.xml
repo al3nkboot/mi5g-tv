@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mi5g_preview_rows">Preview channels</string>
+    <string name="mi5g_preview_channels_pick">Preview channels: pin or hide</string>
+    <string name="mi5g_preview_pick_hint">Tap a channel to cycle: shown, pinned first, hidden.</string>
+    <string name="mi5g_channel_shown">Shown</string>
+    <string name="mi5g_channel_pinned">Pinned first</string>
+    <string name="mi5g_channel_hidden">Hidden</string>
+    <string name="mi5g_local_media">Local media</string>
+    <string name="mi5g_row_no_permission">On — permission is missing, so this row stays off. Turn it on again here to allow it.</string>
+    <string name="mi5g_row_no_provider">On — this TV has no provider for this row, so it stays off. Nothing else is affected.</string>
+    <string name="mi5g_row_refused">On — the provider refused to share its list on this device, so this row stays off. Nothing else is affected.</string>
+    <string name="mi5g_row_empty">On — nothing to show yet.</string>
+    <string name="mi5g_no_player">No player app on this TV can open this item.</string>
+    <string name="mi5g_media_permission">Media permission is needed for the local media row. The row stays off without it.</string>
+</resources>

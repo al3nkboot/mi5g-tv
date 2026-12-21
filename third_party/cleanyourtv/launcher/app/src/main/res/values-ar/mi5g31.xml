@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mi5g_preview_rows">قنوات المعاينة</string>
+    <string name="mi5g_preview_channels_pick">قنوات المعاينة: تثبيت أو إخفاء</string>
+    <string name="mi5g_preview_pick_hint">اضغط القناة للتبديل: ظاهرة، مثبّتة أولًا، مخفية.</string>
+    <string name="mi5g_channel_shown">ظاهرة</string>
+    <string name="mi5g_channel_pinned">مثبّتة أولًا</string>
+    <string name="mi5g_channel_hidden">مخفية</string>
+    <string name="mi5g_local_media">وسائط الجهاز</string>
+    <string name="mi5g_row_no_permission">مفعّل — الإذن غير ممنوح، فيبقى الصف متوقفًا. فعّله من جديد هنا للسماح.</string>
+    <string name="mi5g_row_no_provider">مفعّل — لا يوجد مزوّد لهذا الصف على هذا التلفاز، فيبقى متوقفًا. لا يتأثر شيء آخر.</string>
+    <string name="mi5g_row_refused">مفعّل — رفض المزوّد مشاركة قائمته على هذا الجهاز، فيبقى الصف متوقفًا. لا يتأثر شيء آخر.</string>
+    <string name="mi5g_row_empty">مفعّل — لا شيء لعرضه بعد.</string>
+    <string name="mi5g_no_player">لا يوجد مشغّل على هذا التلفاز يفتح هذا العنصر.</string>
+    <string name="mi5g_media_permission">يلزم السماح بقراءة الوسائط لعرض صف وسائط الجهاز. يبقى الصف متوقفًا دون الإذن.</string>
+</resources>

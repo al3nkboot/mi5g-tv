@@ -85,6 +85,19 @@ public final class Mi5gSettingsActivity extends Activity {
         Rows.add(this,rows,R.drawable.ic_recent,getString(R.string.mi5g_recent_apps),onOff(RecentApps.enabled(this)),()->{
             getSharedPreferences(Config.SETTINGS_NAME,MODE_PRIVATE).edit().putBoolean(RecentApps.KEY,!RecentApps.enabled(this)).apply();build();
         });
+        // Home content rows beside Continue Watching: preview channels (pin/hide per channel)
+        // and an optional local-media row. Each stays off with its reason when refused.
+        Rows.add(this,rows,R.drawable.ic_play,getString(R.string.mi5g_preview_rows),contentSubtitle(ContentRows.previewEnabled(this),ContentRows.previewStatus(this)),()->{
+            if(!ContentRows.previewEnabled(this) && checkSelfPermission("android.permission.READ_TV_LISTINGS")!=android.content.pm.PackageManager.PERMISSION_GRANTED){requestPermissions(new String[]{"android.permission.READ_TV_LISTINGS"},62);}
+            else {getSharedPreferences(Config.SETTINGS_NAME,MODE_PRIVATE).edit().putBoolean(ContentRows.PREVIEW_KEY,!ContentRows.previewEnabled(this)).apply();ContentRows.invalidate();build();}
+        });
+        if (ContentRows.previewEnabled(this)) {
+            Rows.add(this,rows,R.drawable.ic_swap_vert,getString(R.string.mi5g_preview_channels_pick),getString(R.string.mi5g_preview_pick_hint),this::pickPreviewChannels);
+        }
+        Rows.add(this,rows,R.drawable.ic_image,getString(R.string.mi5g_local_media),contentSubtitle(ContentRows.mediaEnabled(this),ContentRows.mediaStatus(this)),()->{
+            if(!ContentRows.mediaEnabled(this) && !ContentRows.mediaPermission(this)){requestPermissions(ContentRows.mediaPermissions(),63);}
+            else {getSharedPreferences(Config.SETTINGS_NAME,MODE_PRIVATE).edit().putBoolean(ContentRows.MEDIA_KEY,!ContentRows.mediaEnabled(this)).apply();ContentRows.invalidate();build();}
+        });
         Rows.add(this,rows,R.drawable.ic_apps,getString(R.string.mi5g_grid),null,()->startActivity(new Intent(this,GridSettingsActivity.class)));
         // Mi5G 2.0.2
         Rows.add(this, rows, R.drawable.ic_input, getString(R.string.mi5g_device_on_row),
@@ -225,6 +238,59 @@ public final class Mi5gSettingsActivity extends Activity {
         if(request==61){boolean granted=grants.length>0&&grants[0]==android.content.pm.PackageManager.PERMISSION_GRANTED;
             getSharedPreferences(Config.SETTINGS_NAME,MODE_PRIVATE).edit().putBoolean(ContinueWatching.KEY,granted).apply();
             if(!granted)android.widget.Toast.makeText(this,R.string.mi5g_continue_permission,android.widget.Toast.LENGTH_LONG).show();build();}
+        if(request==62){boolean granted=grants.length>0&&grants[0]==android.content.pm.PackageManager.PERMISSION_GRANTED;
+            getSharedPreferences(Config.SETTINGS_NAME,MODE_PRIVATE).edit().putBoolean(ContentRows.PREVIEW_KEY,granted).apply();ContentRows.invalidate();
+            if(!granted)android.widget.Toast.makeText(this,R.string.mi5g_continue_permission,android.widget.Toast.LENGTH_LONG).show();build();}
+        if(request==63){boolean granted=ContentRows.mediaPermission(this);
+            getSharedPreferences(Config.SETTINGS_NAME,MODE_PRIVATE).edit().putBoolean(ContentRows.MEDIA_KEY,granted).apply();ContentRows.invalidate();
+            if(!granted)android.widget.Toast.makeText(this,R.string.mi5g_media_permission,android.widget.Toast.LENGTH_LONG).show();build();}
+    }
+
+    /** Content rows: on/off, and when on but unavailable, the exact reason. */
+    private String contentSubtitle(boolean enabled, int status) {
+        if (!enabled) return getString(R.string.mi5g_off);
+        switch (status) {
+            case ContentRowLogic.OK: return getString(R.string.mi5g_on);
+            case ContentRowLogic.NO_PERMISSION: return getString(R.string.mi5g_row_no_permission);
+            case ContentRowLogic.NO_PROVIDER: return getString(R.string.mi5g_row_no_provider);
+            case ContentRowLogic.REFUSED: return getString(R.string.mi5g_row_refused);
+            default: return getString(R.string.mi5g_row_empty);
+        }
+    }
+
+    /** Pin/hide picker: channels load off-thread; tapping cycles shown -> pinned -> hidden. */
+    private void pickPreviewChannels() {
+        LinearLayout[] r = new LinearLayout[1];
+        android.app.Dialog d = TileMenu.panel(this, getString(R.string.mi5g_preview_channels_pick), r);
+        ScrollView sv = new ScrollView(this);
+        LinearLayout list = new LinearLayout(this);
+        list.setOrientation(LinearLayout.VERTICAL);
+        sv.addView(list);
+        r[0].addView(sv, new LinearLayout.LayoutParams(-1, (int) (320 * getResources().getDisplayMetrics().density)));
+        d.show();
+        new Thread(() -> {
+            List<ContentRowLogic.Channel> channels = ContentRows.allChannels(this);
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                list.removeAllViews();
+                if (channels.isEmpty()) {
+                    Rows.add(this, list, 0, getString(R.string.mi5g_row_empty), null, d::dismiss);
+                    return;
+                }
+                for (ContentRowLogic.Channel channel : channels) {
+                    String state = ContentRows.hidden(this).contains(channel.key) ? getString(R.string.mi5g_channel_hidden)
+                            : ContentRows.pinned(this).contains(channel.key) ? getString(R.string.mi5g_channel_pinned)
+                            : getString(R.string.mi5g_channel_shown);
+                    Rows.add(this, list, R.drawable.ic_play, channel.name, state, () -> {
+                        ContentRows.cycleChannel(this, channel.key);
+                        d.dismiss();
+                        pickPreviewChannels();
+                    });
+                }
+                View first = list.getChildAt(0);
+                if (first != null) first.requestFocus();
+            });
+        }, "Mi5gPreviewPick").start();
     }
 
     /** 2.7: on/off, and when it is on but shows nothing, the reason instead of an empty row. */
