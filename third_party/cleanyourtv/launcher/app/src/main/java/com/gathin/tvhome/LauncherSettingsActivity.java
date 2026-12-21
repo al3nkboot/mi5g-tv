@@ -87,6 +87,7 @@ public final class LauncherSettingsActivity extends Activity {
             brightness = brightness >= Customize.MAX_BRIGHTNESS
                     ? Customize.MIN_BRIGHTNESS : brightness + 10;
             choices.edit().putInt(Customize.KEY_BRIGHTNESS, brightness).apply();
+            Config.mirrorCustomize(this, Customize.KEY_BRIGHTNESS);
             setResult(RESULT_OK);
             refresh();
         });
@@ -97,6 +98,7 @@ public final class LauncherSettingsActivity extends Activity {
             for (int step : steps) if (step > blur) { next = step; break; }
             blur = next;
             choices.edit().putInt(Customize.KEY_BLUR, blur).apply();
+            Config.mirrorCustomize(this, Customize.KEY_BLUR);
             setResult(RESULT_OK);
             refresh();
         });
@@ -135,6 +137,9 @@ public final class LauncherSettingsActivity extends Activity {
                     .remove(Customize.KEY_ICON_PACK).remove(Customize.KEY_BRIGHTNESS)
                     .remove(Customize.KEY_BLUR).remove(Customize.KEY_BOOT_TARGET)
                     .remove(Customize.KEY_CATEGORIES).commit();
+            // Cleared choices leave config.json too, or the mirrored values would become the theme.
+            Config.mirrorCustomize(this, Customize.KEY_ICON_PACK, Customize.KEY_BRIGHTNESS,
+                    Customize.KEY_BLUR, Customize.KEY_BOOT_TARGET, Customize.KEY_CATEGORIES);
             Config current = Config.load(this);
             columns = current.columns;
             rowsBelowDock = current.rowsBelowDock;
@@ -279,6 +284,7 @@ public final class LauncherSettingsActivity extends Activity {
                     dialog.dismiss();
                     iconPack = which == 0 ? "" : packs.get(which - 1).pkg;
                     choices.edit().putString(Customize.KEY_ICON_PACK, iconPack).apply();
+                    Config.mirrorCustomize(this, Customize.KEY_ICON_PACK);
                     setResult(RESULT_OK);
                     refresh();
                 })
@@ -327,6 +333,7 @@ public final class LauncherSettingsActivity extends Activity {
                             dialog.dismiss();
                             bootTarget = values.get(which);
                             choices.edit().putString(Customize.KEY_BOOT_TARGET, bootTarget).apply();
+                            Config.mirrorCustomize(this, Customize.KEY_BOOT_TARGET);
                             setResult(RESULT_OK);
                             refresh();
                         })

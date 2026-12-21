@@ -18,8 +18,9 @@ import java.util.regex.Pattern;
  * under the KEY_* names and survive reboot. The same values are read from the theme overlay
  * {@code config.json} (icon_pack, categories, wallpaper_brightness, wallpaper_blur, boot_target);
  * that file is the one the app's settings export carries nested (core/backup SettingsExport,
- * unknown keys carried as-is), so exported/imported settings keep these choices. A prefs choice
- * wins over config.json; "follow theme" clears the prefs keys. @Midroid5G
+ * unknown keys carried as-is). Every on-TV edit is mirrored into config.json as well
+ * (Config.mirrorCustomize, category rows included), so exported/imported settings actually keep
+ * these choices. A prefs choice wins over config.json; "follow theme" clears both. @Midroid5G
  */
 final class Customize {
     static final String KEY_ICON_PACK = "mi5g_icon_pack";

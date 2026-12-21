@@ -650,6 +650,7 @@ final class ArrangeServer {
             }
             TileMenu.prefs(ctx).edit()
                     .putString(Customize.KEY_CATEGORIES, Customize.encodeCategories(raw)).apply();
+            Config.mirrorCustomize(ctx, Customize.KEY_CATEGORIES);
         }
         android.content.SharedPreferences.Editor e = TileMenu.prefs(ctx).edit();
         if (next.options.columns > 0) e.putInt("columns", next.options.columns); else e.remove("columns");

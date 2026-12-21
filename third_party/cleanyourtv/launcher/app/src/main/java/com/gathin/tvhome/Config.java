@@ -8,10 +8,12 @@ import android.os.Environment;
 import android.util.Log;
 
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -378,6 +380,102 @@ final class Config {
             raw.add(new Customize.Category(c.optString("name"), apps));
         }
         return Customize.sanitize(raw);
+    }
+
+    /**
+     * Mirrors edited on-TV customization choices into config.json under the same keys load()
+     * reads, so the settings export/import (which carries config.json) actually carries them,
+     * category rows included. Only the named keys are touched: an untouched theme value stays,
+     * and a key cleared from prefs ("follow theme") is removed from the file. Other config.json
+     * keys are preserved, and an unreadable or oversized existing file is left alone rather than
+     * overwritten. Prefs stay the on-TV source, so a failed mirror (no external storage) only
+     * means the export misses the choice. @Midroid5G
+     */
+    static boolean mirrorCustomize(Context ctx, String... prefsKeys) {
+        File dir = dir(ctx);
+        if (dir == null) return false;
+        File file = new File(dir, FILE_NAME);
+        JSONObject json = read(file);
+        if (json == null) {
+            if (file.isFile()) {
+                Log.w(TAG, "not mirroring customization into unreadable " + file);
+                return false;
+            }
+            json = new JSONObject();
+        }
+        SharedPreferences choices = ctx.getSharedPreferences(SETTINGS_NAME, Context.MODE_PRIVATE);
+        mergeCustomize(json, choices.getAll(), prefsKeys);
+        byte[] bytes = json.toString().getBytes(StandardCharsets.UTF_8);
+        if (bytes.length > 64 * 1024) return false;   // read() would ignore a larger overlay
+        File tmp = new File(dir, FILE_NAME + ".tmp");
+        try (FileOutputStream out = new FileOutputStream(tmp)) {
+            out.write(bytes);
+        } catch (Exception e) {
+            Log.w(TAG, "mirroring customization failed: " + e.getMessage());
+            tmp.delete();
+            return false;
+        }
+        if (!tmp.renameTo(file)) {
+            tmp.delete();
+            return false;
+        }
+        // Our own write is not a theme push: refresh the signature so syncThemeChoices does not
+        // clear the other on-TV choices (columns, animations, ...) on the next load.
+        choices.edit().putString(THEME_SIGNATURE_KEY,
+                fileStamp(file) + ":" + revisionToken(new File(dir, THEME_REVISION_NAME))).apply();
+        return true;
+    }
+
+    /** Applies the named prefs choices to a config.json object in place; absent keys are removed. */
+    static void mergeCustomize(JSONObject json, Map<String, ?> choices, String... prefsKeys) {
+        try {
+            for (String key : prefsKeys) {
+                boolean present = choices.containsKey(key);
+                Object value = choices.get(key);
+                switch (key) {
+                    case Customize.KEY_ICON_PACK:
+                        if (present) json.put("icon_pack",
+                                value instanceof String && Customize.validPackage((String) value)
+                                        ? value : "");
+                        else json.remove("icon_pack");
+                        break;
+                    case Customize.KEY_BRIGHTNESS:
+                        if (present) json.put("wallpaper_brightness", Customize.clampBrightness(
+                                value instanceof Number ? ((Number) value).intValue() : 0));
+                        else json.remove("wallpaper_brightness");
+                        break;
+                    case Customize.KEY_BLUR:
+                        if (present) json.put("wallpaper_blur", Customize.clampBlur(
+                                value instanceof Number ? ((Number) value).intValue() : 0));
+                        else json.remove("wallpaper_blur");
+                        break;
+                    case Customize.KEY_BOOT_TARGET:
+                        if (present) json.put("boot_target", Customize.cleanBootTarget(
+                                value instanceof String ? (String) value : ""));
+                        else json.remove("boot_target");
+                        break;
+                    case Customize.KEY_CATEGORIES:
+                        if (present) {
+                            JSONArray rows = new JSONArray();
+                            for (Customize.Category c : Customize.decodeCategories(
+                                    value instanceof String ? (String) value : "")) {
+                                JSONObject row = new JSONObject();
+                                row.put("name", c.name);
+                                row.put("apps", new JSONArray(c.apps));
+                                rows.put(row);
+                            }
+                            json.put("categories", rows);
+                        } else {
+                            json.remove("categories");
+                        }
+                        break;
+                    default:
+                        break;
+                }
+            }
+        } catch (JSONException ignored) {
+            // put() with these value types does not throw; prefs remain the on-TV source anyway
+        }
     }
 
     /**
