@@ -60,7 +60,7 @@ public class Mi5gComfortScreensTest {
         assertNotNull(row);
         row.setFocusableInTouchMode(true);
         assertTrue(row.requestFocus());
-        assertNotNull(a.getCurrentFocus());
+        assertTrue(row.isFocused());
         return a;
     }
 
