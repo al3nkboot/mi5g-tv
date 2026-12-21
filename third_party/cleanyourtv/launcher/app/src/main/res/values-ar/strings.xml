@@ -153,4 +153,15 @@
     <string name="wallpaper_none">بلا خلفية</string>
     <string name="wallpaper_state">الخلفية: %1$s</string>
     <string name="wallpaper_theme_default">الافتراضي للثيم</string>
+    <string name="mi5g_icon_pack_state">حزمة الأيقونات: %1$s</string>
+    <string name="mi5g_icon_pack_none">أيقونات التطبيقات (بلا حزمة)</string>
+    <string name="mi5g_icon_pack_missing">لا توجد حزمة أيقونات مثبّتة على هذا التلفاز</string>
+    <string name="mi5g_wallpaper_brightness_state">سطوع الخلفية: %1$d</string>
+    <string name="mi5g_wallpaper_blur_state">تغبيش الخلفية: %1$d</string>
+    <string name="mi5g_boot_target_state">يُفتح عند الإقلاع: %1$s</string>
+    <string name="mi5g_boot_home">الشاشة الرئيسية</string>
+    <string name="mi5g_categories_state">صفوف الفئات: %1$d (حرّرها من هاتفك)</string>
+    <string name="mi5g_categories_hint">افتح الترتيب من الهاتف لإنشاء صفوف فئات بأسماء وترتيب تطبيقاتها</string>
+    <string name="mi5g_icon_pack">حزمة الأيقونات</string>
+    <string name="mi5g_boot_target">يُفتح عند الإقلاع</string>
 </resources>

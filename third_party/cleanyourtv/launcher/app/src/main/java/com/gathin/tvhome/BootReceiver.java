@@ -28,7 +28,28 @@ public class BootReceiver extends BroadcastReceiver {
                 // 2.4 M2: after a system update (Philips) Mi5G comes to the front once even when the update gave
                 // Home back to the stock launcher; the Home-key helper put back above keeps the Home button ours.
                 boolean updated = KeepAlive.systemUpdated(app) && LauncherSwitches.keepAlive(app);
-                if (isDefaultHome(app) || updated) {
+                // Mi5G v3: a chosen app/HDMI input opens at boot instead of Home. Only a real
+                // boot/quick-boot counts, never a package replacement; a missing target (or a
+                // refused launch) falls back to the Home behaviour below.
+                boolean bootEvent = Intent.ACTION_BOOT_COMPLETED.equals(a)
+                        || "android.intent.action.QUICKBOOT_POWERON".equals(a)
+                        || "com.htc.intent.action.QUICKBOOT_POWERON".equals(a);
+                String target = Customize.cleanBootTarget(Config.load(app).bootTarget);
+                boolean appInstalled = target.startsWith("app:")
+                        && (app.getPackageManager().getLeanbackLaunchIntentForPackage(target.substring(4)) != null
+                        || app.getPackageManager().getLaunchIntentForPackage(target.substring(4)) != null);
+                boolean inputKnown = target.startsWith("input:")
+                        && ArrangeServer.inputs(app).stream().anyMatch(r -> r.id.equals(target.substring(6)));
+                Customize.BootAction action = Customize.bootDecision(target, bootEvent,
+                        isDefaultHome(app) || updated, appInstalled, inputKnown);
+                boolean opened = false;
+                if (action == Customize.BootAction.APP) {
+                    RemoteKeys.launch(app, target.substring(4));
+                    opened = true;
+                } else if (action == Customize.BootAction.INPUT) {
+                    opened = InputLauncher.open(app, target.substring(6));
+                }
+                if (!opened && (isDefaultHome(app) || updated)) {
                     app.startActivity(new Intent(app, MainActivity.class)
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED));
                 }

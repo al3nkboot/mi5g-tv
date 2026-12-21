@@ -112,6 +112,15 @@ final class Config {
     final List<String> parentalLockedApps;
     final List<String> parentalSchedule;
     final Boolean parentalLockLauncher;
+    /** Mi5G v3 customization (Customize): icon pack package, "" for the apps' own art. */
+    final String iconPack;
+    /** Wallpaper brightness -50..50 and blur radius 0..25 (config.json / on-TV choices). */
+    final int wallpaperBrightness;
+    final int wallpaperBlur;
+    /** What opens at boot: "" (Home), "app:<pkg>" or "input:<id>" (Customize.cleanBootTarget). */
+    final String bootTarget;
+    /** Custom category rows for Home, in order. */
+    final List<Customize.Category> categories;
 
     private Config(List<String> dockApps, boolean fillDock, List<String> hiddenApps, String liveTvPackage,
                    String liveTvAction, Map<String, String> launchActions, Map<String, String> appLabels,
@@ -124,7 +133,8 @@ final class Config {
                    Festival festival, int[] inputKeycodes, List<String> appKeys,
                    List<RaceWeekend.Race> raceCalendar, boolean cinematicHome,
                    Boolean parentalEnabled, List<String> parentalLockedApps, List<String> parentalSchedule,
-                   Boolean parentalLockLauncher) {
+                   Boolean parentalLockLauncher, String iconPack, int wallpaperBrightness, int wallpaperBlur,
+                   String bootTarget, List<Customize.Category> categories) {
         this.inputKeycodes = inputKeycodes;
         this.appKeys = Collections.unmodifiableList(appKeys);
         this.dockApps = Collections.unmodifiableList(dockApps);
@@ -170,6 +180,11 @@ final class Config {
         this.parentalLockedApps = parentalLockedApps == null ? null : Collections.unmodifiableList(parentalLockedApps);
         this.parentalSchedule = parentalSchedule == null ? null : Collections.unmodifiableList(parentalSchedule);
         this.parentalLockLauncher = parentalLockLauncher;
+        this.iconPack = iconPack;
+        this.wallpaperBrightness = wallpaperBrightness;
+        this.wallpaperBlur = wallpaperBlur;
+        this.bootTarget = bootTarget;
+        this.categories = Collections.unmodifiableList(categories);
     }
 
     /** The folder the theme tools push into; null when external storage is unavailable. */
@@ -220,6 +235,9 @@ final class Config {
         List<String> appKeys = new ArrayList<>(Arrays.asList(res.getStringArray(R.array.app_keys)));
         boolean cinematic = res.getBoolean(R.bool.cinematic_home);
         Boolean parentalEnabled = null, parentalLockLauncher = null;
+        String iconPack = "", bootTarget = "";
+        int wallpaperBrightness = 0, wallpaperBlur = 0;
+        List<Customize.Category> categories = new ArrayList<>();
         List<String> parentalLockedApps = null, parentalSchedule = null;
         boolean applied = false;
 
@@ -265,6 +283,13 @@ final class Config {
             if (json.opt("parental_lock_launcher") instanceof Boolean) parentalLockLauncher = (Boolean) json.opt("parental_lock_launcher");
             parentalLockedApps = stringList(json, "parental_locked_apps", null);
             parentalSchedule = stringList(json, "parental_schedule", null);
+            // Mi5G v3: these config.json keys ride the settings export (unknown keys carried as-is).
+            String pack = string(json, "icon_pack", "");
+            iconPack = HomeLayout.validPackage(pack) ? pack : "";
+            wallpaperBrightness = Customize.clampBrightness(integer(json, "wallpaper_brightness", 0, -50, 50));
+            wallpaperBlur = Customize.clampBlur(integer(json, "wallpaper_blur", 0, 0, 25));
+            bootTarget = Customize.cleanBootTarget(string(json, "boot_target", ""));
+            categories = categories(json);
         }
         // A theme push or reset invalidates choices made on the TV. On first use, remember the
         // current theme without clearing choices from an older launcher version.
@@ -307,6 +332,23 @@ final class Config {
                 wallpaperEnabled = true;
             }
         }
+        // Mi5G v3: an on-TV customization choice wins over config.json; absent means the theme's.
+        if (choices.contains(Customize.KEY_ICON_PACK)) {
+            String pack = choices.getString(Customize.KEY_ICON_PACK, "");
+            iconPack = HomeLayout.validPackage(pack) ? pack : "";
+        }
+        if (choices.contains(Customize.KEY_BRIGHTNESS)) {
+            wallpaperBrightness = Customize.clampBrightness(choices.getInt(Customize.KEY_BRIGHTNESS, 0));
+        }
+        if (choices.contains(Customize.KEY_BLUR)) {
+            wallpaperBlur = Customize.clampBlur(choices.getInt(Customize.KEY_BLUR, 0));
+        }
+        if (choices.contains(Customize.KEY_BOOT_TARGET)) {
+            bootTarget = Customize.cleanBootTarget(choices.getString(Customize.KEY_BOOT_TARGET, ""));
+        }
+        if (choices.contains(Customize.KEY_CATEGORIES)) {
+            categories = Customize.decodeCategories(choices.getString(Customize.KEY_CATEGORIES, ""));
+        }
         // A festive skin comes only from a theme; config.xml has no festival.
         Festival festival = json == null ? Festival.NONE : Festival.parse(string(json, "festival", ""),
                 string(json, "festival_until", ""), string(json, "greeting", ""), string(json, "accent_color", ""));
@@ -319,7 +361,23 @@ final class Config {
                 Math.max(0, Math.min(100, skyIntensity)), settingsKeycodes, settingsKeyPanel, wallpaperEnabled, wallpaper,
                 wallpapers, rotationMinutes, wallpaperDim, applied,
                 festival, inputKeycodes, appKeys, json == null ? Collections.emptyList() : raceCalendar(json), cinematic,
-                parentalEnabled, parentalLockedApps, parentalSchedule, parentalLockLauncher);
+                parentalEnabled, parentalLockedApps, parentalSchedule, parentalLockLauncher,
+                iconPack, wallpaperBrightness, wallpaperBlur, bootTarget, categories);
+    }
+
+    /** {@code "categories": [{"name": "أفلام", "apps": ["pkg", ...]}, ...]}; bad entries drop out. */
+    private static List<Customize.Category> categories(JSONObject json) {
+        List<Customize.Category> raw = new ArrayList<>();
+        JSONArray list = json.optJSONArray("categories");
+        for (int i = 0; list != null && i < list.length(); i++) {
+            JSONObject c = list.optJSONObject(i);
+            if (c == null) continue;
+            List<String> apps = new ArrayList<>();
+            JSONArray a = c.optJSONArray("apps");
+            for (int j = 0; a != null && j < a.length(); j++) apps.add(a.optString(j));
+            raw.add(new Customize.Category(c.optString("name"), apps));
+        }
+        return Customize.sanitize(raw);
     }
 
     /**
