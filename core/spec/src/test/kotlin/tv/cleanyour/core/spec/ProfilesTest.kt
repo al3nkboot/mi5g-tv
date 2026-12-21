@@ -182,13 +182,17 @@ class ProfilesTest {
 
     // Issue #21: on the Vestel 17MB171 (device tokyo) switching the default home left the set
     // force-booting into the internal receiver (Live TV / DTV) instead of Home, persisting even
-    // after uninstall and factory reset. The profile must keep the stock launcher enabled so
-    // the switch is set-home-activity only, and never disable the receiver, inputs or Vestel
-    // key/update packages.
+    // after uninstall and factory reset, before the setup wizard was even completed. The
+    // profile must keep the stock launcher enabled so the switch is set-home-activity only,
+    // and never disable the receiver, inputs or Vestel key/update packages. The reporter's
+    // disabled list also proves this set has the tungsten setup wizard, so the profile names
+    // it (without the takeover quirk: it stays protected).
     @Test fun theVestelTokyoProfileKeepsStockLauncherEnabled() {
         val tokyo = BundledProfileSource.bundled.profiles.first { it.id == "my-android-tv-tokyo" }
         assertEquals(listOf(p("com.google.android.tvlauncher")), tokyo.stockLaunchers.map { it.pkg })
         assertEquals(p("com.mediatek.wwtv.tvcenter"), tokyo.liveTv)
+        assertEquals(p("com.google.android.tungsten.setupwraith"), tokyo.setupWraith)
+        assertTrue(Quirk.HOME_TAKEOVER_SETUPWRAITH !in tokyo.quirks)
         assertTrue(Quirk.STOCK_LAUNCHER_KEEP_ENABLED in tokyo.quirks)
         for (pkg in listOf("com.google.android.tvlauncher",
             "com.google.android.leanbacklauncher.partnercustomizer",

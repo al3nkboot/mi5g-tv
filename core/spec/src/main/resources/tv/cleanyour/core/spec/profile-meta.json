@@ -6856,7 +6856,7 @@
         "com.google.android.tvlauncher"
       ],
       "liveTv": "com.mediatek.wwtv.tvcenter",
-      "setupWraith": null,
+      "setupWraith": "com.google.android.tungsten.setupwraith",
       "quirks": [
         "STOCK_LAUNCHER_KEEP_ENABLED"
       ],
