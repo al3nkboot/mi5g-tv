@@ -58,6 +58,7 @@ sealed interface SetupIntent { data object Start : SetupIntent; data class PickT
     data class PairWireless(val ip: String, val pairingPort: Int, val connectPort: Int = 5555, val code: String) : SetupIntent
     data class ChangeFamily(val family: String) : SetupIntent; data object AskTvAgain : SetupIntent; data object ConfirmIdentity : SetupIntent
     data class Keep(val pkg: PackageName, val keep: Boolean) : SetupIntent; data class SetDock(val dock: List<PackageName>) : SetupIntent
+    data class UnlockUnsafe(val pkg: PackageName) : SetupIntent   // safety tiers (v3): unlock one unsafe package for this setup
     data class SetTheme(val id: String) : SetupIntent; data class KeepDebuggingOn(val on: Boolean) : SetupIntent; data class Open(val sheet: Sheet?) : SetupIntent
     data object MakeItClean : SetupIntent; data class CredentialPassed(val pass: GatePass) : SetupIntent; data object CredentialFailed : SetupIntent   // R0: 6
     data object NotificationPermissionSettled : SetupIntent   // 2.1.1: allow or deny; clean continues either way

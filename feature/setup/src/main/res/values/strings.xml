@@ -117,6 +117,8 @@
     <string name="customise_wizard_line">Switch off the first-run setup wizard so the new home screen can take over</string>
     <string name="customise_wizard_note">We switch it back on if you ever undo or reset the TV.</string>
     <string name="customise_protected_title">We keep these</string>
+    <string name="customise_unsafe_title">Locked unsafe apps</string>
+    <string name="customise_unsafe_unlock">Unlock</string>
     <string name="customise_protected_pill">Protected</string>
     <string name="customise_protected_why_title">Why we keep this</string>
     <string name="customise_group_home">Home screen</string>

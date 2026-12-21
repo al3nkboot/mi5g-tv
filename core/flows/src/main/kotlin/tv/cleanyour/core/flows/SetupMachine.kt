@@ -250,6 +250,7 @@ class SetupMachine(
     private var lastPauseLogged: RunState.Paused? = null
     private var lastDecision: HomeDecision? = null
     private var forceHome: Boolean = false
+    private var unlockedUnsafe: Set<PackageName> = emptySet()   // safety tiers (v3): explicit unlocks, this setup only
 
     private var discoveryJob: Job? = null
     private var pollJob: Job? = null
@@ -408,7 +409,7 @@ class SetupMachine(
     override fun handle(event: Any, before: SetupState, after: SetupState) {
         // A new door (another TV, a typed address, a fresh start) clears the retry brakes.
         if (event is Ev.Door || event == SetupIntent.Start || event is SetupIntent.PickTv || event is SetupIntent.EnterAddress || event is SetupIntent.PairWireless || event == Ev.Back || event == Ev.ToWelcome) {
-            blocked = false; connectFailed = false
+            blocked = false; connectFailed = false; unlockedUnsafe = emptySet()
         }
         when (event) {
             is SetupIntent.EnterAddress -> {
@@ -461,6 +462,10 @@ class SetupMachine(
             is SetupIntent.ShowOnTv -> editDraft { it.copy(curtain = event.on) }
             is SetupIntent.InstallHomeAnyway -> {
                 forceHome = event.on
+                tv?.let { r -> draftJob = scope.launch { replan(r) } }
+            }
+            is SetupIntent.UnlockUnsafe -> {
+                unlockedUnsafe = unlockedUnsafe + event.pkg
                 tv?.let { r -> draftJob = scope.launch { replan(r) } }
             }
             SetupIntent.NotificationPermissionSettled -> askedNotifications = true
@@ -804,6 +809,7 @@ class SetupMachine(
             replaceLauncherSigner = installed?.signer?.let { it != launcher.signer } ?: false,
             keepDebuggingOn = draft.keepDebuggingOn,
             wizardWifi = wifi,
+            unlockedUnsafe = unlockedUnsafe,
         )
         val keptChoice = deps.homePrefs?.let { attempt { it.load(record.id) }.getOrNull() }
         val cards = Cards.of(keptChoice?.cards, snap.launcherOverlay, Cards.SETUP_DEFAULT)

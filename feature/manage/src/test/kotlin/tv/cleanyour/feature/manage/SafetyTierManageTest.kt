@@ -1,6 +1,7 @@
 package tv.cleanyour.feature.manage
 
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.unit.dp
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -61,7 +62,7 @@ class SafetyTierScreenshotTest(private val shot: Shot, private val variant: Vari
                     ), {}, {},
                 )
             },
-            Shot("safety_tier_locked_app") {
+            Shot("safety_tier_locked_app", 1400.dp) {
                 SheetSurface {
                     TvAppActionsContent(
                         app = unsafeApp, confirmingUninstall = false,

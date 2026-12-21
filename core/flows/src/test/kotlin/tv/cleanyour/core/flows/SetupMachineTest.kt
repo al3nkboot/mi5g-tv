@@ -24,14 +24,24 @@ import tv.cleanyour.core.model.RemoteDir
 import tv.cleanyour.core.model.RemotePath
 import tv.cleanyour.core.model.Sha256
 import tv.cleanyour.core.model.DebugState
+import tv.cleanyour.core.model.EnabledState
+import tv.cleanyour.core.model.GroupDefault
 import tv.cleanyour.core.model.Level
 import tv.cleanyour.core.model.Op
+import tv.cleanyour.core.model.PackageEntry
+import tv.cleanyour.core.model.PackageGroup
+import tv.cleanyour.core.model.PackageState
 import tv.cleanyour.core.model.SnapshotReason
+import tv.cleanyour.core.planner.DefaultPlanner
 import tv.cleanyour.core.planner.PlanKind
 import tv.cleanyour.core.planner.PlanRequest
 import tv.cleanyour.core.planner.PlanResult
 import tv.cleanyour.core.planner.WizardWifi
+import tv.cleanyour.core.ops.ShellRenderer
 import tv.cleanyour.core.probe.SavedWifi
+import tv.cleanyour.core.spec.ProfileResolution
+import tv.cleanyour.testing.fixtures.FakeConfigTransport
+import tv.cleanyour.testing.fixtures.FakeIdGen
 import tv.cleanyour.core.spec.DockLayers
 import tv.cleanyour.core.spec.LauncherConfigCodec
 import tv.cleanyour.core.spec.LauncherConfigDoc
@@ -186,6 +196,34 @@ class SetupMachineTest {
         m.dispatch(SetupIntent.Keep(promoPkg, keep = false))
         settle()
         assertEquals(emptySet(), h.planner.requests.filterIsInstance<PlanRequest.Setup>().last().choices.kept)
+    }
+
+    // Safety tiers (v3): a locked unsafe row stays locked until the person unlocks that package;
+    // the real planner then switches it off in its disable-by-default group.
+    @Test fun unlockingAnUnsafePackageReplansItOff() = runTest(timeout = 30.seconds) {
+        val h = Harness()
+        h.sessions.allowPromptFor[HOST] = "AB:CD:7F:2A"
+        val unsafe = PackageName("com.tcl.settings")
+        val profile = miProfile.copy(groups = listOf(
+            PackageGroup("other", "Other background services", GroupDefault.DISABLE, listOf(PackageEntry(unsafe, null))),
+        ))
+        h.profiles.resolver = { _, _ -> ProfileResolution.Exact(profile) }
+        h.prober.snapshotFor = { r ->
+            Samples.snapshot(reason = r,
+                packages = Samples.miTvPackages(emptySet()) + (unsafe to PackageState(EnabledState.ENABLED, true, 1, null, false, false, "TCL settings", false)))
+        }
+        val planner = DefaultPlanner(h.clock, FakeIdGen(), ShellRenderer(), FakeConfigTransport(), "0.3.2")
+        h.planner.respond = { request, snap -> planner.plan(request, snap, h.facts, emptyList()) }
+        val m = h.setup(backgroundScope)
+        toFound(h, m)
+        fun row() = assertIs<SetupState.Found>(m.state.value).plan.summary.groups.flatMap { it.rows }.single { it.pkg == unsafe }
+        assertTrue(row().unsafeLocked)
+        assertFalse(row().off)
+        m.dispatch(SetupIntent.UnlockUnsafe(unsafe))
+        settle()
+        assertTrue(unsafe in h.planner.requests.filterIsInstance<PlanRequest.Setup>().last().choices.unlockedUnsafe)
+        assertFalse(row().unsafeLocked)
+        assertTrue(row().off)
     }
 
     @Test fun customiseEntersTheCustomLevel() = runTest(timeout = 30.seconds) {
