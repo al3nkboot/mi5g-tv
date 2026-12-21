@@ -35,12 +35,31 @@ public class Mi5gComfortScreensTest {
         return false;
     }
 
+    /** First tagged focusable row in the tree (headers carry tags but take no focus), or null. */
+    private static View firstFocusable(View v) {
+        if (v.isFocusable() && v.getTag() != null) return v;
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                View f = firstFocusable(g.getChildAt(i));
+                if (f != null) return f;
+            }
+        }
+        return null;
+    }
+
     private ComfortActivity comfort() {
         ComfortActivity a = Robolectric.buildActivity(ComfortActivity.class).setup().get();
         View root = a.getWindow().getDecorView();
         assertTrue(hasTag(root, "display-head"));
         assertTrue(hasTag(root, "night-head"));
         assertTrue(hasTag(root, "bt-head"));
+        // Robolectric starts in touch mode, where no row takes focus by itself (a real TV is
+        // D-pad driven). Direct focus the way the remote would, then check it landed.
+        View row = firstFocusable(root);
+        assertNotNull(row);
+        row.setFocusableInTouchMode(true);
+        assertTrue(row.requestFocus());
         assertNotNull(a.getCurrentFocus());
         return a;
     }

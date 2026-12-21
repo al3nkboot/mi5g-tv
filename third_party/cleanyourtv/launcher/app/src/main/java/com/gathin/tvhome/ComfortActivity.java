@@ -123,7 +123,9 @@ public final class ComfortActivity extends Activity {
     protected void onDestroy() {
         try { unregisterReceiver(btReceiver); } catch (RuntimeException ignored) {}
         if (adapter != null) {
-            try { if (scanning) adapter.cancelDiscovery(); } catch (RuntimeException ignored) {}
+            try { if (scanning) adapter.cancelDiscovery(); }
+            catch (SecurityException ignored) { }   // BLUETOOTH_SCAN revoked mid-scan: nothing to stop
+            catch (RuntimeException ignored) { }
             if (a2dp != null) adapter.closeProfileProxy(BluetoothProfile.A2DP, a2dp);
             if (headset != null) adapter.closeProfileProxy(BluetoothProfile.HEADSET, headset);
         }
