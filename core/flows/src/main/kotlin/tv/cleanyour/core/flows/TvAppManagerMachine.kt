@@ -14,6 +14,7 @@ import tv.cleanyour.core.ops.Denylist
 import tv.cleanyour.core.ops.ShellRenderer
 import tv.cleanyour.core.probe.TvShellRunner
 import tv.cleanyour.core.session.TvSession
+import tv.cleanyour.core.spec.BundledSafetyTiers
 
 // 1.6 item 8: «تطبيقاتي» (installed by the user) and «المصنع» (factory/system) are separate lists.
 // M4 item 33: SUGGESTED lists what this TV's profile (picked by its model) says can go off.
@@ -234,7 +235,9 @@ class TvAppManagerMachine(
         is TvAppManagerIntent.ToggleChecked -> if (!state.selectionMode || state.batchBusy || state.apps.none { it.pkg == event.pkg }) state
             else state.copy(checked = TvBatch.toggle(state.checked, event.pkg))
         TvAppManagerIntent.SelectAllVisible -> if (!state.selectionMode || state.batchBusy) state
-            else state.copy(checked = state.checked + state.filteredApps.map { it.pkg })
+            else state.copy(checked = state.checked + state.filteredApps
+                .filterNot { it.enabled && BundledSafetyTiers.shared.isUnsafe(it.pkg) }
+                .map { it.pkg })
         TvAppManagerIntent.ClearChecked -> if (state.batchBusy) state else state.copy(checked = emptySet(), pendingBatch = null)
         is TvAppManagerIntent.AskBatch -> {
             val plan = state.batchPlan(event.action)

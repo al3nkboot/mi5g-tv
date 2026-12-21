@@ -325,9 +325,11 @@ internal fun ColumnScope.CustomiseContent(
         subtitle = stringResource(R.string.customise_nothing_deleted),
     )
     // "We keep these" holds the protected rows that stay on; a protected row that is off is part of
-    // the home screen switch and stays in its group, shown Off with nothing to flip.
+    // the home screen switch and stays in its group, shown Off with nothing to flip. A locked unsafe
+    // row gets its own explicit per-package unlock.
     val protectedRows = summary.groups.flatMap { g -> g.rows.filter { it.kept() } }
-    val groups = summary.groups.map { g -> g.copy(rows = g.rows.filterNot { it.kept() }) }.filter { it.rows.isNotEmpty() }
+    val lockedUnsafeRows = summary.groups.flatMap { g -> g.rows.filter { it.unsafeLocked } }
+    val groups = summary.groups.map { g -> g.copy(rows = g.rows.filterNot { it.kept() || it.unsafeLocked }) }.filter { it.rows.isNotEmpty() }
     // The first group opens; the others wait collapsed until tapped (DESIGN-SYSTEM 8.4, mockup 08).
     // Groups keep their order: an opened group expands where it was tapped, and the closed groups
     // around it stay in cards above and below it (device test 2026-10-20: it jumped to the top).
@@ -347,11 +349,30 @@ internal fun ColumnScope.CustomiseContent(
                 undo.show(text) { actions.intent(SetupIntent.Keep(row.pkg, keep = !row.off)) }
             }
         } else {
-            CollapsedGroupsCard(seg.map { c -> DiffGroup(c.id, c.title, c.rows.map { it.toItem() }) }, { open = open + it.key }, Modifier.padding(top = 10.dp))
+            CollapsedGroupsCard(seg.map { c -> DiffGroup(c.id, c.title, c.rows.map { it.toItem(locale.language == "ar") }) }, { open = open + it.key }, Modifier.padding(top = 10.dp))
+        }
+    }
+    if (lockedUnsafeRows.isNotEmpty()) {
+        val arabic = locale.language == "ar"
+        Overline(stringResource(R.string.customise_unsafe_title), Modifier.padding(start = 4.dp, top = 16.dp, bottom = 8.dp))
+        ListGroup {
+            lockedUnsafeRows.forEachIndexed { i, row ->
+                if (i > 0) ListDivider()
+                ListRow(
+                    title = row.friendlyName,
+                    subtitle = row.desc(arabic),
+                    trailing = {
+                        SecondaryButton(
+                            stringResource(R.string.customise_unsafe_unlock),
+                            { actions.intent(SetupIntent.UnlockUnsafe(row.pkg)) },
+                        )
+                    },
+                )
+            }
         }
     }
     if (protectedRows.isNotEmpty()) {
-        ProtectedGroupSection(stringResource(R.string.customise_protected_title), protectedRows.map { it.toItem() }, onWhy, Modifier.padding(top = 16.dp), showPackageNames = custom)
+        ProtectedGroupSection(stringResource(R.string.customise_protected_title), protectedRows.map { it.toItem(locale.language == "ar") }, onWhy, Modifier.padding(top = 16.dp), showPackageNames = custom)
     }
     Overline(stringResource(R.string.customise_group_home), Modifier.padding(start = 4.dp, top = 16.dp, bottom = 8.dp))
     ListGroup {
@@ -393,18 +414,25 @@ internal fun ColumnScope.CustomiseContent(
     )
 }
 
-private fun RowSummary.toItem() = DiffItem(pkg.value, friendlyName, description, pkg.value, off, fixed = protected && off)
+// Safety tiers (v3): the plan list shows each row's tier; a locked unsafe row has
+// nothing to flip (the planner keeps it on until it is explicitly unlocked).
+private fun RowSummary.desc(arabic: Boolean) =
+    listOfNotNull(description.ifEmpty { null }, safetyTier?.label(arabic)).joinToString(" · ")
 
-// A protected row that stays on: the "We keep these" group.
-private fun RowSummary.kept() = protected && !off
+private fun RowSummary.toItem(arabic: Boolean): DiffItem =
+    DiffItem(pkg.value, friendlyName, desc(arabic), pkg.value, off, fixed = (protected && off) || unsafeLocked)
+
+// A protected row that stays on: the "We keep these" group (locked unsafe rows have their own section).
+private fun RowSummary.kept() = protected && !off && !unsafeLocked
 
 // A group of the full list: all rows when there are six or fewer, otherwise four and "Show n more".
 @Composable
 private fun GroupSection(g: GroupSummary, custom: Boolean, onCollapse: () -> Unit, onToggle: (RowSummary) -> Unit) {
     var expanded by rememberSaveable(g.id) { mutableStateOf(false) }
     val visible = if (expanded || g.rows.size <= 6) g.rows.size else 4
+    val arabic = LocalConfiguration.current.locales[0].language == "ar"
     DiffGroupSection(
-        DiffGroup(g.id, g.title, g.rows.map { it.toItem() }),
+        DiffGroup(g.id, g.title, g.rows.map { it.toItem(arabic) }),
         onToggle = { item -> g.rows.firstOrNull { it.pkg.value == item.key && !it.protected }?.let(onToggle) },
         modifier = Modifier.padding(top = 16.dp), showPackageNames = custom, visibleCount = visible, onShowMore = { expanded = true },
         onCollapse = onCollapse,

@@ -60,6 +60,25 @@ class TvBatchTest {
         assertEquals(setOf(kodi.pkg, shahid.pkg), TvBatch.toggle(once, shahid.pkg))
     }
 
+    // Safety tiers (v3): Select all never ticks an enabled unsafe app; that lock is opened only
+    // on the app's own page.
+    @Test fun selectAllVisibleSkipsLockedUnsafeApps() = runTest(timeout = 30.seconds) {
+        val h = Harness()
+        val tv = h.knownTv()
+        h.session.recording.on("pm list packages -3", "")
+        h.session.recording.on("pm list packages -s", "package:com.glance.tv\npackage:com.tcl.settings\n")
+        h.session.recording.on("pm list packages -d", "")
+        val mgr = TvAppManagerMachine(h.manageDeps(), backgroundScope, tv.id)
+        settle()
+        assertFalse(mgr.state.value.loading)
+        mgr.dispatch(TvAppManagerIntent.SetFilter(TvAppFilter.SYSTEM))
+        mgr.dispatch(TvAppManagerIntent.SetSelectionMode(true))
+        mgr.dispatch(TvAppManagerIntent.SelectAllVisible)
+        settle()
+        assertTrue(PackageName("com.glance.tv") in mgr.state.value.checked)
+        assertFalse(PackageName("com.tcl.settings") in mgr.state.value.checked)
+    }
+
     @Test fun batchDisablePartialFailureKeepsFailedCheckedAndNeverTouchesProtected() = runTest(timeout = 30.seconds) {
         val h = Harness()
         val tv = h.knownTv()

@@ -107,6 +107,8 @@
     <string name="customise_wizard_line">إيقاف معالج التشغيل الأول حتى تتمكن الشاشة الرئيسية الجديدة من تولي المهمة</string>
     <string name="customise_wizard_note">نعيد تشغيله تلقائيًا إذا تراجعت عن التغييرات أو أعدت ضبط التلفاز.</string>
     <string name="customise_protected_title">نحتفظ بهذه العناصر</string>
+    <string name="customise_unsafe_title">تطبيقات غير آمنة مقفلة</string>
+    <string name="customise_unsafe_unlock">فتح</string>
     <string name="customise_protected_pill">محمي</string>
     <string name="customise_protected_why_title">لماذا نحتفظ بهذا العنصر</string>
     <string name="customise_group_home">الشاشة الرئيسية</string>

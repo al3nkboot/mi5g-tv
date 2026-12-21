@@ -10,12 +10,16 @@ import tv.cleanyour.core.ops.Rendered
 import tv.cleanyour.core.spec.FactsTable
 import tv.cleanyour.core.spec.LauncherConfigDoc
 import tv.cleanyour.core.spec.ProfileResolution
+import tv.cleanyour.core.spec.SafetyTier
 import tv.cleanyour.core.spec.Theme
 
 data class Choices(val kept: Set<PackageName>, val extraOff: Set<PackageName>, val dock: List<PackageName>?, val theme: Theme?,
     val installLauncher: Boolean, val takeover: Boolean, val replaceLauncherSigner: Boolean, val keepDebuggingOn: Boolean,
     val curtain: Boolean = true,   // RFC-CURTAIN-1: show the progress on the TV
-    val wizardWifi: WizardWifi = WizardWifi.UNKNOWN)   // RFC-LAUNCHER-1 (D3): may the takeover switch the setup wizard off
+    val wizardWifi: WizardWifi = WizardWifi.UNKNOWN,   // RFC-LAUNCHER-1 (D3): may the takeover switch the setup wizard off
+    // Safety tiers (v3): UNSAFE packages are locked by default; only a package the
+    // person explicitly unlocked (named here) may be switched off by the plan.
+    val unlockedUnsafe: Set<PackageName> = emptySet())
 // RFC-LAUNCHER-1 (D3): whether the setup wizard saved the TV's Wi-Fi network (dumpsys wifi, SavedWifiOwners). Switching the
 // wizard off deletes a network it saved, so the takeover switches it off only when the TV says NOT_OWNER: others saved its
 // networks, or none is saved (a cable). UNKNOWN: the TV could not tell (RF-LAUNCHER-240 F6, F14).
@@ -29,7 +33,7 @@ sealed interface PlanRequest {
         val pictures: ThemePictures = ThemePictures(),                  // RFC-THEMES-1: the theme's wallpapers/ collection
         val curtain: LauncherArtifact? = null) : PlanRequest           // RFC-CURTAIN-1: the bundled TV curtain, from CurtainPin
     data class PutBack(val pkg: PackageName) : PlanRequest
-    data class SwitchOff(val pkgs: Set<PackageName>) : PlanRequest
+    data class SwitchOff(val pkgs: Set<PackageName>, val unlockedUnsafe: Set<PackageName> = emptySet()) : PlanRequest   // safety tiers: UNSAFE needs an explicit unlock
     data class Leftovers(val expectedDisabled: Set<PackageName>) : PlanRequest
     data class ApplyTheme(val doc: LauncherConfigDoc, val config: BlobRef, val wallpaper: BlobRef?, val pictures: ThemePictures = ThemePictures()) : PlanRequest   // R0: 14 renamed from Theme; config = encode(doc) in the BlobStore
     data class AddModule(val module: Module, val version: ModuleVersion, val apk: BlobRef,
@@ -53,7 +57,10 @@ data class Plan(val id: PlanId, val tvId: TvId, val kind: PlanKind, val baseSnap
     val sections: List<GuardedSection>, val summary: PlanSummary, val hash: Sha256, val createdAtMs: Long, val appVersion: String)
 data class PlanSummary(val groups: List<GroupSummary>, val keepNames: List<String>, val dock: List<String>, val homeScreenPossible: Boolean, val replacesLauncher: Boolean)
 data class GroupSummary(val id: String, val title: String, val off: Int, val total: Int, val rows: List<RowSummary>)
-data class RowSummary(val pkg: PackageName, val friendlyName: String, val description: String, val off: Boolean, val protected: Boolean, val whyProtected: String?)
+data class RowSummary(val pkg: PackageName, val friendlyName: String, val description: String, val off: Boolean, val protected: Boolean, val whyProtected: String?,
+    // Safety tiers (v3): the package's tier for the plan list, and whether an UNSAFE
+    // package is still locked (not explicitly unlocked), so the row cannot flip off.
+    val safetyTier: SafetyTier? = null, val unsafeLocked: Boolean = false)
 sealed interface PlanResult { data class Ok(val plan: Plan) : PlanResult; data class Refused(val reasons: List<String>) : PlanResult }
 interface Planner { fun plan(request: PlanRequest, snapshot: Snapshot, facts: FactsTable, journals: List<ChangeRecord>): PlanResult }
 // pure; the implementation takes Clock, IdGen and OpRenderer in its constructor (R0: 15); Protected lives in :core:ops (R0: 1)

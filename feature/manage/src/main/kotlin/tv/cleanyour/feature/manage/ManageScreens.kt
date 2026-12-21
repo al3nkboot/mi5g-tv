@@ -106,6 +106,8 @@ import tv.cleanyour.core.flows.UpdateCheck
 import tv.cleanyour.core.model.Level
 import tv.cleanyour.core.model.PackageName
 import tv.cleanyour.core.planner.PlanKind
+import tv.cleanyour.core.spec.BundledSafetyTiers
+import tv.cleanyour.core.spec.SafetyTier
 import tv.cleanyour.ui.design.component.ActionColumn
 import tv.cleanyour.ui.design.component.Banner
 import tv.cleanyour.ui.design.component.BannerTone
@@ -155,6 +157,21 @@ import tv.cleanyour.core.flows.QUICK_START_VIDEO_URL
 
 fun shortDate(ms: Long, locale: java.util.Locale): String = SimpleDateFormat("d MMM", locale).format(Date(ms))
 fun shortDateTime(ms: Long, locale: java.util.Locale): String = SimpleDateFormat("d MMM, HH:mm", locale).format(Date(ms))
+
+// Safety tiers (v3): the tier table from :core:spec, shown in the app manager and the
+// switched-off list. An UNSAFE package is locked: no freeze, disable or removal, and
+// no batch tick, until the person explicitly unlocks that one package on its page.
+internal fun safetyTierOf(pkg: PackageName): SafetyTier? = BundledSafetyTiers.shared.tier(pkg)
+internal fun unsafeLocked(pkg: PackageName, unlocked: Set<PackageName>): Boolean =
+    safetyTierOf(pkg) == SafetyTier.UNSAFE && pkg !in unlocked
+
+@Composable
+internal fun safetyTierLabel(tier: SafetyTier): String = stringResource(when (tier) {
+    SafetyTier.RECOMMENDED -> R.string.tier_recommended
+    SafetyTier.ADVANCED -> R.string.tier_advanced
+    SafetyTier.EXPERT -> R.string.tier_expert
+    SafetyTier.UNSAFE -> R.string.tier_unsafe
+})
 
 private val titleTop = Modifier.padding(top = 20.dp)
 
@@ -358,7 +375,9 @@ fun SwitchedOffScreen(state: SwitchedOffState, onIntent: (SwitchedOffIntent) -> 
                 g.rows.forEachIndexed { i, r ->
                     if (i > 0) ListDivider()
                     val cd = msg(R.string.switchedoff_put_back_cd, "name" to r.name)
-                    ListRow(r.name, subtitle = r.description, trailing = {
+                    val tier = safetyTierOf(r.pkg)
+                    val subtitle = listOfNotNull(r.description, tier?.let { safetyTierLabel(it) }).joinToString(" · ")
+                    ListRow(r.name, subtitle = subtitle, trailing = {
                         if (state.busy == r.pkg) Box(Modifier.padding(horizontal = 16.dp)) { Spinner() }
                         else TertiaryButton(stringResource(R.string.switchedoff_put_back), { onIntent(SwitchedOffIntent.PutBack(r.pkg)) },
                             Modifier.semantics { contentDescription = cd }, enabled = state.busy == null)
@@ -368,7 +387,12 @@ fun SwitchedOffScreen(state: SwitchedOffState, onIntent: (SwitchedOffIntent) -> 
         }
         // Custom adds the ask groups with Off / Kept pills and the package names in grey (D2).
         state.askGroups.forEach { g ->
-            val group = DiffGroup(g.id, g.title, g.rows.map { DiffItem(it.pkg.value, it.name, it.description.orEmpty(), it.pkg.value, it.off) })
+            val group = DiffGroup(g.id, g.title, g.rows.map { row ->
+                val tier = safetyTierOf(row.pkg)
+                val desc = listOfNotNull(row.description, tier?.let { safetyTierLabel(it) }).joinToString(" · ")
+                // A locked unsafe row cannot flip off here; one already off can still come back.
+                DiffItem(row.pkg.value, row.name, desc, row.pkg.value, row.off, fixed = tier == SafetyTier.UNSAFE && !row.off)
+            })
             DiffGroupSection(
                 group, { item -> if (state.busy == null) onIntent(SwitchedOffIntent.SetOff(PackageName(item.key), !item.off)) },
                 Modifier.padding(top = 20.dp), showPackageNames = true,
@@ -1722,22 +1746,25 @@ fun TvAppManagerScreen(
                             else -> R.string.tvapps_status_system_off
                         },
                     )
+                    val tier = safetyTierOf(app.pkg)
+                    val tierText = tier?.let { safetyTierLabel(it) + if (it == SafetyTier.UNSAFE) " · " + stringResource(R.string.tier_locked) else "" }
                     ListRow(
                         title = app.name,
-                        subtitle = "${app.pkg.value} · $statusText",
+                        subtitle = listOfNotNull("${app.pkg.value} · $statusText", tierText).joinToString(" · "),
                         leading = { AppTile(app.name, size = 40.dp * cardScale) },
                         trailing = if (state.selectionMode) {
                             {
                                 Checkbox(
                                     checked = app.pkg in state.checked,
                                     onCheckedChange = { onIntent(TvAppManagerIntent.ToggleChecked(app.pkg)) },
-                                    enabled = !state.batchBusy,
+                                    // Locked unsafe apps take no batch tick; unlock on the app page.
+                                    enabled = !state.batchBusy && tier != SafetyTier.UNSAFE,
                                     modifier = Modifier.semantics { contentDescription = app.name },
                                 )
                             }
                         } else null,
                         onClick = {
-                            if (state.selectionMode) onIntent(TvAppManagerIntent.ToggleChecked(app.pkg))
+                            if (state.selectionMode && tier != SafetyTier.UNSAFE) onIntent(TvAppManagerIntent.ToggleChecked(app.pkg))
                             else onIntent(TvAppManagerIntent.SelectApp(app))
                         },
                     )
@@ -1794,7 +1821,19 @@ internal fun ColumnScope.BatchConfirmContent(
     SheetHeader(title = msg(titleRes, "count" to plan.targets.size))
     Body(stringResource(bodyRes), Modifier.padding(top = 12.dp))
     plan.targets.forEach { app ->
-        Body("• ${app.name}", Modifier.padding(top = 6.dp, start = 4.dp), color = CytTheme.colors.textPrimary)
+        val tier = safetyTierOf(app.pkg)
+        Body("• ${app.name}" + (tier?.let { " · " + safetyTierLabel(it) } ?: ""), Modifier.padding(top = 6.dp, start = 4.dp), color = CytTheme.colors.textPrimary)
+    }
+    // Safety tiers: a locked unsafe app in the targets (ticked by Select all) stops
+    // the batch; it is unlocked one by one on its own page, never in bulk.
+    val lockedUnsafe = if (plan.action == TvBatchAction.ENABLE) emptyList()
+        else plan.targets.filter { safetyTierOf(it.pkg) == SafetyTier.UNSAFE }
+    if (lockedUnsafe.isNotEmpty()) {
+        Banner(
+            msg(R.string.tier_batch_locked, "names" to lockedUnsafe.joinToString("، ") { it.name }),
+            BannerTone.INFO,
+            Modifier.padding(top = 12.dp),
+        )
     }
     if (plan.protectedExcluded.isNotEmpty()) {
         Banner(
@@ -1831,7 +1870,7 @@ internal fun ColumnScope.BatchConfirmContent(
                 else R.string.tvapps_batch_confirm_btn,
             ),
             { onIntent(TvAppManagerIntent.ConfirmBatch) },
-            enabled = plan.targets.isNotEmpty() &&
+            enabled = plan.targets.isNotEmpty() && lockedUnsafe.isEmpty() &&
                 (plan.action != TvBatchAction.UNINSTALL ||
                     tv.cleanyour.core.flows.uninstallUnlocked(uninstallWord, hasRestorePoint)),
         )
@@ -1875,6 +1914,20 @@ internal fun ColumnScope.TvAppActionsContent(
     }
     SheetHeader(title = app.name, subtitle = app.pkg.value)
     if (app.protectedStreaming) Banner(stringResource(R.string.v16_protected_note), BannerTone.INFO, Modifier.padding(top = 12.dp))
+    // Safety tiers (v3): show the tier; an unsafe app is locked until unlocked here,
+    // explicitly, for this one package. The unlock lives only in this sheet.
+    val tier = safetyTierOf(app.pkg)
+    var unlocked by rememberSaveable(app.pkg.value) { mutableStateOf(false) }
+    val locked = tier == SafetyTier.UNSAFE && app.enabled && !unlocked
+    if (tier != null) Body(safetyTierLabel(tier), Modifier.padding(top = 12.dp, start = 4.dp), color = CytTheme.colors.textPrimary)
+    if (locked) {
+        Banner(stringResource(R.string.tier_unsafe_note), BannerTone.INFO, Modifier.padding(top = 12.dp))
+        ActionColumn(Modifier.padding(top = 12.dp)) {
+            SecondaryButton(stringResource(R.string.tier_unlock), { unlocked = true }, enabled = !working)
+        }
+    } else if (tier == SafetyTier.UNSAFE && unlocked) {
+        Body(stringResource(R.string.tier_unlocked_note), Modifier.padding(top = 8.dp, start = 4.dp))
+    }
     AppActionFeedback(actionStatus)
     ActionColumn(Modifier.padding(top = 16.dp)) {
         // 1.6 item 3: for factory apps, freezing is the default action, shown first.
@@ -1882,7 +1935,7 @@ internal fun ColumnScope.TvAppActionsContent(
             PrimaryButton(
                 text = stringResource(if (app.enabled) R.string.v16_freeze else R.string.v16_unfreeze),
                 onClick = { onIntent(if (app.enabled) TvAppManagerIntent.DisableApp(app.pkg) else TvAppManagerIntent.EnableApp(app.pkg)) },
-                enabled = !working,
+                enabled = !working && !locked,
             )
         }
         // 1. Launch on TV
@@ -1910,7 +1963,7 @@ internal fun ColumnScope.TvAppActionsContent(
             SecondaryButton(
                 text = stringResource(R.string.tvapps_action_disable),
                 onClick = { onIntent(TvAppManagerIntent.DisableApp(app.pkg)) },
-                enabled = !working,
+                enabled = !working && !locked,
                 guardObscured = true,
             )
         }
@@ -1940,7 +1993,7 @@ internal fun ColumnScope.TvAppActionsContent(
             TertiaryButton(
                 text = stringResource(R.string.v16_uninstall_btn),
                 onClick = { onIntent(TvAppManagerIntent.AskUninstall) },
-                enabled = !working,
+                enabled = !working && !locked,
             )
         }
         TertiaryButton(

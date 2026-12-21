@@ -599,6 +599,31 @@ class ProfilesTest {
         assertEquals(emptyList(), everyUpstream.filter { facts.lookup(it) == null })
     }
 
+    // Safety tiers (v3): every package a shipped profile names (its groups, stock
+    // launchers, Live TV app and setup wizard) has an approved tier, and the home
+    // screen / Live TV / wizard names are always unsafe. An unsafe package may sit
+    // in a disable-by-default group (a live input one list switches off); the
+    // planner lock is what keeps it on by default (SafetyTierPlanTest), and the
+    // Denylist already refuses the U1 core names outright.
+    @Test fun everyShippedProfilePackageHasASafetyTier() {
+        val tiers = BundledSafetyTiers()
+        val missing = mutableListOf<String>()
+        val notUnsafe = mutableListOf<String>()
+        for (pr in BundledProfileSource.bundled.profiles) {
+            val named = pr.groups.flatMap { g -> g.packages.map { it.name } } +
+                pr.stockLaunchers.map { it.pkg } + listOfNotNull(pr.liveTv, pr.setupWraith)
+            for (pkg in named) if (tiers.tier(pkg) == null) missing += "${pr.id} ${pkg.value}"
+            val critical = pr.stockLaunchers.map { it.pkg } + listOfNotNull(pr.liveTv, pr.setupWraith)
+            for (pkg in critical) if (!tiers.isUnsafe(pkg)) notUnsafe += "${pr.id} ${pkg.value}"
+        }
+        assertEquals(emptyList(), missing.distinct(), "shipped packages without a safety tier")
+        assertEquals(emptyList(), notUnsafe.distinct(), "stock launcher, Live TV or wizard not unsafe")
+        // The sure sets are shipped too.
+        for (sure in SureSetGenerator.generate(BundledProfileSource.bundled.profiles))
+            for (g in sure.groups) for (e in g.packages)
+                assertTrue(tiers.tier(e.name) != null, "sure set ${sure.brand} ${e.name.value} has no safety tier")
+    }
+
     @Test fun arabicStreamingAppsAreInFactsAndAutoPickedForDock() {
         val facts = BundledFactsTable()
         for (pkgName in DockRankingImpl.ARABIC_STREAMING) {

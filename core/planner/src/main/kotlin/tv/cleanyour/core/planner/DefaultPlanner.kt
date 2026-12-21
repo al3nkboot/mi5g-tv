@@ -34,8 +34,10 @@ import tv.cleanyour.core.ops.UndoOrder
 import tv.cleanyour.core.spec.AppNames
 import tv.cleanyour.core.spec.FactsTable
 import tv.cleanyour.core.spec.ProfileCategory
+import tv.cleanyour.core.spec.BundledSafetyTiers
 import tv.cleanyour.core.spec.ProfileResolution
 import tv.cleanyour.core.spec.ProfileSource
+import tv.cleanyour.core.spec.SafetyTier
 import tv.cleanyour.core.store.Clock
 import tv.cleanyour.core.store.IdGen
 
@@ -79,6 +81,8 @@ class DefaultPlanner(
     private val curtainReceiver: Component = Component(PackageName(CURTAIN_PACKAGE), ".CueReceiver"),
     private val curtainSigner: Sha256? = null,
     private val keepUpdatesOn: Boolean = false,
+    // Safety tiers (v3): the bundled tier table; UNSAFE is locked unless unlocked.
+    private val safetyTiers: BundledSafetyTiers = BundledSafetyTiers.shared,
 ) : Planner {
 
     override fun plan(request: PlanRequest, snapshot: Snapshot, facts: FactsTable, journals: List<ChangeRecord>): PlanResult {
@@ -87,7 +91,7 @@ class DefaultPlanner(
         val kind = when (request) {
             is PlanRequest.Setup -> { d.setup(request); PlanKind.SETUP }
             is PlanRequest.PutBack -> { d.putBack(request.pkg); PlanKind.PUT_BACK }
-            is PlanRequest.SwitchOff -> { d.switchOff(request.pkgs); PlanKind.SWITCH_OFF }
+            is PlanRequest.SwitchOff -> { d.switchOff(request.pkgs, request.unlockedUnsafe); PlanKind.SWITCH_OFF }
             is PlanRequest.Leftovers -> { d.leftovers(request.expectedDisabled); PlanKind.LEFTOVERS }
             is PlanRequest.ApplyTheme -> { d.applyTheme(request.config, request.wallpaper, request.pictures); PlanKind.THEME }
             is PlanRequest.AddModule -> { d.addModule(request); PlanKind.ADD_MODULE }
@@ -171,6 +175,13 @@ class DefaultPlanner(
         // keepUpdatesOn: a software updater by its name (D22) or by its profile group.
         fun keptUpdater(pkg: PackageName, groups: List<PackageGroup>): Boolean = keepUpdatesOn && ProfileCategory.isUpdater(pkg, groups)
 
+        // Safety tiers (v3): an UNSAFE package stays on unless the person explicitly
+        // unlocked that one package for this plan. The home screen switch is its own
+        // explicit choice and is not gated here (section 3.4, homeSwitchRows).
+        fun tier(pkg: PackageName): SafetyTier? = safetyTiers.tier(pkg)
+        fun unsafeLocked(pkg: PackageName, unlockedUnsafe: Set<PackageName>): Boolean =
+            safetyTiers.isUnsafe(pkg) && pkg !in unlockedUnsafe
+
         // Mi5G 2.5 (UrTV idea): the final gate before any Disable step, including the home switch.
         // TV-core names and the profile's Live TV do not become eligible when state is unknown.
         fun disable(pkg: PackageName, group: String?, profile: Profile?, policy: FailurePolicy = FailurePolicy.SKIP_IF_REFUSED, narration: String = "Switching off ${name(pkg)}") =
@@ -206,7 +217,9 @@ class DefaultPlanner(
                     val pkg = entry.name
                     if (!installed(pkg) || pkg in covered) continue
                     covered += pkg
+                    val locked = unsafeLocked(pkg, choices.unlockedUnsafe)
                     val why = protectedReason(pkg, profile, stockLaunchers, packageGroups)
+                        ?: if (locked) REASON_UNSAFE_LOCKED else null
                     val wanted = when (group.default) {
                         GroupDefault.DISABLE -> pkg !in choices.kept
                         GroupDefault.ASK, GroupDefault.KEEP -> pkg in choices.extraOff && pkg !in choices.kept
@@ -218,7 +231,7 @@ class DefaultPlanner(
                     // off still lists it with Put back (RF-STORES-030 S1).
                     if ((why == null || why == REASON_UPDATES) && isOff(pkg)) continue
                     val off = why == null && wanted
-                    rows += RowSummary(pkg, name(pkg), description(pkg), off, why != null, why)
+                    rows += RowSummary(pkg, name(pkg), description(pkg), off, why != null, why, tier(pkg), locked)
                     if (off) { disable(pkg, group.id, profile); disabled++ }
                 }
                 groups += GroupSummary(group.id, group.title, rows.count { it.off }, rows.size, rows)
@@ -229,9 +242,10 @@ class DefaultPlanner(
                 if (pkg in covered || !installed(pkg) || pkg in choices.kept) continue
                 if (keptUpdater(pkg, packageGroups)) continue   // keepUpdatesOn: a choice an earlier full build kept
                 val why = protectedReason(pkg, profile, stockLaunchers, packageGroups)
+                    ?: if (unsafeLocked(pkg, choices.unlockedUnsafe)) REASON_UNSAFE_LOCKED else null
                 if (why != null) { refuse("${name(pkg)} cannot be switched off: $why"); continue }
                 if (isOff(pkg)) continue
-                custom += RowSummary(pkg, name(pkg), description(pkg), off = true, protected = false, whyProtected = null)
+                custom += RowSummary(pkg, name(pkg), description(pkg), off = true, protected = false, whyProtected = null, safetyTier = tier(pkg))
                 disable(pkg, GROUP_CUSTOM, profile); disabled++
             }
             if (custom.isNotEmpty()) groups += GroupSummary(GROUP_CUSTOM, "Also switched off", custom.size, custom.size, custom)
@@ -392,8 +406,8 @@ class DefaultPlanner(
             groups = groups.map { g -> g.with(g.rows.filter { it.pkg !in pkgs }) }.toMutableList()
             val rows = switched.map { s ->
                 val pkg = (s.op as Op.Disable).pkg
-                if (s.narration == NARRATION_WIZARD) RowSummary(pkg, NARRATION_WIZARD, DESCRIPTION_WIZARD, off = true, protected = true, whyProtected = REASON_SWITCH_PART)
-                else RowSummary(pkg, name(pkg), DESCRIPTION_OLD_HOME, off = true, protected = true, whyProtected = REASON_SWITCH_PART)
+                if (s.narration == NARRATION_WIZARD) RowSummary(pkg, NARRATION_WIZARD, DESCRIPTION_WIZARD, off = true, protected = true, whyProtected = REASON_SWITCH_PART, safetyTier = tier(pkg))
+                else RowSummary(pkg, name(pkg), DESCRIPTION_OLD_HOME, off = true, protected = true, whyProtected = REASON_SWITCH_PART, safetyTier = tier(pkg))
             }
             val i = groups.indexOfFirst { it.id == GROUP_HOME }
             if (i >= 0) groups[i] = groups[i].let { it.with(rows + it.rows) }
@@ -549,13 +563,14 @@ class DefaultPlanner(
             step(op, Prior(packageState = state(pkg)?.enabled), GROUP_PUT_BACK, "Switching ${name(pkg)} back on", FailurePolicy.STOP_AND_ROLLBACK)
         }
 
-        fun switchOff(pkgs: Set<PackageName>) {
+        fun switchOff(pkgs: Set<PackageName>, unlockedUnsafe: Set<PackageName> = emptySet()) {
             val rows = mutableListOf<RowSummary>()
             for (pkg in pkgs.sortedBy { it.value }) {
                 if (!installed(pkg)) { refuse("${pkg.value} is not on this TV"); continue }
                 val why = protectedReason(pkg, managedProfile, managedStockLaunchers)   // R1 R-3: never_disable and the wizard quirk
+                    ?: if (unsafeLocked(pkg, unlockedUnsafe)) REASON_UNSAFE_LOCKED else null
                 if (why != null) { refuse("${name(pkg)} cannot be switched off: $why"); continue }
-                rows += RowSummary(pkg, name(pkg), description(pkg), off = true, protected = false, whyProtected = null)
+                rows += RowSummary(pkg, name(pkg), description(pkg), off = true, protected = false, whyProtected = null, safetyTier = tier(pkg))
                 if (!isOff(pkg)) disable(pkg, GROUP_SWITCH_OFF, managedProfile)
             }
             if (rows.isNotEmpty()) groups += GroupSummary(GROUP_SWITCH_OFF, "Switched off", rows.size, rows.size, rows)
@@ -882,6 +897,8 @@ class DefaultPlanner(
         const val REASON_SWITCH_PART = "part of the home screen switch; it comes back on if the switch is undone"
         // STORES-PLAN 1 (keepUpdatesOn): the Google Play build keeps the TV's updaters on.
         const val REASON_UPDATES = "it brings the TV's software and security updates, which this version of the app always keeps on"
+        // Safety tiers (v3): shown on the locked row; unlocking is per package, explicit.
+        const val REASON_UNSAFE_LOCKED = "it is in the unsafe safety tier and stays locked until you unlock it"
 
         fun packageOf(op: Op): PackageName? = when (op) {
             is Op.Disable -> op.pkg
