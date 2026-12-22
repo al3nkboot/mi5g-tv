@@ -188,9 +188,9 @@ fun ManageScreen(state: ManageState, onIntent: (ManageIntent) -> Unit, modifier:
         )
     }) {
         ScreenTitle(stringResource(R.string.manage_title), titleTop)
-        ListGroup(Modifier.padding(top = 12.dp)) {
-            ListRow(stringResource(R.string.quick_start_title), onClick = { showQuickStart = true })
-        }
+        // Arranged home (2026-12-22): status first, then the TV and its health, then the
+        // everyday TV sections, maintenance with the heavy actions last, other TVs, and help.
+        // Same rows and behaviour as before; only the order, labels and spacing changed.
         if (state.offline) {
             StopCard(
                 stringResource(R.string.manage_unreachable_title), stringResource(R.string.manage_unreachable_body), Modifier.padding(top = 16.dp),
@@ -210,7 +210,7 @@ fun ManageScreen(state: ManageState, onIntent: (ManageIntent) -> Unit, modifier:
                 statusLine = "$stateWord. $checked.",
                 thumbnail = rememberPng(tv.thumbnail),
                 thumbnailDescription = msg(R.string.manage_thumbnail_cd, "tv" to tv.name),
-                modifier = Modifier.padding(top = 20.dp),
+                modifier = Modifier.padding(top = 16.dp),
                 level = stringResource(if (tv.level == Level.CUSTOM) R.string.manage_level_custom else R.string.manage_level_simple),
                 onClick = { onIntent(ManageIntent.RefreshThumbnail) },
             )
@@ -228,25 +228,28 @@ fun ManageScreen(state: ManageState, onIntent: (ManageIntent) -> Unit, modifier:
                     actionLabel = stringResource(R.string.manage_launcher_update_action),
                     onAction = { onIntent(ManageIntent.UpdateHomeScreen) })
             }
-            // M4 item 35: the two one-tap maintenance actions (each still shows what it will do and asks).
-            ListGroup(Modifier.padding(top = 16.dp)) {
-                ListRow(stringResource(R.string.manage_row_resetup), subtitle = stringResource(R.string.manage_row_resetup_sub),
-                    onClick = { onIntent(ManageIntent.ReSetupAfterUpdate) })
-                ListDivider()
-                ListRow(stringResource(R.string.manage_row_fullrestore), subtitle = stringResource(R.string.manage_row_fullrestore_sub),
-                    onClick = { onIntent(ManageIntent.FullRestore) })
-            }
-            ListGroup(Modifier.padding(top = 16.dp)) {
+            SectionLabel(stringResource(R.string.manage_section_tv))
+            ListGroup {
                 // 0.3.3 D2: without the new home screen there is no dock to name; the row opens the reason.
                 ListRow(stringResource(R.string.manage_row_home),
                     subtitle = if (tv.ownHome) stringResource(R.string.manage_row_home_own) else tv.dockNames.joinToString(", ").ifEmpty { null },
                     onClick = { onIntent(ManageIntent.Open(ManageSection.HOME_SCREEN)) })
                 ListDivider()
+                ListRow(stringResource(R.string.manage_row_apps), subtitle = stringResource(R.string.manage_row_apps_sub),
+                    onClick = { onIntent(ManageIntent.Open(ManageSection.TV_APPS)) })
+                ListDivider()
+                ListRow(stringResource(R.string.manage_row_tools), subtitle = stringResource(R.string.manage_row_tools_sub),
+                    onClick = { onIntent(ManageIntent.Open(ManageSection.TV_TOOLS)) })
                 // STORES-PLAN 1: the Play build has no add-ons, so no row that leads to them.
                 if (state.addOns) {
-                    ListRow(stringResource(R.string.manage_row_cards), onClick = { onIntent(ManageIntent.Open(ManageSection.MODULES)) })
                     ListDivider()
+                    ListRow(stringResource(R.string.manage_row_cards), onClick = { onIntent(ManageIntent.Open(ManageSection.MODULES)) })
                 }
+                ListDivider()
+                ListRow(stringResource(R.string.manage_row_tvsettings), onClick = { onIntent(ManageIntent.Open(ManageSection.TV_SETTINGS)) })
+            }
+            SectionLabel(stringResource(R.string.manage_section_maintenance))
+            ListGroup {
                 ListRow(msg(R.string.manage_row_switched_off, "count" to tv.switchedOff), subtitle = stringResource(R.string.manage_row_switched_off_sub),
                     onClick = { onIntent(ManageIntent.Open(ManageSection.SWITCHED_OFF)) })
                 ListDivider()
@@ -258,23 +261,28 @@ fun ManageScreen(state: ManageState, onIntent: (ManageIntent) -> Unit, modifier:
                 ListDivider()
                 ListRow(stringResource(R.string.manage_row_restore), subtitle = tv.restorePointAtMs?.let { msg(R.string.manage_row_restore_sub, "date" to shortDateTime(it, locale)) },
                     onClick = { onIntent(ManageIntent.Open(ManageSection.RESTORE_POINT)) })
+                // M4 item 35: the two one-tap maintenance actions (each still shows what it will do
+                // and asks) sit last in maintenance, below the everyday checks.
                 ListDivider()
-                ListRow(stringResource(R.string.manage_row_tools), subtitle = stringResource(R.string.manage_row_tools_sub),
-                    onClick = { onIntent(ManageIntent.Open(ManageSection.TV_TOOLS)) })
+                ListRow(stringResource(R.string.manage_row_resetup), subtitle = stringResource(R.string.manage_row_resetup_sub),
+                    onClick = { onIntent(ManageIntent.ReSetupAfterUpdate) })
                 ListDivider()
-                ListRow(stringResource(R.string.manage_row_apps), subtitle = stringResource(R.string.manage_row_apps_sub),
-                    onClick = { onIntent(ManageIntent.Open(ManageSection.TV_APPS)) })
-                ListDivider()
-                ListRow(stringResource(R.string.manage_row_tvsettings), onClick = { onIntent(ManageIntent.Open(ManageSection.TV_SETTINGS)) })
+                ListRow(stringResource(R.string.manage_row_fullrestore), subtitle = stringResource(R.string.manage_row_fullrestore_sub),
+                    onClick = { onIntent(ManageIntent.FullRestore) })
             }
         }
         val others = state.cards.filter { it.id != tv?.id }
-        ListGroup(Modifier.padding(top = 12.dp, bottom = 16.dp)) {
+        SectionLabel(stringResource(R.string.manage_section_tvs))
+        ListGroup {
             others.forEach { other ->
                 ListRow(other.name, subtitle = other.room, onClick = { onIntent(ManageIntent.Select(other.id)) })
                 ListDivider()
             }
             LinkRow(stringResource(R.string.manage_add_tv), { onIntent(ManageIntent.SetUpAnother) }, chevron = false, minHeight = 56.dp)
+        }
+        SectionLabel(stringResource(R.string.manage_section_help))
+        ListGroup(Modifier.padding(bottom = 16.dp)) {
+            ListRow(stringResource(R.string.quick_start_title), onClick = { showQuickStart = true })
         }
     }
     if (showQuickStart) CytBottomSheet({ showQuickStart = false }) { QuickStartContent() }

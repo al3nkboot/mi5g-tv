@@ -21,6 +21,10 @@
 
     <!-- M1 Manage -->
     <string name="manage_title">Mi5G TV</string>
+    <string name="manage_section_tv">تلفازك</string>
+    <string name="manage_section_maintenance">الصيانة والحماية</string>
+    <string name="manage_section_tvs">أجهزة التلفاز</string>
+    <string name="manage_section_help">المساعدة</string>
     <string name="manage_settings_cd">إعدادات التطبيق</string>
     <string name="manage_tv_title">{tv}، {room}</string>
     <string name="manage_tv_title_noroom">{tv}</string>
