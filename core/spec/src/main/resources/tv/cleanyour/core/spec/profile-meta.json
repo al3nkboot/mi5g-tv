@@ -20,6 +20,7 @@
         "com.zeasn.launcher"
       ],
       "liveTv": "com.cultraview.livetv",
+      "sourcePanel": "com.cultraview.setting/.SourceActivity",
       "setupWraith": null,
       "quirks": [
         "STOCK_LAUNCHER_KEEP_ENABLED",
@@ -36,7 +37,7 @@
         "com.cultraview.livetv"
       ],
       "tested": {
-        "by": "Facts and the full system package list from the TV report in issue #60; not field-tested yet",
+        "by": "Facts and the full system package list from the TV report in issue #60; diagnostics on 2026-12-23 confirm the Source panel route, the fix is not field-tested yet",
         "firmware": "UP1A.231005.007.A1",
         "daysLivedWith": null,
         "rebootTested": false

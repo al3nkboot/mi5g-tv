@@ -25,6 +25,8 @@ public class InputKeyService extends AccessibilityService {
     // Button mapper: global and per-app rules from ButtonMap; reloaded on every connect and save.
     static InputKeyService instance;
     private final MappedKeys mapped = new MappedKeys();
+    // Issue #60: some firmware drops volume auto-repeat while this service filters keys.
+    private VolumeRepeat volumeRepeat;
 
     @Override
     protected void onServiceConnected() {
@@ -34,6 +36,7 @@ public class InputKeyService extends AccessibilityService {
         inputKeycodes = config.inputKeycodes;
         appKeys = RemoteKeys.parseAppKeys(config.appKeys);
         instance = this;
+        volumeRepeat = RemoteKeys.volumeRepeat(this);
         reloadMap();
         CecSwitch.register(this);   // Mi5G 2.3: this helper stays bound, so it hears One Touch Play outside Home too
         // Item 17: this service stays bound across app switches, so it is where the wake is heard.
@@ -54,6 +57,7 @@ public class InputKeyService extends AccessibilityService {
     @Override
     public boolean onUnbind(Intent intent) {
         if (instance == this) instance = null;
+        if (volumeRepeat != null) volumeRepeat.stop();
         if (screenOn != null) { unregisterReceiver(screenOn); screenOn = null; }
         return super.onUnbind(intent);
     }
@@ -66,9 +70,18 @@ public class InputKeyService extends AccessibilityService {
 
     @Override
     protected boolean onKeyEvent(KeyEvent event) {
-        if (mapped.onKeyEvent(this, event)) return true;
+        if (mapped.onKeyEvent(this, event)) {
+            if (volumeRepeat != null && VolumeRepeat.directionFor(event.getKeyCode()) != 0) volumeRepeat.stop();
+            return true;
+        }
         String app = appKeys.get(event.getKeyCode());
-        if (app == null && !isInputKey(event.getKeyCode())) return false;
+        if (app == null && !isInputKey(event.getKeyCode())) {
+            // Unhandled volume keys still pass through; VolumeRepeat only replaces the
+            // auto-repeat some firmware drops while this service filters keys (issue #60).
+            if (volumeRepeat != null) volumeRepeat.onKeyEvent(event);
+            return false;
+        }
+        if (volumeRepeat != null && VolumeRepeat.directionFor(event.getKeyCode()) != 0) volumeRepeat.stop();
         if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) {
             if (app != null) {
                 RemoteKeys.launch(this, app);

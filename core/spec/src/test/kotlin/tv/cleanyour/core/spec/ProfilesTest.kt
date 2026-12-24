@@ -165,13 +165,15 @@ class ProfilesTest {
     // Issue #60: the Amlogic t950s_be30ak's Zeasn home owns the inputs and boot, the set has no
     // Accessibility menu, and cold boot takes about five minutes. The profile must name the
     // Zeasn home and the Cultraview inputs app, keep both enabled, carry the slow-boot wait,
-    // and ask before switching anything off.
+    // and ask before switching anything off. Diagnostics on 2026-12-23 show the Live TV app
+    // has no VIEW filter for a specific passthrough input, so the profile also binds
+    // Cultraview's Source panel, the route the original remote uses.
     @Test fun theT950sProfileIsSafeAndSlowBoot() {
         val t950s = BundledProfileSource.bundled.profiles.first { it.id == "amlogic-t950s-be30ak" }
         assertEquals(listOf(KnownLaunchers.ZEASN), t950s.stockLaunchers)
         assertTrue(KnownLaunchers.ZEASN !in KnownLaunchers.generic)
         assertEquals(p("com.cultraview.livetv"), t950s.liveTv)
-        assertEquals(null, t950s.sourcePanel)
+        assertEquals("com.cultraview.setting/.SourceActivity", t950s.sourcePanel?.flat)
         assertTrue(Quirk.STOCK_LAUNCHER_KEEP_ENABLED in t950s.quirks)
         assertTrue(Quirk.SLOW_BOOT in t950s.quirks)
         assertTrue(KnownLaunchers.ZEASN.pkg in t950s.neverDisable)

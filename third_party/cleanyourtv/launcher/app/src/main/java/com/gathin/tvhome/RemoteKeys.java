@@ -6,6 +6,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.media.AudioManager;
 import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 import android.view.KeyEvent;
 import android.view.accessibility.AccessibilityEvent;
@@ -151,6 +152,28 @@ final class RemoteKeys {
         if (audio == null) return;
         audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_TOGGLE_MUTE,
                 AudioManager.FLAG_SHOW_UI);
+    }
+
+    /**
+     * Held-volume repeat for the key-filtering helpers (issue #60): steps the suggested
+     * stream, the same stream the volume keys themselves adjust, with the TV's volume bar.
+     */
+    static VolumeRepeat volumeRepeat(Context ctx) {
+        Handler handler = new Handler(Looper.getMainLooper());
+        return new VolumeRepeat(direction -> {
+            AudioManager audio = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
+            if (audio != null) {
+                audio.adjustSuggestedStreamVolume(direction, AudioManager.USE_DEFAULT_STREAM_TYPE,
+                        AudioManager.FLAG_SHOW_UI);
+            }
+        }, new VolumeRepeat.Scheduler() {
+            @Override public void postDelayed(Runnable runnable, long delayMs) {
+                handler.postDelayed(runnable, delayMs);
+            }
+            @Override public void remove(Runnable runnable) {
+                handler.removeCallbacks(runnable);
+            }
+        });
     }
 
     static boolean isMuted(Context ctx) {

@@ -33,6 +33,9 @@ public class HomeKeyService extends AccessibilityService {
      */
     static HomeKeyService instance;
     private final MappedKeys mapped = new MappedKeys();
+    // Issue #60: same dropped volume auto-repeat as InputKeyService; runs here only
+    // while that service is not running, so the two never step together.
+    private VolumeRepeat volumeRepeat;
 
     @Override
     protected void onServiceConnected() {
@@ -44,6 +47,7 @@ public class HomeKeyService extends AccessibilityService {
         settingsPanel = config.settingsKeyPanel;
         appKeys = RemoteKeys.parseAppKeys(config.appKeys);
         instance = this;
+        volumeRepeat = RemoteKeys.volumeRepeat(this);
         mapped.reload(this);
     }
 
@@ -52,6 +56,7 @@ public class HomeKeyService extends AccessibilityService {
     @Override
     public boolean onUnbind(Intent intent) {
         if (instance == this) instance = null;
+        if (volumeRepeat != null) volumeRepeat.stop();
         return super.onUnbind(intent);
     }
 
@@ -64,9 +69,13 @@ public class HomeKeyService extends AccessibilityService {
 
     @Override
     protected boolean onKeyEvent(KeyEvent event) {
-        if (InputKeyService.instance == null && mapped.onKeyEvent(this, event)) return true;
+        if (InputKeyService.instance == null && mapped.onKeyEvent(this, event)) {
+            if (volumeRepeat != null && VolumeRepeat.directionFor(event.getKeyCode()) != 0) volumeRepeat.stop();
+            return true;
+        }
         // The stock launcher handled the remote's Settings button; with it disabled the button does nothing.
         if (isSettingsKey(event)) {
+            if (volumeRepeat != null && VolumeRepeat.directionFor(event.getKeyCode()) != 0) volumeRepeat.stop();
             if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) {
                 Intent open = settingsPanel ? new Intent(this, QuickSettingsActivity.class)
                         : new Intent(Settings.ACTION_SETTINGS);
@@ -80,10 +89,14 @@ public class HomeKeyService extends AccessibilityService {
         }
         String app = appKeys.get(event.getKeyCode());
         if (app != null) {
+            if (volumeRepeat != null && VolumeRepeat.directionFor(event.getKeyCode()) != 0) volumeRepeat.stop();
             if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) RemoteKeys.launch(this, app);
             return true;
         }
-        if (event.getKeyCode() != KeyEvent.KEYCODE_ALL_APPS) return false;
+        if (event.getKeyCode() != KeyEvent.KEYCODE_ALL_APPS) {
+            if (InputKeyService.instance == null && volumeRepeat != null) volumeRepeat.onKeyEvent(event);
+            return false;
+        }
         if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) {
             Intent home = new Intent(Intent.ACTION_MAIN)
                     .addCategory(Intent.CATEGORY_HOME)
