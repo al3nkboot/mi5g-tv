@@ -232,6 +232,7 @@ val MI5G_TV_APPS: List<Pair<String, String>> = listOf(
     "adguard-dns" to "com.midroid.mi5gtv.dns",
     "tv-files" to "com.midroid.mi5gtv.files",
     "tv-speedtest" to "com.midroid.mi5gtv.speedtest",
+    "tv-photos" to "com.midroid.mi5gtv.photos",
 )
 
 class TvToolsMachine(
@@ -701,6 +702,7 @@ class TvToolsMachine(
         val lines = when (pkgStr) {
             "com.midroid.mi5gtv.dns" -> ShellRenderer.applyAdGuardDnsLines().take(1)
             ShellRenderer.MI5G_SCORE -> ShellRenderer.scoreGrantLines()
+            ShellRenderer.MI5G_PHOTOS -> ShellRenderer.photosGrantLines()
             else -> emptyList()
         }
         for (l in lines) attempt { TvShellRunner.run(session, l) }

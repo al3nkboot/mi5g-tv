@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Mi5G Photos</string>
+    <string name="photos_empty">No pictures or clips in the TV\'s gallery yet</string>
+</resources>

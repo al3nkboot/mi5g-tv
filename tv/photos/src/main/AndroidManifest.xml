@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- شاشة توقف الصور (Mi5G TV backlog): يعرض صور المستخدم ومقاطع MP4 من MediaStore بتقاطع ناعم.
+     بلا أذونات: MediaStore يمنح قراءة الصور والفيديو القابلة للإرجاع بدون READ_MEDIA عبر
+     DreamService؟ لا — DreamService لا يمنحها، لذا تُقرأ الصور عبر MediaStore الصور المسموح
+     بها للقارئ مع READ_EXTERNAL_STORAGE الممنوح من الهاتف عبر ADB (مثل مدير الملفات).
+     بلا HOME ولا LEANBACK_LAUNCHER: لا تظهر في شبكة التطبيقات، ولا هي مرشّح للشاشة الرئيسية. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <!-- قراءة الصور ومقاطع MP4 من المعرض؛ يمنحها الهاتف عبر ADB عند تثبيت البطاقة (إذن خطير
+         يدوي مثل مدير الملفات)، ولا يطلبها التطبيق في الواجهة أبداً. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+
+    <application
+        android:allowBackup="false"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/PhotosTheme">
+
+        <!-- `settings put secure screensaver_components com.midroid.mi5gtv.photos/.PhotosDream`
+             (الهاتف يضبطها عند تفعيل البطاقة). -->
+        <service
+            android:name=".PhotosDream"
+            android:exported="true"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data android:name="android.service.dream" android:resource="@xml/dream" />
+        </service>
+
+        <!-- البطاقة على الرئيسية: يبدأ العرض فوراً، Back يخرج. -->
+        <activity
+            android:name=".SlideshowActivity"
+            android:exported="true"
+            android:theme="@style/PhotosTheme">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="com.gathin.tvhome.category.DOCK_CARD" />
+            </intent-filter>
+            <meta-data android:name="com.gathin.tvhome.card" android:resource="@xml/card" />
+            <meta-data android:name="cleanyourtv.card" android:resource="@xml/card" />
+        </activity>
+    </application>
+</manifest>
