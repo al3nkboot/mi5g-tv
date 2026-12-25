@@ -12,8 +12,8 @@ android {
         applicationId providers.gradleProperty('launcherApplicationId').getOrElse('com.gathin.tvhome')
         minSdk 26
         targetSdk 34
-        versionCode 20
-        versionName '2.18-mi5g'   // v3 home: remote buttons, customize, comfort, content rows
+        versionCode 21
+        versionName '2.19-mi5g'   // v3 home: remote buttons, customize, comfort, content rows
     }
 
     buildTypes {

@@ -188,7 +188,8 @@ class IndexRegistryTest {
         val r = IndexRegistry(http, store, clock, seed, null, TrustRoots.indexVerifier())
         val s = r.restore() as IndexState.Ready
         assertEquals("io.github.udhaykumarbala.retro", r.module("retro")?.pkg?.value)
-        assertEquals(12L, s.index.sequence)
-        assertEquals(6, s.index.modules.size)
+        assertEquals(13L, s.index.sequence)
+        assertEquals(7, s.index.modules.size)
+        assertEquals("com.midroid.mi5gtv.photos", r.module("tv-photos")?.pkg?.value)
     }
 }
