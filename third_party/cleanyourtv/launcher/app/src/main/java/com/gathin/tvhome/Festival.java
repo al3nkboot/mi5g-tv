@@ -7,12 +7,16 @@ import java.util.Locale;
 /**
  * A festive skin set by a theme's config.json: {@code festival}, {@code festival_until}, {@code greeting}
  * and {@code accent_color}. While it is active the pills get festive icons (a diya for the network, a bell
- * for Inputs, a marigold for Settings), the greeting is replaced and the focus glow takes the accent colour.
+ * for Inputs, a marigold for Settings; for the winter skins fairy lights, the bell and a tree or a star),
+ * the greeting is replaced and the focus glow takes the accent colour.
  * It switches itself off after {@code festival_until}, so nobody has to remember to undo it.
  */
 final class Festival {
 
     static final Festival NONE = new Festival("", null, "", 0);
+
+    /** The winter skins: fairy lights on the network pill, the bell on Inputs, a tree or a star on Settings. */
+    static final String CHRISTMAS = "christmas", NEW_YEAR = "new-year";
 
     /** Warm diya gold, the accent when a theme names a festival but no colour. */
     static final int DEFAULT_ACCENT = 0xFFFFB23C;
@@ -58,6 +62,16 @@ final class Festival {
     }
 
     /** The greeting to show while active, or "" to keep the normal time-of-day greeting. */
+    /** Whether this is a winter skin (Christmas or New Year) rather than the diya, bell and marigold. */
+    boolean isWinter() {
+        return CHRISTMAS.equals(name) || NEW_YEAR.equals(name);
+    }
+
+    /** Whether this is the New Year skin: gold lights and a star instead of multicoloured lights and a tree. */
+    boolean isNewYear() {
+        return NEW_YEAR.equals(name);
+    }
+
     String greetingText() {
         if (!greeting.isEmpty()) return greeting;
         switch (name) {
@@ -65,6 +79,10 @@ final class Festival {
                 return "Happy Dussehra";
             case "diwali":
                 return "Happy Diwali";
+            case CHRISTMAS:
+                return "Merry Christmas";
+            case NEW_YEAR:
+                return "Happy New Year";
             default:
                 return "";
         }

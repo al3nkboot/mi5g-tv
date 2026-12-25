@@ -202,6 +202,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private boolean dockRow;
     /** Festive skin from the theme (see Festival); applied while it is active today. */
     private Festival festival = Festival.NONE;
+    /** The winter lamp: fairy lights while a winter skin is on; null otherwise. */
+    private FestiveLamp lamp;
     private boolean festive;
     private DiyaDrawable diya;
     private BellDrawable bell;
@@ -418,6 +420,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         sky.setIntensity(cfg.skyIntensity);
         glass = findViewById(R.id.glass);
         if (festive) glass.setAccent(festival.accentColor());
+        // Winter skins: fairy lights burn on the network pill; they stop with the view.
+        if (festive && lamp != null) lamp.start();
         ambient = findViewById(R.id.ambient);
         // The glow is one bitmap, so its alpha can be applied while drawing it. Otherwise every frame of
         // a fade renders it into a full-screen offscreen buffer first.
@@ -964,6 +968,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // 2.4 (leak fix): nothing posted (minute tick, clock check, petal shower, network refreshes) outlives Home,
         // and no dialog keeps the destroyed window.
         handler.removeCallbacksAndMessages(null);
+        if (lamp != null) lamp.stop();
         stopStats();
         if (cardPrompt != null) cardPrompt.dismiss();
         if (appLibrary != null) appLibrary.close();
@@ -1199,6 +1204,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         reordering = false;
         adapter.setReordering(false);
         glass.setAccent(festive ? festival.accentColor() : 0);
+        if (!festive && lamp != null) { lamp.stop(); lamp = null; }
         btnReorder.setActivated(false);
         List<String> keys = adapter.movableKeys();
         List<String> before = orderAtStart;
@@ -2369,6 +2375,22 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      * network whose flame follows the connection, and a marigold for Settings that turns when focused.
      */
     private void applyFestiveSkin(TextView inputs, TextView settings) {
+        if (festival.isWinter()) {
+            bell = new BellDrawable(density);
+            FairyLightsDrawable lights = new FairyLightsDrawable(density, festival.isNewYear());
+            WinterIconDrawable icon = new WinterIconDrawable(density,
+                    festival.isNewYear() ? WinterIconDrawable.STAR : WinterIconDrawable.TREE);
+            bell.setReducedMotion(reducedMotion);
+            lights.setReducedMotion(reducedMotion);
+            icon.setReducedMotion(reducedMotion);
+            lamp = lights;
+            setFestiveIcon(inputs, bell);
+            setFestiveIcon(btnWifi, lights);
+            setFestiveIcon(settings, icon);
+            addFocusAction(inputs, bell::ring);
+            addFocusAction(settings, icon::nudge);
+            return;
+        }
         bell = new BellDrawable(density);
         marigold = new MarigoldDrawable(density);
         diya = new DiyaDrawable(density);
