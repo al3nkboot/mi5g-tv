@@ -147,6 +147,13 @@
     <string name="tvsettings_level_custom">مخصص</string>
     <string name="tvsettings_level_note">العودة إلى الوضع البسيط تخفي الخيارات الإضافية، ويبقى تلفازك كما هو.</string>
     <string name="tvsettings_address">العنوان</string>
+    <string name="tvsettings_remote_access">الدخول البعيد (ADB الشبكي)</string>
+    <string name="tvsettings_remote_access_on">المنفذ 5555 مفتوح على هذا التلفاز</string>
+    <string name="tvsettings_remote_access_off">المنفذ 5555 مغلق</string>
+    <string name="tvsettings_remote_access_unknown">غير معروف: وصّل هذا التلفاز للتحقق</string>
+    <string name="tvsettings_remote_access_turn_off">أغلق المنفذ 5555 الآن</string>
+    <string name="tvsettings_remote_access_turning_off">يجري إغلاق المنفذ 5555…</string>
+    <string name="tvsettings_remote_access_note">يغلق تنقيح الشبكة على التلفاز وينتهي معه اتصال الجوال به، ويمكنك إعادته من خيارات المطوّر في التلفاز نفسه.</string>
     <string name="tvsettings_last_seen">آخر ظهور في {date}</string>
     <string name="tvsettings_forget">نسيان هذا التلفاز</string>
     <string name="tvsettings_forget_explain">يحذف هذا سجل التلفاز وسجلات العمليات ونقاط الاستعادة الخاصة به من هذا الهاتف. لا يتغير شيء على التلفاز نفسه، لكنك لن تتمكن من التراجع من هذا الهاتف بعد ذلك.</string>

@@ -68,6 +68,10 @@ class SessionEnd(
         for (id in ids) end(id)
     }
 
+    // The Remote access card: an explicit owner request, so no touched-tv requirement (D7's
+    // automatic rule only covers sessions this app wrote through). An owner tap is deliberate.
+    suspend fun switchOffAlways(tvId: TvId): DebugState = switchOff(tvId)
+
     // Runs debug_off on the live session of this TV. Returns the debugging state it recorded.
     suspend fun switchOff(tvId: TvId): DebugState {
         val session = sessions.existing(tvId) ?: return DebugState.UNKNOWN
