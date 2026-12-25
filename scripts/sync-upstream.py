@@ -54,6 +54,56 @@ UPSTREAM_URL = "https://github.com/Gathin23/cleanyourtv.git"
 # Match keys and keep lists for new folders, read from each debloat.txt header by a person
 # (2026-12-17 sync). Add an entry here to ship a future folder; without one it is parked.
 CURATION = {
+    "caixun-apollo-premium-4k": dict(
+        models=["Apollo Premium4K TV"], devices=["marina"], brand="Caixun", sdk=30,
+        platform="GOOGLE_TV", stock=["com.google.android.apps.tv.launcherx"],
+        live="com.mediatek.wwtv.tvcenter", quirks=[],
+        keep=["com.google.android.apps.tv.launcherx", "com.mediatek.wwtv.tvcenter"]),
+    "continental-edison-celed43sauhd24b3": dict(
+        models=["CELED43SAUHD24B3"], devices=["finch"], brand="Continental Edison", sdk=30,
+        platform="ANDROID_TV", stock=["com.google.android.tvlauncher"],
+        live="com.mediatek.wwtv.tvcenter", quirks=[],
+        keep=["com.google.android.tvlauncher", "com.mediatek.wwtv.tvcenter", "com.vestel.vestelreporter"]),
+    "hisense-hismart-4k-atv4-xinhaoshan": dict(
+        models=["HiSmart 4K ATV4"], devices=["xinhaoshan"], brand="Hisense", sdk=28,
+        platform="ANDROID_TV", stock=["com.google.android.tvlauncher"],
+        live="com.mediatek.wwtv.tvcenter", quirks=[],
+        keep=["com.google.android.tvlauncher", "com.mediatek.wwtv.tvcenter"]),
+    "homatics-dongle-r-4k": dict(
+        models=[], devices=["YQB"], brand="Homatics", sdk=34,
+        platform="ANDROID_TV", stock=["com.google.android.tvlauncher"],
+        live=None, quirks=[],
+        keep=["com.google.android.tvlauncher"]),
+    "philips-32e1s5900": dict(
+        models=["V560V2_CPDP1_0_5900"], devices=["EBONY_V560"], brand="Philips", sdk=28,
+        platform="ANDROID_TV", stock=["com.bestv.ott"],
+        live=None, quirks=[],
+        keep=["com.bestv.ott"]),
+    "philips-4k-a1-funai": dict(
+        models=["Philips 4K A1"], devices=["queenstown"], brand="Philips", sdk=30,
+        platform="ANDROID_TV", stock=["com.google.android.apps.tv.launcherx"],
+        live="com.mediatek.wwtv.tvcenter", quirks=["STOCK_LAUNCHER_KEEP_ENABLED"],
+        keep=["com.google.android.apps.tv.launcherx", "com.google.android.tungsten.setupwraith"]),
+    "realme-rmv2001": dict(
+        models=["RMV2001"], devices=["gangbyeon"], brand="Realme", sdk=30,
+        platform="ANDROID_TV", stock=["com.google.android.tvlauncher"],
+        live="com.mediatek.wwtv.tvcenter", quirks=[],
+        keep=["com.google.android.tvlauncher", "com.mediatek.wwtv.tvcenter", "com.mediatek.tvinput"]),
+    "sharp-4t-m60q6ca": dict(
+        models=["LCD_xxSUFOCB7CA"], devices=["CVTM648"], brand="SHARP", sdk=23,
+        platform="ANDROID_TV", stock=["com.sharp.launcher3"],
+        live="com.mstar.tvsetting", quirks=[],
+        keep=["com.sharp.launcher3", "com.mstar.tvsetting", "com.sharp.fxc.shortcut"]),
+    "snowa-55ssd-r2vm3": dict(
+        models=[], devices=["m7332_eu"], brand="Snowa", sdk=30,
+        platform="ANDROID_TV", stock=["ir.huma.android.launcher"],
+        live="com.seraphic.hbbtv.mtk", quirks=[],
+        keep=["ir.huma.android.launcher", "com.seraphic.hbbtv.mtk"]),
+    "tcl-40s330": dict(
+        models=["BeyondTV5"], devices=[], brand="TCL", sdk=28,
+        platform="ANDROID_TV", stock=["com.google.android.tvlauncher"],
+        live=None, quirks=[],
+        keep=["com.google.android.tvlauncher"]),
     "challenger-qled-50kg190": dict(
         models=["4K SMART TV"], devices=["elliniko"], brand="Challenger", sdk=34,
         platform="GOOGLE_TV", stock=["com.google.android.apps.tv.launcherx"],
@@ -128,6 +178,35 @@ PARKED = {
 # package -> (friendly name at most 32 chars, description at most 70, category)
 FACTS = {
     "android.autoinstalls.config.dt.cz.sk.hy44g": ("T-Mobile partner installs", "Installs partner apps without asking", "ads"),
+    "by.game.binumbers": ("Binu Numbers Game", "Preloaded number-puzzle game", "games"),
+    "com.android.exchange": ("Exchange Services", "Legacy corporate email sync", "system"),
+    "com.android.noisefield": ("Noise Field", "Old Android live wallpaper", "preloads"),
+    "com.android.phasebeam": ("Phase Beam", "Old Android live wallpaper", "preloads"),
+    "com.android.provision": ("Provision", "Holds HOME priority on this Snowa build; disable so a new launcher can take over", "system"),
+    "com.android.wallpaper": ("Wallpaper Picker", "Wallpaper picker and holospiral wallpaper", "preloads"),
+    "com.android.wallpaper.holospiral": ("Holo Spiral Wallpaper", "Old Android live wallpaper", "preloads"),
+    "com.bestv.ott": ("BestV Home", "Stock home screen of this China Philips set", "home"),
+    "com.bydeluxe.d3.android.program.starz": ("Starz", "Streaming service preinstalled on the Telly bundle", "streaming"),
+    "com.funshion.publicity": ("Funshion Publicity", "HuanSee promotional content pusher", "ads"),
+    "com.hisense.tv.speedup": ("SystemSpeedup", "Hisense cleaner service", "cleaner"),
+    "com.seraphic.hbbtv.mtk": ("HbbTV MTK", "Hybrid broadcast TV middleware", "preloads"),
+    "com.sharp.app.userguide": ("SHARP User Guide", "On-screen user guide", "preloads"),
+    "com.sharp.fxc.adservice": ("FXC Ad Service", "Sharp ad delivery", "ads"),
+    "com.sharp.fxc.fxcscreensaver": ("FXC Screensaver", "Vendor screensaver", "preloads"),
+    "com.sharp.fxc.fxctopactivity": ("FXC Top Activity", "Top-of-screen popup push", "ads"),
+    "com.sharp.fxc.recordcollect": ("FXC Record Collect", "Usage reporting", "tracking"),
+    "com.tpv.collectmac": ("TPV Collect MAC", "TPV MAC/report service with boot receiver and report service", "tracking"),
+    "com.tpv.xmic.ota": ("TPV XMic OTA", "TPV board OTA updater with install and secure-settings permissions", "system"),
+    "fusion.android.tv.overlay.demo": ("Retail Demo Overlay", "Retail demo overlay", "demo"),
+    "ir.huma.android.launcher": ("Huma Launcher", "Stock home screen of this Snowa set", "home"),
+    "ir.huma.humaplay": ("Huma Play", "Huma media/store player", "preloads"),
+    "ir.huma.humastore": ("Huma Store", "Huma app store", "store"),
+    "ir.huma.ssd.r2vm3.setup": ("Snowa SSD Setup", "Snowa R2VM3 setup helper", "preloads"),
+    "ir.huma.taskmanager": ("Huma Task Manager", "Huma task cleaner", "cleaner"),
+    "ir.huma.voiceassistant": ("Huma Voice Assistant", "Huma voice assistant", "voice"),
+    "tv.fun.master": ("BestV Master", "BestV master service", "system"),
+    "tv.fun.ottsecurity": ("BestV OTT Security", "BestV security module with overlay and boot permissions", "system"),
+    "tv.fun.tvupgrade": ("BestV Upgrader", "Can reinstall the BestV home", "system"),
     "com.android.statementservice": ("Statement Service", "Android app links verification service", "system"),
     "com.google.android.apps.pixelmigrate": ("Pixel Migrate", "Phone to TV migration helper", "preloads"),
     "com.google.android.apps.restore": ("Restore", "Restores apps and data from a phone", "preloads"),

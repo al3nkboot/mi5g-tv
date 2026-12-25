@@ -34,7 +34,7 @@ Rule order (first match wins):
   E1  facts category system, accessibility, updates, voice or casting
   E2  some shipped profile's neverDisable (device-critical there)
   E3  home-category leftovers (factory, cleaner, partner rows for the stock home)
-  A1  facts category brand, other or screensaver
+  A1  facts category brand, other, screensaver, games, store or cleaner
   R1  facts category ads, tracking, preloads, streaming or demo
 
 Usage: generate-safety-tiers.py [--check]   (--check: fail if the file is stale)
@@ -140,7 +140,7 @@ def classify(pkg, name, desc, cat, meta_sets):
         return "expert", "E2-never-disable"
     if cat == "home":
         return "expert", "E3-home-adjacent"
-    if cat in ("brand", "other", "screensaver"):
+    if cat in ("brand", "other", "screensaver", "games", "store", "cleaner"):
         return "advanced", f"A1-{cat}"
     if cat in ("ads", "tracking", "preloads", "streaming", "demo"):
         return "recommended", f"R1-{cat}"

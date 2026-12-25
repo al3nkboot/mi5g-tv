@@ -24,8 +24,8 @@ class ProfilesTest {
     private fun profile(folder: String) = DebloatTxtParser.parse(examples.first { it.folder == folder }.debloatTxt, folder)
 
     @Test fun everyConvertedUpstreamExampleParsesWithCuratedMetadata() {
-        assertEquals(552, upstream.size)   // v3.7.0 folders plus the 10 new 2026-12-17 folders; the Mi5G lists live in core/spec/mi5g-examples
-        assertEquals(336, examples.size)  // + amlogic-t950s-be30ak (issue #60)
+        assertEquals(562, upstream.size)   // upstream sync 2026-12-25: +10 new folders; the Mi5G lists live in core/spec/mi5g-examples
+        assertEquals(346, examples.size)  // upstream sync 2026-12-25: +10 converted profiles
         for (e in examples) {
             val profile = DebloatTxtParser.parse(e.debloatTxt, e.folder)
             assertEquals(e.folder, profile.id)
@@ -344,10 +344,10 @@ class ProfilesTest {
             "ffalcon-peng6-55s375c", "formovie-theater-koroli", "freebox-player-pop", "google-tv-streamer-4k-kirkwood",
             "haier-hra962x2", "haier-l55f5", "hisense-65e5h", "hisense-85e7q", "hisense-amlogict963-android9",
             "hisense-e5q-pro", "homeplus-stb-6252c", "hotack-l018", "kalley-43g200", "ktc-4k-smart-tv-hongkong",
-            "lyncast-x3aq", "mediatek-m7332", "nonete-portable-projector-h726", "philips-55oled820",
+            "lyncast-x3aq", "mediatek-m7332", "nonete-portable-projector-h726", "philips-32e1s5900", "philips-55oled820",
             "philips-65oled907", "philips-65oled908", "philips-65pml9506", "pptv-p34a4p", "redmi-mitv-antl0",
             "redmi-mitv-mftp0", "sankey-smart2ktvse", "sber-salute-tv-at30a6", "seleco-tv39020hda9smart",
-            "sber-salute-tv-t5d", "skyworth-65a3f", "skyworth-7t861-a23", "skyworth-7t864-h5d", "sony-x9000h-cn", "stellamore-t950s",
+            "sber-salute-tv-t5d", "sharp-4t-m60q6ca", "skyworth-65a3f", "skyworth-7t861-a23", "skyworth-7t864-h5d", "snowa-55ssd-r2vm3", "sony-x9000h-cn", "stellamore-t950s",
             "tanix-tx6s", "tcl-43p725", "tcl-50p735", "tcl-c635", "tim-timvision-box-dwt765ti", "verizon-stream-tv",
             "vidda-c1s-mt9669", "vidda-mt9653", "vision-2024vision43stv", "xgimi-rs10-ultra", "xgimi-z9x-china",
             "xiaomi-mitv-ansp0", "xiaomi-mitv-astp1", "xiaomi-mitv-astr0", "xiaomi-mitv-mffu0",

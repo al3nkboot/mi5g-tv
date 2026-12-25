@@ -26,11 +26,11 @@
         "SLOW_BOOT"
       ],
       "neverDisable": [
-        "com.zeasn.launcher",
         "com.cultraview.livetv",
         "com.cultraview.tvboot",
         "android.cultraview.tv.service",
-        "com.cultraview.setting"
+        "com.cultraview.setting",
+        "com.zeasn.launcher"
       ],
       "suggestedDock": [
         "com.cultraview.livetv"
@@ -3900,9 +3900,9 @@
         "com.cvte.tv.setting",
         "com.cvte.tvservice",
         "com.cvte.tv.globalui",
-        "com.cvte.tv.launcher.mars",
         "com.cvte.settings",
-        "com.cvte.tv.api.impl"
+        "com.cvte.tv.api.impl",
+        "com.cvte.tv.launcher.mars"
       ],
       "suggestedDock": [],
       "tested": {
@@ -6183,7 +6183,8 @@
         "com.realtek.tv",
         "com.apps.ota",
         "com.apps.authota",
-        "com.realsil.ota"
+        "com.realsil.ota",
+        "com.google.android.apps.tv.launcherx"
       ],
       "suggestedDock": [],
       "tested": {
@@ -6861,7 +6862,6 @@
         "STOCK_LAUNCHER_KEEP_ENABLED"
       ],
       "neverDisable": [
-        "com.google.android.tvlauncher",
         "com.google.android.leanbacklauncher.partnercustomizer",
         "com.mediatek.wwtv.tvcenter",
         "com.mediatek.tvinput",
@@ -6871,7 +6871,8 @@
         "com.vestel.overlay.tvcenter",
         "com.vestel.overlay.tvinput",
         "com.vestel.tv.keycontroller",
-        "com.vestel.tv.rcupdater"
+        "com.vestel.tv.rcupdater",
+        "com.google.android.tvlauncher"
       ],
       "suggestedDock": [],
       "tested": {
@@ -7265,10 +7266,10 @@
         "STOCK_LAUNCHER_KEEP_ENABLED"
       ],
       "neverDisable": [
-        "com.google.android.tvlauncher",
         "com.nes.coreservice",
         "com.nes.tvglobalkeyhandler",
-        "com.android.tv.settings"
+        "com.android.tv.settings",
+        "com.google.android.tvlauncher"
       ],
       "suggestedDock": [],
       "tested": {
@@ -22911,12 +22912,12 @@
         "STOCK_LAUNCHER_KEEP_ENABLED"
       ],
       "neverDisable": [
-        "com.google.android.apps.tv.launcherx",
         "com.google.android.tungsten.setupwraith",
         "com.nes.blerc",
         "com.nes.tvglobalkeyhandler",
         "com.google.android.tv.remote.service",
-        "com.android.adservices.api"
+        "com.android.adservices.api",
+        "com.google.android.apps.tv.launcherx"
       ],
       "suggestedDock": [],
       "tested": {
@@ -23109,12 +23110,12 @@
         "STOCK_LAUNCHER_KEEP_ENABLED"
       ],
       "neverDisable": [
-        "com.google.android.apps.tv.launcherx",
         "com.google.android.tungsten.setupwraith",
         "com.tcl.tv",
         "com.tcl.tvinput",
         "com.tcl.channelplus",
-        "com.tcl.exhibit"
+        "com.tcl.exhibit",
+        "com.google.android.apps.tv.launcherx"
       ],
       "suggestedDock": [],
       "tested": {
@@ -23159,7 +23160,6 @@
         "WIRELESS_DEBUG_PAIRING_REQUIRED"
       ],
       "neverDisable": [
-        "com.google.android.apps.tv.launcherx",
         "com.google.android.tungsten.setupwraith",
         "com.mediatek.tv.retaildemo",
         "com.mediatek.tis",
@@ -23168,7 +23168,8 @@
         "com.sdmc.btservice",
         "com.sdmc.remotecontrolservice",
         "com.mediatek.tv.systemupdater",
-        "com.android.adservices.api"
+        "com.android.adservices.api",
+        "com.google.android.apps.tv.launcherx"
       ],
       "suggestedDock": [],
       "tested": {
@@ -23184,6 +23185,455 @@
         },
         "Batch 2: unused on a projector": {
           "category": "other",
+          "ask": true
+        }
+      },
+      "packages": {}
+    },
+    "caixun-apollo-premium-4k": {
+      "match": {
+        "models": [
+          "Apollo Premium4K TV"
+        ],
+        "devices": [
+          "marina"
+        ],
+        "brand": "Caixun",
+        "sdkMin": 30,
+        "sdkMax": 30,
+        "fingerprintPrefix": null
+      },
+      "platform": "GOOGLE_TV",
+      "stockLaunchers": [
+        "com.google.android.apps.tv.launcherx"
+      ],
+      "liveTv": "com.mediatek.wwtv.tvcenter",
+      "setupWraith": null,
+      "quirks": [],
+      "neverDisable": [
+        "com.mediatek.wwtv.tvcenter"
+      ],
+      "suggestedDock": [],
+      "tested": {
+        "by": "Upstream CleanYourTV list (d91ee8b), owner tested there; Mi5G sync 2026-12-17, every group opt-in until a Mi5G field report confirms it",
+        "firmware": null,
+        "daysLivedWith": null,
+        "rebootTested": false
+      },
+      "groups": {
+        "Feedback reporter": {
+          "category": "tracking",
+          "ask": true
+        },
+        "Store demo mode and factory test app": {
+          "category": "demo",
+          "ask": true
+        },
+        "Preloaded Google app": {
+          "category": "preloads",
+          "ask": true
+        }
+      },
+      "packages": {}
+    },
+    "continental-edison-celed43sauhd24b3": {
+      "match": {
+        "models": [
+          "CELED43SAUHD24B3"
+        ],
+        "devices": [
+          "finch"
+        ],
+        "brand": "Continental Edison",
+        "sdkMin": 30,
+        "sdkMax": 30,
+        "fingerprintPrefix": null
+      },
+      "platform": "ANDROID_TV",
+      "stockLaunchers": [
+        "com.google.android.tvlauncher"
+      ],
+      "liveTv": "com.mediatek.wwtv.tvcenter",
+      "setupWraith": null,
+      "quirks": [],
+      "neverDisable": [
+        "com.mediatek.wwtv.tvcenter",
+        "com.vestel.vestelreporter"
+      ],
+      "suggestedDock": [],
+      "tested": {
+        "by": "Upstream CleanYourTV list (d91ee8b), owner tested there; Mi5G sync 2026-12-17, every group opt-in until a Mi5G field report confirms it",
+        "firmware": null,
+        "daysLivedWith": null,
+        "rebootTested": false
+      },
+      "groups": {
+        "Manufacturer telemetry and Google feedback": {
+          "category": "tracking",
+          "ask": true
+        }
+      },
+      "packages": {}
+    },
+    "hisense-hismart-4k-atv4-xinhaoshan": {
+      "match": {
+        "models": [
+          "HiSmart 4K ATV4"
+        ],
+        "devices": [
+          "xinhaoshan"
+        ],
+        "brand": "Hisense",
+        "sdkMin": 28,
+        "sdkMax": 28,
+        "fingerprintPrefix": null
+      },
+      "platform": "ANDROID_TV",
+      "stockLaunchers": [
+        "com.google.android.tvlauncher"
+      ],
+      "liveTv": "com.mediatek.wwtv.tvcenter",
+      "setupWraith": null,
+      "quirks": [],
+      "neverDisable": [
+        "com.mediatek.wwtv.tvcenter"
+      ],
+      "suggestedDock": [],
+      "tested": {
+        "by": "Upstream CleanYourTV list (d91ee8b), owner tested there; Mi5G sync 2026-12-17, every group opt-in until a Mi5G field report confirms it",
+        "firmware": null,
+        "daysLivedWith": null,
+        "rebootTested": false
+      },
+      "groups": {
+        "Group 1: telemetry": {
+          "category": "tracking",
+          "ask": true
+        },
+        "Group 2: recommendation rows, partner auto-install, retail demo": {
+          "category": "ads",
+          "ask": true
+        },
+        "Group 3: background extras and preloads": {
+          "category": "preloads",
+          "ask": true
+        }
+      },
+      "packages": {}
+    },
+    "homatics-dongle-r-4k": {
+      "match": {
+        "models": [],
+        "devices": [
+          "YQB"
+        ],
+        "brand": "Homatics",
+        "sdkMin": 34,
+        "sdkMax": 34,
+        "fingerprintPrefix": null
+      },
+      "platform": "ANDROID_TV",
+      "stockLaunchers": [
+        "com.google.android.tvlauncher"
+      ],
+      "liveTv": null,
+      "setupWraith": null,
+      "quirks": [],
+      "neverDisable": [
+        "com.android.adservices.api"
+      ],
+      "suggestedDock": [],
+      "tested": {
+        "by": "Upstream CleanYourTV list (d91ee8b), owner tested there; Mi5G sync 2026-12-17, every group opt-in until a Mi5G field report confirms it",
+        "firmware": null,
+        "daysLivedWith": null,
+        "rebootTested": false
+      },
+      "groups": {
+        "Telemetry, feedback and ad services": {
+          "category": "tracking",
+          "ask": true
+        },
+        "Setup leftover and unused preloads": {
+          "category": "preloads",
+          "ask": true
+        },
+        "Preloaded apps the owner asked to remove": {
+          "category": "preloads",
+          "ask": true
+        }
+      },
+      "packages": {}
+    },
+    "philips-32e1s5900": {
+      "match": {
+        "models": [
+          "V560V2_CPDP1_0_5900"
+        ],
+        "devices": [
+          "EBONY_V560"
+        ],
+        "brand": "Philips",
+        "sdkMin": 28,
+        "sdkMax": 28,
+        "fingerprintPrefix": null
+      },
+      "platform": "ANDROID_TV",
+      "stockLaunchers": [
+        "com.bestv.ott"
+      ],
+      "liveTv": null,
+      "setupWraith": null,
+      "quirks": [],
+      "neverDisable": [],
+      "suggestedDock": [],
+      "tested": {
+        "by": "Upstream CleanYourTV list (d91ee8b), owner tested there; Mi5G sync 2026-12-17, every group opt-in until a Mi5G field report confirms it",
+        "firmware": null,
+        "daysLivedWith": null,
+        "rebootTested": false
+      },
+      "groups": {
+        "Telemetry, promotion and BestV background services": {
+          "category": "tracking",
+          "ask": true
+        },
+        "The upgraders": {
+          "category": "other",
+          "ask": true
+        },
+        "Stock launcher - apply this line only after the new launcher is installed and is Home": {
+          "category": "home",
+          "ask": true
+        }
+      },
+      "packages": {}
+    },
+    "philips-4k-a1-funai": {
+      "match": {
+        "models": [
+          "Philips 4K A1"
+        ],
+        "devices": [
+          "queenstown"
+        ],
+        "brand": "Philips",
+        "sdkMin": 30,
+        "sdkMax": 30,
+        "fingerprintPrefix": null
+      },
+      "platform": "ANDROID_TV",
+      "stockLaunchers": [
+        "com.google.android.apps.tv.launcherx"
+      ],
+      "liveTv": "com.mediatek.wwtv.tvcenter",
+      "setupWraith": null,
+      "quirks": [
+        "STOCK_LAUNCHER_KEEP_ENABLED"
+      ],
+      "neverDisable": [
+        "com.google.android.tungsten.setupwraith",
+        "com.google.android.apps.tv.launcherx"
+      ],
+      "suggestedDock": [],
+      "tested": {
+        "by": "Upstream CleanYourTV list (d91ee8b), owner tested there; Mi5G sync 2026-12-17, every group opt-in until a Mi5G field report confirms it",
+        "firmware": null,
+        "daysLivedWith": null,
+        "rebootTested": false
+      },
+      "groups": {
+        "Tracking and ads": {
+          "category": "tracking",
+          "ask": true
+        },
+        "Launcher swap (needs the Wi-Fi step above first)": {
+          "category": "other",
+          "ask": true
+        }
+      },
+      "packages": {}
+    },
+    "realme-rmv2001": {
+      "match": {
+        "models": [
+          "RMV2001"
+        ],
+        "devices": [
+          "gangbyeon"
+        ],
+        "brand": "Realme",
+        "sdkMin": 30,
+        "sdkMax": 30,
+        "fingerprintPrefix": null
+      },
+      "platform": "ANDROID_TV",
+      "stockLaunchers": [
+        "com.google.android.tvlauncher"
+      ],
+      "liveTv": "com.mediatek.wwtv.tvcenter",
+      "setupWraith": null,
+      "quirks": [],
+      "neverDisable": [
+        "com.mediatek.wwtv.tvcenter",
+        "com.mediatek.tvinput"
+      ],
+      "suggestedDock": [],
+      "tested": {
+        "by": "Upstream CleanYourTV list (d91ee8b), owner tested there; Mi5G sync 2026-12-17, every group opt-in until a Mi5G field report confirms it",
+        "firmware": null,
+        "daysLivedWith": null,
+        "rebootTested": false
+      },
+      "groups": {
+        "realme Smart TV SLED 4K 55\" (RMV2001), Android TV 11, firmware RTO7.250723.001 (13828022)": {
+          "category": "other",
+          "ask": true
+        },
+        "Google feedback and stock Home recommendations": {
+          "category": "home",
+          "ask": true
+        }
+      },
+      "packages": {}
+    },
+    "sharp-4t-m60q6ca": {
+      "match": {
+        "models": [
+          "LCD_xxSUFOCB7CA"
+        ],
+        "devices": [
+          "CVTM648"
+        ],
+        "brand": "SHARP",
+        "sdkMin": 23,
+        "sdkMax": 23,
+        "fingerprintPrefix": null
+      },
+      "platform": "ANDROID_TV",
+      "stockLaunchers": [
+        "com.sharp.launcher3"
+      ],
+      "liveTv": "com.mstar.tvsetting",
+      "setupWraith": null,
+      "quirks": [],
+      "neverDisable": [
+        "com.mstar.tvsetting",
+        "com.sharp.fxc.shortcut",
+        "com.android.bluetoothmidiservice"
+      ],
+      "suggestedDock": [],
+      "tested": {
+        "by": "Upstream CleanYourTV list (d91ee8b), owner tested there; Mi5G sync 2026-12-17, every group opt-in until a Mi5G field report confirms it",
+        "firmware": null,
+        "daysLivedWith": null,
+        "rebootTested": false
+      },
+      "groups": {
+        "SHARP/FXC ad, telemetry and popup services": {
+          "category": "tracking",
+          "ask": true
+        },
+        "Vendor first-run and screensaver": {
+          "category": "screensaver",
+          "ask": true
+        },
+        "AOSP screensavers and live wallpapers": {
+          "category": "screensaver",
+          "ask": true
+        },
+        "AOSP bits a TV never uses": {
+          "category": "other",
+          "ask": true
+        }
+      },
+      "packages": {}
+    },
+    "snowa-55ssd-r2vm3": {
+      "match": {
+        "models": [],
+        "devices": [
+          "m7332_eu"
+        ],
+        "brand": "Snowa",
+        "sdkMin": 30,
+        "sdkMax": 30,
+        "fingerprintPrefix": null
+      },
+      "platform": "ANDROID_TV",
+      "stockLaunchers": [
+        "ir.huma.android.launcher"
+      ],
+      "liveTv": "com.seraphic.hbbtv.mtk",
+      "setupWraith": null,
+      "quirks": [],
+      "neverDisable": [
+        "com.seraphic.hbbtv.mtk"
+      ],
+      "suggestedDock": [],
+      "tested": {
+        "by": "Upstream CleanYourTV list (d91ee8b), owner tested there; Mi5G sync 2026-12-17, every group opt-in until a Mi5G field report confirms it",
+        "firmware": null,
+        "daysLivedWith": null,
+        "rebootTested": false
+      },
+      "groups": {
+        "Huma ecosystem (stock UI & bloat)": {
+          "category": "other",
+          "ask": true
+        },
+        "Stock launcher (disable only after replacement launcher is installed)": {
+          "category": "home",
+          "ask": true
+        },
+        "Required for Home takeover on r2vm3 (holds priority=1 for HOME)": {
+          "category": "other",
+          "ask": true
+        },
+        "Preinstalled bloat, demo & unused services": {
+          "category": "demo",
+          "ask": true
+        }
+      },
+      "packages": {}
+    },
+    "tcl-40s330": {
+      "match": {
+        "models": [
+          "BeyondTV5"
+        ],
+        "devices": [],
+        "brand": "TCL",
+        "sdkMin": 28,
+        "sdkMax": 28,
+        "fingerprintPrefix": null
+      },
+      "platform": "ANDROID_TV",
+      "stockLaunchers": [
+        "com.google.android.tvlauncher"
+      ],
+      "liveTv": null,
+      "setupWraith": null,
+      "quirks": [],
+      "neverDisable": [],
+      "suggestedDock": [],
+      "tested": {
+        "by": "Upstream CleanYourTV list (d91ee8b), owner tested there; Mi5G sync 2026-12-17, every group opt-in until a Mi5G field report confirms it",
+        "firmware": null,
+        "daysLivedWith": null,
+        "rebootTested": false
+      },
+      "groups": {
+        "TCL analytics and utilities": {
+          "category": "tracking",
+          "ask": true
+        },
+        "Content feeds, push messages and the stock launcher's recommendation rows": {
+          "category": "home",
+          "ask": true
+        },
+        "TCL assistant bridge and Google preloads": {
+          "category": "voice",
           "ask": true
         }
       },

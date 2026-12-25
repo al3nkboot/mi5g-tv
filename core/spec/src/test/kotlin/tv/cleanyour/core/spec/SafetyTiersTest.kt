@@ -17,13 +17,13 @@ class SafetyTiersTest {
 
     @Test fun tableCoversFactsExactly() {
         assertTrue(BundledSafetyTiers.bundled.keys.containsAll(BundledFactsTable.bundled.keys))
-        // 1590 facts rows plus 25 stock-launcher/Live TV names facts.tsv does not describe.
-        assertEquals(1618, tiers.size)
+        // 1621 facts rows plus 28 stock-launcher/Live TV names facts.tsv does not describe.
+        assertEquals(1649, tiers.size)
         val counts = BundledSafetyTiers.bundled.values.groupingBy { it }.eachCount()
         assertEquals(
             mapOf(
-                SafetyTier.RECOMMENDED to 778, SafetyTier.ADVANCED to 412,
-                SafetyTier.EXPERT to 283, SafetyTier.UNSAFE to 145,
+                SafetyTier.RECOMMENDED to 792, SafetyTier.ADVANCED to 415,
+                SafetyTier.EXPERT to 292, SafetyTier.UNSAFE to 150,
             ), counts,
         )
     }
