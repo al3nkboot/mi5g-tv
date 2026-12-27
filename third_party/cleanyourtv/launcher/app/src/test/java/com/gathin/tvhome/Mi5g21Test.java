@@ -56,16 +56,24 @@ public class Mi5g21Test {
  @Test public void clockRedrawAndRtlTopBar() {
   android.widget.TextClock clock=new android.widget.TextClock(RuntimeEnvironment.getApplication());clock.setFormat12Hour("HH:mm");clock.setFormat24Hour("HH:mm");clock.setTimeZone("UTC");MinuteClock.redraw(clock,new Date(0));assertEquals("00:00",clock.getText().toString());
  }
- @Test @org.robolectric.annotation.Config(qualifiers="ar-rSA-ldrtl-w960dp-h540dp-land") public void arabicRightFromSettingsReachesVisibleNeighbor() {
+ // Issue #21: the launcher has no supportsRtl, so the top bar is laid out left to right in every
+ // language (Inputs, Wi-Fi, Reorder, Settings). The remote must follow that layout in Arabic too:
+ // Left from Settings reaches Wi-Fi, Right from Wi-Fi reaches Settings, and Right at the right end
+ // stays put. (Until 2.20-mi5g the Arabic handler reversed Left and Right on this same layout.)
+ @Test @org.robolectric.annotation.Config(qualifiers="ar-rSA-ldrtl-w960dp-h540dp-land") public void arabicArrowsFollowTheTopBarLayout() {
   MainActivity a=org.robolectric.Robolectric.buildActivity(MainActivity.class).setup().visible().get();
   org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
-  android.view.View settings=a.findViewById(R.id.btnSettings);
+  android.view.View settings=a.findViewById(R.id.btnSettings), wifi=a.findViewById(R.id.btnWifi);
   try{Mi5gScreensTest.save(a.getWindow().getDecorView(),"rtl-focus-test");}catch(Exception e){throw new AssertionError(e);}
   // Robolectric starts in touch mode; the physical TV remote is non-touch.
   for(int id:new int[]{R.id.btnSettings,R.id.btnWifi,R.id.btnInputs,R.id.btnReorder})a.findViewById(id).setFocusableInTouchMode(true);
   assertTrue(settings.requestFocus()); assertTrue(settings.isFocused());
   settings.dispatchKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN,android.view.KeyEvent.KEYCODE_DPAD_RIGHT));
-  assertFalse(settings.isFocused());assertTrue(a.findViewById(R.id.btnWifi).isFocused());a.finish();
+  assertTrue("Right at the right end of the bar stays on Settings", settings.isFocused()); assertFalse(wifi.isFocused());
+  settings.dispatchKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN,android.view.KeyEvent.KEYCODE_DPAD_LEFT));
+  assertFalse(settings.isFocused()); assertTrue("Left from Settings reaches Wi-Fi", wifi.isFocused());
+  wifi.dispatchKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN,android.view.KeyEvent.KEYCODE_DPAD_RIGHT));
+  assertFalse(wifi.isFocused()); assertTrue("Right from Wi-Fi reaches Settings", settings.isFocused()); a.finish();
  }
  @Test public void homeUsesSavedGridColumns() throws Exception {
   android.content.Context c=RuntimeEnvironment.getApplication();
