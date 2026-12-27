@@ -96,6 +96,19 @@ object StockHome {
             ?: claimants.firstOrNull { stockPkg(it) }
     }
 
+    // Issue #21 (My Android TV, tokyo — Vestel 17MB171): the TV's own home screen is kept ON, and
+    // it claims HOME at a higher priority than our launcher (com.google.android.tvlauncher at 2, a
+    // normal app is capped at 0). Android resolves HOME by the highest priority among the matching
+    // claimants, and a preference set with set-home-activity does not beat a higher priority: HOME
+    // keeps resolving to the stock one. True only when the stock claimant really is higher; a
+    // launcher not yet a claimant counts as 0.
+    fun outranks(snapshot: Snapshot, stock: Component, launcher: PackageName): Boolean {
+        val stockPriority = snapshot.home.claimants
+            .filter { it.component == stock || it.component.pkg == stock.pkg }.maxOfOrNull { it.priority } ?: return false
+        val ourPriority = snapshot.home.claimants.filter { it.component.pkg == launcher }.maxOfOrNull { it.priority } ?: 0
+        return stockPriority > ourPriority
+    }
+
     // HOME answers to a home screen app the person installed, and the TV's own is not among the
     // claimants: the home screen was changed before (by another app or an earlier change), so the
     // switch has nothing to hand HOME back to and the person's choice stays.

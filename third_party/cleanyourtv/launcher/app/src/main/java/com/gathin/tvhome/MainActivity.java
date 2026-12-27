@@ -451,13 +451,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         greeting = findViewById(R.id.greeting);
         clockBlock = findViewById(R.id.leftBlock);
         View bar=findViewById(R.id.topButtons);
-        boolean rtl="ar".equals(getResources().getConfiguration().getLocales().get(0).getLanguage());
-        bar.setLayoutDirection(rtl?View.LAYOUT_DIRECTION_RTL:View.LAYOUT_DIRECTION_LTR);
+        // Issue #21: the launcher has no supportsRtl, so the bar is laid out left to right in every
+        // language (see the gravity note in activity_main.xml): Right always moves to the next
+        // button in XML order and Left to the one before, Arabic included. Reversing them for
+        // Arabic on top of that layout made Right go left and Left go right.
         int[] ids={R.id.btnInputs,R.id.btnWifi,R.id.btnReorder,R.id.btnSettings};
         for(int n=0;n<ids.length;n++){
             View v=findViewById(ids[n]);
-            v.setNextFocusRightId(ids[Math.max(0,Math.min(ids.length-1,n+(rtl?-1:1)))]);
-            v.setNextFocusLeftId(ids[Math.max(0,Math.min(ids.length-1,n+(rtl?1:-1)))]);
+            v.setNextFocusRightId(ids[Math.min(ids.length-1,n+1)]);
+            v.setNextFocusLeftId(ids[Math.max(0,n-1)]);
         }
         greetingColor = greeting.getCurrentTextColor();
         btnWifi = findViewById(R.id.btnWifi);
@@ -656,7 +658,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
         // Keep focus on the top bar at its ends and at the top: Android's focus finder would otherwise
         // jump to a tile far below when there is nothing in that direction.
-        boolean rtlMenuBar = rtl || getResources().getBoolean(R.bool.rtl_menu_bar);
+        // Issue #21: XML order, left to right, as the bar is laid out (no supportsRtl): Right is +1
+        // in every language, never flipped for Arabic.
         View.OnKeyListener pillKeys = (v, keyCode, event) -> {
             if (event.getAction() != KeyEvent.ACTION_DOWN) return false;
             if (keyCode == KeyEvent.KEYCODE_DPAD_UP) return true;
@@ -668,7 +671,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
                 java.util.List<View> visible=new ArrayList<>();
                 for(View button:new View[]{btnInputs,btnWifi,btnReorder,btnSettings})if(button.getVisibility()==View.VISIBLE)visible.add(button);
-                int step=(keyCode==KeyEvent.KEYCODE_DPAD_RIGHT?1:-1)*(rtlMenuBar?-1:1);
+                int step=keyCode==KeyEvent.KEYCODE_DPAD_RIGHT?1:-1;
                 int next=visible.indexOf(v)+step;
                 if(next>=0&&next<visible.size())visible.get(next).requestFocus();
                 return true;

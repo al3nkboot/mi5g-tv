@@ -49,7 +49,8 @@ class TvCorePlanTest {
 
     @Test fun theHomeSwitchDoesNotDisableAStockLauncherNamedAsLiveTv() {
         val prof = PlannerFixtures.profile().copy(liveTv = PlannerFixtures.stock.pkg)
-        val plan = PlannerFixtures.plan(PlannerFixtures.setup(profile = prof))
+        // Issue #21: the stock home claims HOME at 0 here, so keeping it on does not outrank ours.
+        val plan = PlannerFixtures.plan(PlannerFixtures.setup(profile = prof), PlannerFixtures.withPriorities(PlannerFixtures.snapshot(), PlannerFixtures.stock to 0))
         assertTrue(plan.steps.none { it.op is Op.Disable && it.op.pkg == PlannerFixtures.stock.pkg })
     }
 

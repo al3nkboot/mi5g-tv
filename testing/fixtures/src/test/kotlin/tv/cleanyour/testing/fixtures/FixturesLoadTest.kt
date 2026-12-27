@@ -39,12 +39,12 @@ class FixturesLoadTest {
 
     @Test fun upstreamSubmoduleFixturesLoad() {
         val examples = Fixtures.upstreamExamples()
-        assertEquals(552, examples.size, "every upstream examples/*/debloat.txt at the vendored CleanYourTV v3.7.0 (launcher still the bundled 2.14-mi5g)")
+        assertEquals(562, examples.size, "every upstream examples/*/debloat.txt after the 2026-12-25 sync (10 new devices)")
         assertEquals(19, Fixtures.mi5gExamples().size, "Mi5G own lists in core/spec/mi5g-examples")
         assertTrue(examples.all { it.debloatTxt.isNotBlank() })
         assertTrue(examples.any { it.folder == "xiaomi-mitv-axso0" })
         val themes = Fixtures.upstreamThemes().associateBy { it.name }
-        assertEquals(33, themes.size, "every upstream themes/*/config.json at v3.6.0")
+        assertEquals(35, themes.size, "every upstream themes/*/config.json after the 2026-12-25 sync")
         assertTrue(setOf("aurora", "default", "dussehra", "six-columns", "aerial", "christmas", "scenes").all { it in themes })
         assertNotNull(themes.getValue("aurora").wallpaperJpg)
         assertNotNull(themes.getValue("dussehra").wallpaperJpg)

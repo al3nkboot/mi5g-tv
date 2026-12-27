@@ -495,6 +495,10 @@ class DefaultPlanner(
             // D25: the stock launcher is disabled unless the profile keeps it enabled (quirk or
             // never_disable) or the rule keeps it on for this TV's facts (persistent, an input).
             val keepStockEnabled = (profile != null && Quirk.STOCK_LAUNCHER_KEEP_ENABLED in profile.quirks) || !mayGoOff(stock.pkg)
+            // Issue #21: the TV's own home screen stays on and outranks ours as a HOME claimant, so
+            // set-home-activity cannot make ours the default (HOME keeps resolving to the stock
+            // one, VerifyHome fails and the switch rolls back). Refuse up front instead.
+            if (keepStockEnabled && StockHome.outranks(snapshot, stock, launcher.pkg)) { refuse(REASON_STOCK_HOME_PRIORITY); return }
             val token = idGen.runToken()
 
             // Launcher v2.4.0's precondition: the TV's own home screen is left alone unless the new one
@@ -885,6 +889,8 @@ class DefaultPlanner(
         const val REASON_HOME_SCREEN = "it is the TV's own home screen; only the home screen switch changes it"
         // Issue #2: Fire OS and the China-market TCL firmware take no other home screen.
         const val REASON_TV_REFUSES_HOME = "this TV only allows its own home screen, so the new one is not installed and the switch is not possible"
+        // Issue #21: the stock home screen is kept on and claims HOME at a higher priority than ours.
+        const val REASON_STOCK_HOME_PRIORITY = "this TV's own home screen stays on and has a higher priority for the Home button, so the new home screen cannot be made the default on this TV"
         const val REASON_FIRE_OS_HOME = "it is Fire OS's own home screen, which Fire OS never lets anyone switch off"
         const val REASON_WIZARD_SECTION_ONLY = "the first-run setup wizard is only switched off as part of the home screen switch"
         const val NARRATION_WIZARD = "Switch off the first-run setup wizard so the new home screen can take over"
