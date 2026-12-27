@@ -57,6 +57,8 @@ object ModuleRules {
         // Mi5G 2.0 TV modules (backlog 27-30): separate TV apps bundled through the seed index.
         ":tv:prayer" to 10,
         ":tv:score" to 10,
+        // Mi5G 2.x: user photos/MP4 screensaver, bundled through the seed index like the others.
+        ":tv:photos" to 10,
     )
 
     // Rule 5: these may only be reached through test configurations.
@@ -110,6 +112,7 @@ object ModuleRules {
         ":tv:curtain" to emptySet(),
         ":tv:prayer" to setOf("com.batoulapps.adhan:adhan"),
         ":tv:score" to emptySet(),
+        ":tv:photos" to emptySet(),
     )
 
     // Test configurations: test libraries only (section 7.2 of ARCHITECTURE).

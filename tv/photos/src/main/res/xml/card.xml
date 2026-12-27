@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<card
+    spec="1"
+    label="صور Mi5G"
+    caption="شاشة توقف لصور معرض التلفاز"
+    accent="#7E57C2"
+    icon="@drawable/ic_launcher"
+    banner="@drawable/ic_banner" />

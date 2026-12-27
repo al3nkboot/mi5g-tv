@@ -351,8 +351,10 @@ final class Config {
         if (choices.contains(Customize.KEY_CATEGORIES)) {
             categories = Customize.decodeCategories(choices.getString(Customize.KEY_CATEGORIES, ""));
         }
-        // A festive skin comes only from a theme; config.xml has no festival.
-        Festival festival = json == null ? Festival.NONE : Festival.parse(string(json, "festival", ""),
+        // A festive skin comes only from a theme; config.xml has no festival. "seasonal_skin" is the
+        // winter themes' name for the same key.
+        Festival festival = json == null ? Festival.NONE : Festival.parse(
+                json.has("festival") ? string(json, "festival", "") : string(json, "seasonal_skin", ""),
                 string(json, "festival_until", ""), string(json, "greeting", ""), string(json, "accent_color", ""));
 
         return new Config(dock, fillDock, hidden, liveTv, liveTvAction, packageMap(launchActions), packageMap(appLabels),

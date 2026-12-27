@@ -98,6 +98,7 @@ import tv.cleanyour.core.flows.TvSettingsState
 import tv.cleanyour.core.flows.TvToolsIntent
 import tv.cleanyour.core.flows.TvToolsState
 import tv.cleanyour.core.flows.shouldShowLauncherUpdateBanner
+import tv.cleanyour.core.model.DebugState
 import tv.cleanyour.core.model.TvAnimationScale
 import tv.cleanyour.core.model.TvKeyEvent
 import tv.cleanyour.ui.design.component.AppTile
@@ -548,6 +549,28 @@ fun TvSettingsScreen(state: TvSettingsState, onIntent: (TvSettingsIntent) -> Uni
             { onIntent(TvSettingsIntent.SetLevel(Level.valueOf(it.key))) },
         )
         Body(stringResource(R.string.tvsettings_level_note), Modifier.padding(top = 10.dp, start = 4.dp, end = 4.dp))
+        ListGroup(Modifier.padding(top = 20.dp)) {
+            ListRow(
+                stringResource(R.string.tvsettings_remote_access),
+                subtitle = stringResource(
+                    when (state.debugging) {
+                        DebugState.ON -> R.string.tvsettings_remote_access_on
+                        DebugState.OFF -> R.string.tvsettings_remote_access_off
+                        DebugState.UNKNOWN -> R.string.tvsettings_remote_access_unknown
+                    },
+                ),
+                value = null,
+            )
+        }
+        if (state.debugging == DebugState.ON || state.turningOff) {
+            PrimaryButton(
+                if (state.turningOff) stringResource(R.string.tvsettings_remote_access_turning_off) else stringResource(R.string.tvsettings_remote_access_turn_off),
+                { onIntent(TvSettingsIntent.DebugOff) },
+                Modifier.padding(top = 12.dp),
+                enabled = !state.turningOff,
+            )
+            Body(stringResource(R.string.tvsettings_remote_access_note), Modifier.padding(top = 8.dp, start = 4.dp, end = 4.dp))
+        }
         ListGroup(Modifier.padding(top = 20.dp)) {
             ListRow(stringResource(R.string.tvsettings_address), subtitle = state.lastSeenAtMs?.let { msg(R.string.tvsettings_last_seen, "date" to shortDateTime(it, locale)) },
                 value = state.address)

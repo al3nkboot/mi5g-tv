@@ -19,7 +19,7 @@ class SeedIndexTest {
     @Test fun seedVerifiesAgainstTheCompiledRoot() {
         val verdict = TrustRoots.indexVerifier().verify(index, indexSig, keys, keysSig, null, MinisignIndexVerifier.VERIFY_IGNORING_EXPIRY)
         val ok = verdict as? IndexVerdict.Ok ?: error("seed does not verify: $verdict")
-        assertEquals(12, ok.index.sequence)
+        assertEquals(13, ok.index.sequence)
         // 2.7.2: prayer 2.3.0 / versionCode 8 (Hijri occasions and the evening reminder).
         val prayer = ok.index.modules.first { it.id == "prayer-weather" }.versions.single()
         assertEquals(8L, prayer.versionCode)
@@ -28,7 +28,13 @@ class SeedIndexTest {
         val score = ok.index.modules.first { it.id == "tv-matches" }.versions.single()
         assertEquals(5L, score.versionCode)
         assertEquals(Sha256("8dab7bdd518af18005bf12311b54ab621dc09d213dccb8b7bdf29c8e5b70bee1"), score.artifact.sha256)
-        assertEquals(listOf("adguard-dns", "prayer-weather", "tv-speedtest", "tv-files", "tv-matches", "retro"), ok.index.modules.map { it.id })
+        assertEquals(listOf("adguard-dns", "prayer-weather", "tv-speedtest", "tv-files", "tv-matches", "retro", "tv-photos"), ok.index.modules.map { it.id })
+        // 3.1.0: the user photos screensaver module, signed by the Mi5G release key.
+        val photos = ok.index.modules.first { it.id == "tv-photos" }.versions.single()
+        assertEquals(1L, photos.versionCode)
+        assertEquals("1.0.0", photos.versionName)
+        assertEquals(Sha256("e0bb23999413713aa765cc0f7a32e384941e31a26e4e6d7dcd74196eb7e7de70"), photos.artifact.sha256)
+        assertEquals(PackageName("com.midroid.mi5gtv.photos"), ok.index.modules.first { it.id == "tv-photos" }.pkg)
         val retro = ok.index.modules.first { it.id == "retro" }
         assertEquals("retro", retro.id)
         assertEquals(PackageName("io.github.udhaykumarbala.retro"), retro.pkg)

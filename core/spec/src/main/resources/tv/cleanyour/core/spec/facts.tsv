@@ -1593,3 +1593,32 @@ com.google.android.configupdater	Config Updater	Google configuration updater	sys
 com.haier.gamingbar	Haier Gaming Bar	Haier gaming overlay bar	brand
 com.oranth.tvlauncher	Alice Launcher	Stock home screen of this box	home
 ru.haier.evo	Haier Evo	Haier content and advertising service	ads
+by.game.binumbers	Binu Numbers Game	Preloaded number-puzzle game	games
+com.android.exchange	Exchange Services	Legacy corporate email sync	system
+com.android.noisefield	Noise Field	Old Android live wallpaper	preloads
+com.android.phasebeam	Phase Beam	Old Android live wallpaper	preloads
+com.android.provision	Provision	Holds HOME priority on this Snowa build, disable for a new launcher	system
+com.android.wallpaper	Wallpaper Picker	Wallpaper picker and holospiral wallpaper	preloads
+com.android.wallpaper.holospiral	Holo Spiral Wallpaper	Old Android live wallpaper	preloads
+com.bestv.ott	BestV Home	Stock home screen of this China Philips set	home
+com.bydeluxe.d3.android.program.starz	Starz	Streaming service preinstalled on the Telly bundle	streaming
+com.funshion.publicity	Funshion Publicity	HuanSee promotional content pusher	ads
+com.hisense.tv.speedup	SystemSpeedup	Hisense cleaner service	cleaner
+com.seraphic.hbbtv.mtk	HbbTV MTK	Hybrid broadcast TV middleware	preloads
+com.sharp.app.userguide	SHARP User Guide	On-screen user guide	preloads
+com.sharp.fxc.adservice	FXC Ad Service	Sharp ad delivery	ads
+com.sharp.fxc.fxcscreensaver	FXC Screensaver	Vendor screensaver	preloads
+com.sharp.fxc.fxctopactivity	FXC Top Activity	Top-of-screen popup push	ads
+com.sharp.fxc.recordcollect	FXC Record Collect	Usage reporting	tracking
+com.tpv.collectmac	TPV Collect MAC	TPV MAC/report service with boot receiver and report service	tracking
+com.tpv.xmic.ota	TPV XMic OTA	TPV board OTA updater with install and secure-settings permissions	system
+fusion.android.tv.overlay.demo	Retail Demo Overlay	Retail demo overlay	demo
+ir.huma.android.launcher	Huma Launcher	Stock home screen of this Snowa set	home
+ir.huma.humaplay	Huma Play	Huma media/store player	preloads
+ir.huma.humastore	Huma Store	Huma app store	store
+ir.huma.ssd.r2vm3.setup	Snowa SSD Setup	Snowa R2VM3 setup helper	preloads
+ir.huma.taskmanager	Huma Task Manager	Huma task cleaner	cleaner
+ir.huma.voiceassistant	Huma Voice Assistant	Huma voice assistant	voice
+tv.fun.master	BestV Master	BestV master service	system
+tv.fun.ottsecurity	BestV OTT Security	BestV security module with overlay and boot permissions	system
+tv.fun.tvupgrade	BestV Upgrader	Can reinstall the BestV home	system

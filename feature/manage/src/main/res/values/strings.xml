@@ -151,6 +151,13 @@
     <string name="tvsettings_level_custom">Custom</string>
     <string name="tvsettings_level_note">Back to Simple hides the extra options. Your TV stays as it is.</string>
     <string name="tvsettings_address">Address</string>
+    <string name="tvsettings_remote_access">Remote access (network ADB)</string>
+    <string name="tvsettings_remote_access_on">Port 5555 is open on this TV</string>
+    <string name="tvsettings_remote_access_off">Port 5555 is closed</string>
+    <string name="tvsettings_remote_access_unknown">Unknown: connect to this TV to check</string>
+    <string name="tvsettings_remote_access_turn_off">Close port 5555 now</string>
+    <string name="tvsettings_remote_access_turning_off">Closing port 5555…</string>
+    <string name="tvsettings_remote_access_note">Closes network debugging on the TV. The phone connection to this TV ends with it; you can switch it back on from the TV\'s Developer options.</string>
     <string name="tvsettings_last_seen">Last seen {date}</string>
     <string name="tvsettings_forget">Forget this TV</string>
     <string name="tvsettings_forget_explain">This deletes the record of this TV, its journals and its restore points from this phone. The TV itself is not changed, but you won\'t be able to undo from this phone afterwards.</string>

@@ -38,6 +38,11 @@ public class FestivalTest {
         assertEquals("Happy Dussehra", Festival.parse("dussehra", "", "", "").greetingText());
         assertEquals("Happy Diwali", Festival.parse("DIWALI", "", "", "").greetingText());
         assertEquals("", Festival.parse("onam", "", "", "").greetingText());
+        assertEquals("Merry Christmas", Festival.parse("christmas", "", "", "").greetingText());
+        assertEquals("Happy New Year", Festival.parse("new-year", "", "", "").greetingText());
+        assertTrue(Festival.parse("christmas", "", "", "").isWinter());
+        assertFalse(Festival.parse("new-year", "", "", "").isWinter() == Festival.parse("new-year", "", "", "").isNewYear() == false);
+        assertTrue(Festival.parse("new-year", "", "", "").isNewYear());
         assertEquals("Shubho Bijoya", Festival.parse("dussehra", "", "  Shubho‮ Bijoya ", "").greetingText());
     }
 

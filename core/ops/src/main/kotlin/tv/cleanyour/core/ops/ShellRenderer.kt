@@ -857,6 +857,21 @@ class ShellRenderer(private val watchdogVariant: WatchdogVariant = WatchdogVaria
             listOf(PM, "grant", MI5G_SCORE, "android.permission.POST_NOTIFICATIONS"),
         ).map { ShellLine(ShellTokens.line(it)) }
 
+        // ---- user photos/MP4 screensaver (tv-photos): read-media grants from the phone, like tv-files ----
+        const val MI5G_PHOTOS = "com.midroid.mi5gtv.photos"
+
+        /** Best effort, like [scoreGrantLines]: read the gallery's pictures and clips. */
+        fun photosGrantLines(): List<ShellLine> = listOf(
+            listOf(PM, "grant", MI5G_PHOTOS, "android.permission.READ_MEDIA_IMAGES"),
+            listOf(PM, "grant", MI5G_PHOTOS, "android.permission.READ_MEDIA_VIDEO"),
+            listOf(PM, "grant", MI5G_PHOTOS, "android.permission.READ_EXTERNAL_STORAGE"),
+            // The dream is picked through the TV's screensaver settings; the secure put needs the
+            // WRITE_SECURE_SETTINGS the phone itself holds, so the phone writes the key itself.
+        ).map { ShellLine(ShellTokens.line(it)) } + listOf(
+            ShellLine(ShellTokens.line(listOf(SETTINGS, "put", "secure", "screensaver_components", "$MI5G_PHOTOS/.PhotosDream"))),
+            ShellLine(ShellTokens.line(listOf(SETTINGS, "put", "secure", "screensaver_enabled", "1"))),
+        )
+
         /**
          * Mi5G 2.0.1: lets the launcher put its key services back after a Xiaomi/TCL standby force stop
          * (WRITE_SECURE_SETTINGS, granted over adb only), then opens its arrange-from-phone QR screen.

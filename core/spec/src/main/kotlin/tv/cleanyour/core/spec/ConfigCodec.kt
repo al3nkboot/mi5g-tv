@@ -51,6 +51,9 @@ internal object ConfigCodecImpl {
     val BUNDLED_BANNERS: Set<String> = setOf("banner_tv")
     // Keys with a LauncherConfigDoc field: all of Config.java's keys.
     val MODELLED: Set<String> = KEY_ORDER.toSet()
+    // Config.java's other name for the festival key, read like "festival" and written back as
+    // "festival" (older launchers only know that name), so it is never carried as an unknown key.
+    val ALIASES: Set<String> = setOf("seasonal_skin")
 
     // res/values/config.xml of the launcher at v2.5.0 (the keys of older launchers keep their values).
     // config.xml has no festival, wallpaper rotation, dim or race calendar: those only ever come
@@ -243,7 +246,8 @@ internal object ConfigCodecImpl {
         }
         val rotation = integer("wallpaper_rotation_minutes", 0, 1440)
         val dim = integer("wallpaper_dim", 0, 90)
-        val festival = string("festival")
+        // Config.java: "seasonal_skin" is the winter themes' name for the festival key; "festival" wins.
+        val festival = if ("festival" in o) string("festival") else string("seasonal_skin")
         val festivalUntil = string("festival_until")
         val greeting = string("greeting")
         val accent = string("accent_color")
@@ -274,7 +278,7 @@ internal object ConfigCodecImpl {
 
         val unknown = LinkedHashMap<String, JsonElement>()
         for ((k, v) in o) {
-            if (k in MODELLED) continue
+            if (k in MODELLED || k in ALIASES) continue
             unknown[k] = v.toJsonElement()
             w += "unknown key $k; the launcher ignores it (carried as is)"
         }
