@@ -34,6 +34,8 @@ class HidptHome57Test {
                 }.toTypedArray(),
             ),
         )
+        // Issue #21: the reporter read both claimants at priority 0, so the fixture matches that.
+        val snap0 = PlannerFixtures.withPriorities(snap, cvte to 0, PlannerFixtures.launcher to 0)
         // Everything the profile lists is kept, so the only switch-off the plan could still hold
         // is the home switch's own; the launcher is already installed, so no install steps either.
         val kept = hidpt.groups.flatMap { it.packages }.map { it.name }.toSet()
@@ -42,7 +44,7 @@ class HidptHome57Test {
                 profile = hidpt,
                 choices = PlannerFixtures.choices(kept = kept, installLauncher = false, takeover = true),
             ),
-            snapshot = snap,
+            snapshot = snap0,
         )
         val system = snap.packages.filterValues { it.system }.keys
         val off = p.steps.map { it.op }.filterIsInstance<Op.Disable>().map { it.pkg }

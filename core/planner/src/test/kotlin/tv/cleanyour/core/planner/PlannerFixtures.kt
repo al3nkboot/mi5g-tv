@@ -70,6 +70,13 @@ object PlannerFixtures {
         reason = reason,
     ).withSettings(mapOf(SettingKey.SCREENSAVER_ENABLED to "1", SettingKey.ADB_ENABLED to "1"))
 
+    // Issue #21: snapshot() above reads the resolved home at priority 2 and the others at 1 or 0.
+    // Real TV launchers usually claim HOME at priority 0 (Google TV's home at 2 being the known
+    // exception), so a test about the priority rule names the claims it means.
+    fun withPriorities(snap: Snapshot, vararg p: Pair<Component, Int>): Snapshot =
+        snap.copy(home = snap.home.copy(claimants = p.map { HomeClaimant(it.first, it.second) }))
+            .let { it.copy(contentHash = SnapshotCodec.hash(it)) }
+
     fun installedLauncher(signer: Sha256 = artifact().signer, versionCode: Long = 1, enabled: EnabledState = EnabledState.ENABLED) =
         launcher.pkg to PackageState(enabled, false, versionCode, signer, false, false, "Clean Your TV Home", true)
 

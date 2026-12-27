@@ -37,7 +37,7 @@ class T950sSafeProfile60Test {
                 profile = t950s,
                 choices = PlannerFixtures.choices(kept = kept, installLauncher = false, takeover = true),
             ),
-            snapshot = snap,
+            snapshot = PlannerFixtures.withPriorities(snap, zeasn to 0, PlannerFixtures.launcher to 0),   // Issue #21: both claims at 0, as on the TV
         )
         val systemPkgs = snap.packages.filterValues { it.system }.keys
         val off = p.steps.map { it.op }.filterIsInstance<Op.Disable>().map { it.pkg }
