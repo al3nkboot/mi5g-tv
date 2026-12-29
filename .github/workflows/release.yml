@@ -54,7 +54,7 @@ jobs:
           PY
       - name: Build the release APK and the Play AAB
         env:
-          CYT_RELEASE_KEYSTORE: ${{ runner.temp }}/release.p12
+          CYT_RELEASE_KEYSTORE: ${{ secrets.CYT_RELEASE_KEYSTORE_BASE64 != '' && format('{0}/release.p12', runner.temp) || '' }}
         run: ./gradlew :app:assembleFullRelease :app:bundlePlayRelease :app:checkApkSizeRelease --console=plain
       - name: Name the files the way the site and the release notes do
         run: |
