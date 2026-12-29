@@ -57,6 +57,7 @@ import tv.cleanyour.core.planner.PlanKind
 import tv.cleanyour.core.planner.PlanRequest
 import tv.cleanyour.core.planner.PlanResult
 import tv.cleanyour.core.planner.StockHome
+import tv.cleanyour.core.planner.SwitchOffRule
 import tv.cleanyour.core.probe.LaunchableApps
 import tv.cleanyour.core.probe.SavedWifiOwners
 import tv.cleanyour.core.probe.SavedWifi
@@ -103,7 +104,7 @@ enum class Finishing { SWITCHING, DONE }
 // HOME_CHANGED (0.3.3, issue #8): HOME answers to a home screen app the person installed and the
 // TV's own is not among the claimants, so the person's choice stays.
 enum class HomeBlock { NONE, TV_REFUSES, OLD_ANDROID, UNKNOWN_HOME, WIZARD_WIFI, WIZARD_WIFI_UNKNOWN, CASTING, BOOT_LOOP,
-    WIZARD_STAYS_ON, HOME_CHANGED }
+    WIZARD_STAYS_ON, HOME_CHANGED, STOCK_HOME_PRIORITY }   // STOCK_HOME_PRIORITY: issue #21
 
 // Why a run changed nothing, for Done's body (0.3.3): nothing was planned to switch off (on a TV
 // without an exact list, nothing we were sure about), every planned switch-off stayed on (the TV
@@ -765,7 +766,8 @@ class SetupMachine(
             is ProfileResolution.None -> r.stockLaunchers
             null -> emptyList()
         }
-        val stockUnknown = !ours && StockHome.of(snap, stocks) == null
+        val stock = StockHome.of(snap, stocks)
+        val stockUnknown = !ours && stock == null
         return when {
             f.installRefusal || fireOs || p?.platform == Platform.TCL_CN || TclChina.applies(f, p) -> HomeBlock.TV_REFUSES
             f.sdk < DefaultPlanner.TV_MIN_SDK -> HomeBlock.OLD_ANDROID
@@ -777,6 +779,9 @@ class SetupMachine(
             risk == HomeSwitchRisk.Risk.WIZARD_WIFI -> HomeBlock.WIZARD_WIFI
             risk == HomeSwitchRisk.Risk.WIZARD_WIFI_UNKNOWN -> HomeBlock.WIZARD_WIFI_UNKNOWN
             risk == HomeSwitchRisk.Risk.WIZARD_STAYS_ON -> HomeBlock.WIZARD_STAYS_ON
+            // Issue #21: the stock home stays on and outranks ours, so the planner would refuse the switch.
+            stock != null && StockHome.outranks(snap, stock, bundled.pkg) && ((p != null && Quirk.STOCK_LAUNCHER_KEEP_ENABLED in p.quirks) ||
+                SwitchOffRule.reason(stock.pkg, snap.packages[stock.pkg], p, snap, stocks, inHomeSwitch = true) != null) -> HomeBlock.STOCK_HOME_PRIORITY
             else -> HomeBlock.NONE
         }
     }

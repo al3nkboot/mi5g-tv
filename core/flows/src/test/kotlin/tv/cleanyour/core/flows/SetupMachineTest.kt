@@ -9,7 +9,11 @@ import tv.cleanyour.core.discovery.FoundTv
 import tv.cleanyour.core.discovery.ServiceRef
 import tv.cleanyour.core.engine.JournalRecord
 import tv.cleanyour.core.engine.StartResult
+import tv.cleanyour.core.model.Component
+import tv.cleanyour.core.model.HomeClaimant
+import tv.cleanyour.core.model.HomeResolution
 import tv.cleanyour.core.model.PackageName
+import tv.cleanyour.core.model.Quirk
 import tv.cleanyour.core.model.TvId
 import tv.cleanyour.core.model.WizardDraft
 import tv.cleanyour.core.engine.HomeOutcome
@@ -39,6 +43,7 @@ import tv.cleanyour.core.planner.PlanResult
 import tv.cleanyour.core.planner.WizardWifi
 import tv.cleanyour.core.ops.ShellRenderer
 import tv.cleanyour.core.probe.SavedWifi
+import tv.cleanyour.core.store.SnapshotCodec
 import tv.cleanyour.core.spec.ProfileResolution
 import tv.cleanyour.testing.fixtures.FakeConfigTransport
 import tv.cleanyour.testing.fixtures.FakeIdGen
@@ -599,6 +604,30 @@ class SetupMachineTest {
         toFound(h2, m2)
         assertTrue(h2.planner.requests.filterIsInstance<PlanRequest.Setup>().last().choices.takeover)
         assertEquals(HomeBlock.NONE, m2.extras.value.homeBlock)
+    }
+
+    @Test fun stockHomeKeptOnAtHigherPriorityIsBlockedUpFront() = runTest(timeout = 30.seconds) {
+        val h = Harness()
+        h.sessions.allowPromptFor[HOST] = "AB:CD:7F:2A"
+        val profile = miProfile.copy(quirks = setOf(Quirk.STOCK_LAUNCHER_KEEP_ENABLED))
+        val stock = profile.stockLaunchers.first()
+        val ourLauncherPkg = Samples.launcherArtifact().pkg
+        h.profiles.resolver = { _, _ -> ProfileResolution.Exact(profile) }
+        h.prober.snapshotFor = { r ->
+            Samples.miTvSnapshot(reason = r).let { s ->
+                s.copy(
+                    packages = s.packages + (stock.pkg to PackageState(EnabledState.ENABLED, true, 1, null, false, false, "Android TV Home", false)),
+                    home = HomeResolution(stock, listOf(HomeClaimant(stock, 2), HomeClaimant(Component(ourLauncherPkg, ".MainActivity"), 0))),
+                )
+            }.let { it.copy(contentHash = SnapshotCodec.hash(it)) }
+        }
+        val m = h.setup(backgroundScope)
+        toFound(h, m)
+        assertIs<SetupState.Found>(m.state.value)
+        val setup = h.planner.requests.filterIsInstance<PlanRequest.Setup>().last()
+        assertFalse(setup.choices.takeover)
+        assertFalse(setup.choices.installLauncher)
+        assertEquals(HomeBlock.STOCK_HOME_PRIORITY, m.extras.value.homeBlock)
     }
 
     @Test fun keepDebuggingOnSkipsDebugOffAtFinish() = runTest(timeout = 30.seconds) {

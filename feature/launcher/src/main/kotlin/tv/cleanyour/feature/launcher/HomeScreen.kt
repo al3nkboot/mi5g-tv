@@ -187,6 +187,7 @@ private fun NotOnTvScreen(tvName: String, n: NotOnTv, busy: Busy?, onIntent: (Ho
             HomeBlock.BOOT_LOOP -> stringResource(R.string.home_not_on_tv_boot_loop)
             HomeBlock.WIZARD_STAYS_ON -> stringResource(R.string.home_not_on_tv_wizard_stays_on)
             HomeBlock.HOME_CHANGED -> stringResource(R.string.home_not_on_tv_home_changed)
+            HomeBlock.STOCK_HOME_PRIORITY -> stringResource(R.string.home_not_on_tv_stock_priority)
             HomeBlock.NONE, null -> stringResource(R.string.home_not_on_tv_none)
         }
         Banner(why, BannerTone.INFO, Modifier.padding(top = 16.dp), icon = CytIcons.Info)
