@@ -4,8 +4,10 @@
 
 [![Latest Release](https://img.shields.io/github/v/release/al3nkboot/mi5g-tv?label=Release&color=14998E)](https://github.com/al3nkboot/mi5g-tv/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/al3nkboot/mi5g-tv/total?label=downloads&color=blue)](https://github.com/al3nkboot/mi5g-tv/releases)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/al3nkboot/mi5g-tv/pr.yml?label=CI)](https://github.com/al3nkboot/mi5g-tv/actions/workflows/pr.yml)
 [![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84)](https://github.com/al3nkboot/mi5g-tv/releases/latest)
+[![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white)](#)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![PayPal Support](https://img.shields.io/badge/PayPal-Midroid5G-00457C?logo=paypal&logoColor=white)](https://paypal.me/Midroid5G)
 [![X @midroid5G](https://img.shields.io/badge/X-%40midroid5G-000000?logo=x&logoColor=white)](https://x.com/midroid5G)
 
