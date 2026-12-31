@@ -4,7 +4,10 @@
      DreamService؟ لا — DreamService لا يمنحها، لذا تُقرأ الصور عبر MediaStore الصور المسموح
      بها للقارئ مع READ_EXTERNAL_STORAGE الممنوح من الهاتف عبر ADB (مثل مدير الملفات).
      بلا HOME ولا LEANBACK_LAUNCHER: لا تظهر في شبكة التطبيقات، ولا هي مرشّح للشاشة الرئيسية. -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<!-- Dream-only screensaver: no launcher activity, so LEANBACK_LAUNCHER must not be declared. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="MissingLeanbackLauncher">
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
