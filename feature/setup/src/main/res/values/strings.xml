@@ -92,6 +92,7 @@
     <string name="found_home_old_android">The new home screen needs Android 8 or newer, so this TV keeps its own. We\'ll still switch off the adverts and tracking, which is most of the win.</string>
     <string name="found_home_changed">The home screen on this TV was already changed, by another app or an earlier change, so we leave it as it is. We\'ll still switch off the adverts and tracking.</string>
     <string name="found_home_unknown_stock">We don\'t know this TV\'s own home screen well enough to swap it safely, so it stays. We\'ll still switch off the adverts and tracking.</string>
+    <string name="found_home_stock_priority">This TV\'s own home screen stays on and takes the Home button ahead of ours, so the new home screen cannot be made the default here. We\'ll still switch off the adverts and tracking, which is most of the win.</string>
     <string name="found_force_home_title">Install the new home screen anyway</string>
     <string name="found_force_home_sub">Installs and activates the new home screen while keeping the current launcher enabled as a safe fallback.</string>
     <!-- RF-SAFETY-250: home screen switches skipped up front for safety, shown in place of the home screen row -->

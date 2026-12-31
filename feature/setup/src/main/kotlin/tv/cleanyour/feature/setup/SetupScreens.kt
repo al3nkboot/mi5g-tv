@@ -250,6 +250,7 @@ fun FoundScreen(
                 HomeBlock.OLD_ANDROID -> stringResource(R.string.found_home_old_android)
                 HomeBlock.UNKNOWN_HOME -> stringResource(R.string.found_home_unknown_stock)
                 HomeBlock.HOME_CHANGED -> stringResource(R.string.found_home_changed)
+                HomeBlock.STOCK_HOME_PRIORITY -> stringResource(R.string.found_home_stock_priority)
                 // A TV no exact profile knows keeps its wizard on whoever saved the Wi-Fi, so the
                 // "forget and re-add the network" advice would not help there.
                 HomeBlock.WIZARD_WIFI -> stringResource(if (extras.unknownModel) R.string.found_home_wizard_wifi_unlisted else R.string.found_home_wizard_wifi)
