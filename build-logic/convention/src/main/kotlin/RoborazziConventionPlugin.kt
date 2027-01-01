@@ -45,6 +45,33 @@ class AndroidRoborazziConventionPlugin : Plugin<Project> {
                 exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
                 showStandardStreams = false
             }
+            // The review-shot tests capture for a person to look at, into build/ or an absolute
+            // directory (release notes, M1/M5 rounds): there is no committed golden to compare
+            // them to, so Roborazzi fails them under verifyRoborazzi* with "The original file
+            // ... was not found". They stay in record and plain test runs; verify skips them.
+            if (gradle.startParameter.taskNames.any { it.substringAfterLast(':').startsWith("verifyRoborazzi") }) {
+                filter {
+                    reviewShotTestClasses.forEach(::excludeTestsMatching)
+                }
+            }
         }
+    }
+
+    private companion object {
+        // Test classes that only take review shots (never goldens), by simple name, in every
+        // module that applies this plugin.
+        val reviewShotTestClasses = listOf(
+            "*ArabicReleaseScreenshotsTest",
+            "*ArabicModulesReleaseScreenshotsTest",
+            "*M1ScreensTest",
+            "*M4SmartTvShotsTest",
+            "*M5PrayerScreensTest",
+            "*RemoteScreenshotTest",
+            "*Setup23ScreenshotTest",
+            "*SkipCleanLandingScreenshotTest",
+            "*SkipCleanScreenshotTest",
+            "*UpdateItem202ScreenshotTest",
+            "*UpdateItemScreenshotTest",
+        )
     }
 }

@@ -31,9 +31,10 @@ it the build stops and tells you to run `git submodule update --init`.
 | `./gradlew :app:assembleFullRelease :app:bundlePlayRelease :app:checkApkSizeRelease` | the release APK (full) and AAB (play) through R8, and the size gate on both flavours (64 MiB, set in gradle.properties: the APK bundles theme wallpapers and the signed TV packs) |
 | `python3 -m unittest discover -s scripts/tests -p 'test_*.py'` | the tests of the release and redaction scripts |
 
-CI (`.github/workflows/pr.yml`) runs `check`, the script tests and `:app:assembleDebug` on every push
-and pull request; please run at least `check` before opening one. `verifyRoborazziDebug` stays a local
-check: its goldens were recorded with one machine's fonts.
+CI (`.github/workflows/pr.yml`) runs `check`, `:feature:manage:verifyRoborazziDebug`, the script
+tests and `:app:assembleDebug` on every push and pull request; please run at least `check` before
+opening one. The other modules' `verifyRoborazziDebug` stays a local check: their goldens were recorded
+with one machine's fonts.
 
 `.github/workflows/release.yml` runs on a `v*` tag: it checks that the tag matches `versionName`,
 builds the full release APK and the Play AAB, and keeps them with their `SHA256SUMS` as artifacts of
@@ -81,6 +82,9 @@ them for a contribution.
 - Screenshot tests are Roborazzi on Robolectric (native graphics) in each `feature/*` module and
   `:ui:design`, in four renderings: dark, light, 200 % font and right to left, with the
   accessibility checks on. Goldens live in `src/test/screenshots/`.
+- Review-shot tests (the `ArabicReleaseScreenshotsTest`, `M1ScreensTest` and similar classes) capture
+  into `build/` or an absolute directory for a person to look at; they have no committed golden, so
+  `verifyRoborazzi*` skips them (the list is in `RoborazziConventionPlugin`).
 - Changed a screen on purpose? Record the goldens with `./gradlew recordRoborazziDebug`, look at
   every changed PNG, and commit them with the change. Record on Linux x86_64 (as CI does): other
   platforms can render text a pixel differently.

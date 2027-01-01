@@ -30,9 +30,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Module rules, unit tests, lint and the pin checks
         run: ./gradlew check --console=plain
-      # The screenshot goldens carry the fonts of the machine that recorded them, so they are not a
-      # gate here: `./gradlew verifyRoborazziDebug` is the local check CONTRIBUTING.md asks for before
-      # a pull request that changes a screen, and the compare images land in build/outputs/roborazzi.
+      # The manage module's goldens are verified here (the other modules' goldens are not re-recorded
+      # yet); review-shot tests, which have no committed golden, are skipped by verifyRoborazzi*.
+      # Compare images of a failure land in build/outputs/roborazzi.
+      - name: The manage screenshot goldens
+        run: ./gradlew :feature:manage:verifyRoborazziDebug --console=plain
       - name: The release and redaction scripts
         run: python3 -m unittest discover -s scripts/tests -p 'test_*.py'
 
