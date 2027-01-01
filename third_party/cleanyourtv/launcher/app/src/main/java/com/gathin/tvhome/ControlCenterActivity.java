@@ -12,6 +12,8 @@ import android.content.pm.ApplicationInfo;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.provider.Settings;
 import android.view.Gravity;
@@ -221,10 +223,17 @@ public final class ControlCenterActivity extends Activity {
             if (ai.packageName.equals(getPackageName())) continue;
             am.killBackgroundProcesses(ai.packageName);
         }
-        ActivityManager.MemoryInfo after = new ActivityManager.MemoryInfo();
-        am.getMemoryInfo(after);
-        long freed = Math.max(0, (after.availMem - before.availMem) / (1024 * 1024));
-        Toast.makeText(this, getString(R.string.mi5g_cc_ram_done, (int) freed), Toast.LENGTH_SHORT).show();
+        long cache = Cleaner.clearCache(getCacheDir());
+        // Give killed processes a moment to exit before reading memory again.
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            if (isFinishing() || isDestroyed()) return;
+            ActivityManager.MemoryInfo after = new ActivityManager.MemoryInfo();
+            am.getMemoryInfo(after);
+            long ramMb = Math.max(0, (after.availMem - before.availMem) / (1024 * 1024));
+            long total = ramMb + Cleaner.mb(cache);
+            Toast.makeText(this, total >= 1 ? getString(R.string.mi5g_cc_ram_done, total)
+                    : getString(R.string.mi5g_cc_ram_none), Toast.LENGTH_SHORT).show();
+        }, 700);
     }
 
     private void start(Intent i) {

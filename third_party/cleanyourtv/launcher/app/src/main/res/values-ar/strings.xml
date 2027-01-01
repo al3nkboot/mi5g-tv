@@ -116,6 +116,7 @@
     <string name="mi5g_cc_sound">مخرج الصوت</string>
     <string name="mi5g_cc_ram">تنظيف الذاكرة</string>
     <string name="mi5g_cc_ram_done">تم تحرير %d ميغابايت</string>
+    <string name="mi5g_cc_ram_none">لا شيء لتحريره الآن</string>
     <string name="mi5g_cc_needs_service">فعّل خدمة الريموت من تطبيق Mi5G على الهاتف</string>
     <string name="mi5g_settings">ميزات Mi5G</string>
     <string name="mi5g_mapper">تخصيص أزرار الريموت</string>

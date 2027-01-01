@@ -136,6 +136,7 @@
     <string name="mi5g_cc_sound">Sound output</string>
     <string name="mi5g_cc_ram">Free memory</string>
     <string name="mi5g_cc_ram_done">Freed %d MB</string>
+    <string name="mi5g_cc_ram_none">Nothing to free right now</string>
     <string name="mi5g_cc_needs_service">Turn on the Mi5G remote service from the phone app</string>
     <string name="mi5g_settings">Mi5G features</string>
     <string name="mi5g_mapper">Button mapper</string>
