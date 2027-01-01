@@ -26,6 +26,7 @@ import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.media.tv.TvContract;
 import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager;
@@ -165,6 +166,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private TextView shamsiDate;
     private LinearLayout statsPills;
     private TextView pillCpu, pillRam, pillDisk, pillWifi, pillBt;
+    /** The base layer of each stats pill's background, darkened by applyPillLegibility(). */
+    private final GradientDrawable[] pillBases = new GradientDrawable[5];
     /** Whether a Wi-Fi transport is present (and not Ethernet), read by updateWifiLabel. */
     private volatile boolean wifiNow;
     private List<RaceWeekend.Race> raceCalendar;
@@ -335,6 +338,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             updateWifiLabel();
             sky.update();
             wallpaperPlayer.update();
+            applyPillLegibility();
             handler.postDelayed(this, MINUTE_MS);
         }
     };
@@ -477,6 +481,17 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         pillWifi = findViewById(R.id.pillWifi);
         pillBt = findViewById(R.id.pillBt);
         capStatsPillSize();
+        TextView[] pills = {pillCpu, pillRam, pillDisk, pillWifi, pillBt};
+        for (int i = 0; i < pills.length; i++) {
+            if (pills[i] == null) continue;
+            Drawable bg = pills[i].getBackground();
+            if (bg == null) continue;
+            bg = bg.mutate();
+            if (bg instanceof LayerDrawable) {
+                Drawable base = ((LayerDrawable) bg).findDrawableByLayerId(R.id.pillBase);
+                if (base instanceof GradientDrawable) pillBases[i] = (GradientDrawable) base.mutate();
+            }
+        }
         raceCalendar = cfg.raceCalendar;
         racePanel = findViewById(R.id.racePanel);
         raceKicker = findViewById(R.id.raceKicker);
@@ -896,6 +911,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // An updated app may bring new artwork; the backdrop is cheap to make again.
         heroArtCache.clear();
         heroArtKey = null;
+        applyPillLegibility();
         cards = moduleCards ? CardFeature.run(() -> Cards.discover(this, hiddenApps, Cards.load(Cards.storeFile(this))), none) : none;
         adapter.reload(cards.isEmpty() ? none : CardFeature.run(() -> Cards.shown(cards), none));
         lastFocusedKey = returnKey;
@@ -959,6 +975,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
         heroArtCache.clear();
         heroArtKey = null;
+        applyPillLegibility();
         rebuildOnResume = true;
     }
 
@@ -1693,11 +1710,13 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         final Bitmap next = art;
         if (!animations || reducedMotion || heroArt.getAlpha() == 0f) {
             heroArt.setImageBitmap(next);
+            applyPillLegibility();
             fadeHeroArt(600);
             return;
         }
         heroArt.animate().alpha(0f).setDuration(140).withEndAction(() -> {
             heroArt.setImageBitmap(next);
+            applyPillLegibility();
             heroArt.animate().alpha(HERO_ART_ALPHA).setDuration(420).start();
         }).start();
     }
@@ -1828,6 +1847,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         hero.setAlpha(0f);
         heroArt.animate().cancel();
         heroArt.setAlpha(0f);
+        heroArtKey = null;
+        applyPillLegibility();
         heroShown = false;
         if (!animations || reducedMotion) {
             setAmbient(color);
@@ -1851,6 +1872,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         hero.animate().cancel();
         ambient.animate().cancel();
         heroArt.animate().cancel();
+        heroArtKey = null;
+        applyPillLegibility();
         heroShown = false;
         if (animations) {
             hero.animate().alpha(0f).setDuration(reducedMotion ? 100 : 160).start();
@@ -1882,6 +1905,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (statsThread != null) return;
         if (statsPills == null) return;
         statsPills.setVisibility(View.VISIBLE);
+        applyPillLegibility();
         cpuTotalPrev = -1;
         idlePrev = -1;
         procStatDead = false;
@@ -1972,6 +1996,49 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         setPillText(pillDisk, d.disk);
         setPillText(pillWifi, getString(wifiNow ? R.string.stats_wifi_on : R.string.stats_wifi_off));
         setPillText(pillBt, d.bt);
+    }
+
+    /** Picks the darkest backdrop behind the stats row and darkens the pill base just enough for AA text. */
+    private void applyPillLegibility() {
+        int alpha = Legibility.underlayAlpha(pillBackdrop(), 0x2EFFFFFF, 0xE6FFFFFF);
+        for (GradientDrawable base : pillBases) {
+            if (base != null) base.setColor(alpha << 24);
+        }
+    }
+
+    /** Brightest candidate backdrop under the stats row, or opaque black when none is active. */
+    private int pillBackdrop() {
+        int best = 0;
+        double bestLum = -1;
+        if (cinematic && heroArtKey != null) {
+            Bitmap art = heroArtCache.get(heroArtKey);
+            if (art != null) {
+                int color = HeroArt.backdropColor(art);
+                best = color | 0xFF000000;
+                bestLum = Legibility.luminance(color);
+            }
+        }
+        if (sky != null) {
+            int color = sky.backdropColor();
+            if (color != 0) {
+                double lum = Legibility.luminance(color);
+                if (lum > bestLum) {
+                    best = color;
+                    bestLum = lum;
+                }
+            }
+        }
+        if (wallpaperPlayer != null) {
+            int color = wallpaperPlayer.backdropColor();
+            if (color != 0) {
+                double lum = Legibility.luminance(color);
+                if (lum > bestLum) {
+                    best = color;
+                    bestLum = lum;
+                }
+            }
+        }
+        return bestLum < 0 ? 0xFF000000 : best | 0xFF000000;
     }
 
     /**

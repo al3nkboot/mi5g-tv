@@ -35,6 +35,10 @@ final class WallpaperPlayer {
     /** Mi5G v3 filters: brightness -50..50, blur radius (Lite-capped), applied once per decode. */
     private final int brightness;
     private final int blur;
+    /** Alpha of the wallpaper_dim shade over the image, 0 when the theme does not dim. */
+    private final int shadeAlpha;
+    /** Average colour of the displayed image's top-left region after brightness and dim. */
+    private volatile int backdropColor;
     private boolean active;
     private boolean closed;
     private boolean loading;
@@ -46,6 +50,7 @@ final class WallpaperPlayer {
         interval = config.wallpaperRotationMinutes * 60_000L;
         preferences = context.getSharedPreferences("wallpaper_rotation", Context.MODE_PRIVATE);
         brightness = config.wallpaperBrightness;
+        shadeAlpha = config.wallpaperDim > 0 ? config.wallpaperDim * 255 / 100 : 0;
         blur = Customize.effectiveBlur(config.wallpaperBlur, EffectsMode.lite(context));
         DisplayMetrics metrics = context.getResources().getDisplayMetrics();
         width = metrics.widthPixels;
@@ -100,6 +105,7 @@ final class WallpaperPlayer {
             Bitmap bitmap = decode(first);
             if (bitmap != null) {
                 image.setImageBitmap(bitmap);
+                backdropColor = topLeftColor(bitmap);
                 displayed = first.getName();
                 if (!displayed.equals(previous)) {
                     preferences.edit().putString("image", displayed)
@@ -156,6 +162,7 @@ final class WallpaperPlayer {
                     return;
                 }
                 image.setImageBitmap(bitmap);
+                backdropColor = topLeftColor(bitmap);
                 displayed = next.getName();
                 if (!displayed.equals(previous) || changed == 0) {
                     preferences.edit().putString("image", displayed)
@@ -163,6 +170,41 @@ final class WallpaperPlayer {
                 }
             });
         });
+    }
+
+    /** Average colour of the displayed wallpaper's top-left 40% x 35%, black when no image is shown. */
+    int backdropColor() {
+        return backdropColor;
+    }
+
+    private int topLeftColor(Bitmap bitmap) {
+        if (bitmap == null) return 0;
+        int w = bitmap.getWidth(), h = bitmap.getHeight();
+        if (w <= 0 || h <= 0) return 0;
+        int maxX = Math.max(1, (int) (w * 0.40f));
+        int maxY = Math.max(1, (int) (h * 0.35f));
+        long r = 0, g = 0, b = 0;
+        int n = 0;
+        for (int y = 0; y < maxY; y += 16) {
+            for (int x = 0; x < maxX; x += 16) {
+                int p = bitmap.getPixel(x, y);
+                r += (p >> 16) & 0xFF;
+                g += (p >> 8) & 0xFF;
+                b += p & 0xFF;
+                n++;
+            }
+        }
+        if (n == 0) return 0;
+        float scale = Customize.brightnessScale(brightness);
+        float dim = (255 - shadeAlpha) / 255f;
+        int rr = channel((r / (float) n) * scale * dim);
+        int gg = channel((g / (float) n) * scale * dim);
+        int bb = channel((b / (float) n) * scale * dim);
+        return 0xFF000000 | (rr << 16) | (gg << 8) | bb;
+    }
+
+    private static int channel(float value) {
+        return Math.max(0, Math.min(255, Math.round(value)));
     }
 
     private Bitmap decode(File file) {

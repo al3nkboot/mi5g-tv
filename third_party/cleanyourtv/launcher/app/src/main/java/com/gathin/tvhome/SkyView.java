@@ -39,6 +39,8 @@ public class SkyView extends View {
 
     /** Opacity of the whole backdrop, 0 to 255, from sky_intensity. */
     private int intensity;
+    /** Top colour of the last rendered palette, used to pick a legible underlay. */
+    private int topColor;
     private int lastMinute = -1;
     private Bitmap texture;
     private BitmapDrawable drawable;
@@ -53,6 +55,11 @@ public class SkyView extends View {
         setAlpha(intensity / 100f);
         setVisibility(intensity == 0 ? GONE : VISIBLE);
         if (intensity > 0) render(true);
+    }
+
+    /** Top colour of the sky currently shown, or 0 when the sky is off. */
+    public int backdropColor() {
+        return intensity > 0 ? topColor : 0;
     }
 
     /** Picks up a new time of day; cheap and safe to call every minute. */
@@ -74,6 +81,7 @@ public class SkyView extends View {
         lastMinute = minute;
 
         Sky.Palette sky = Sky.at(minute);
+        topColor = sky.top;
         if (texture == null) texture = Bitmap.createBitmap(TEX_W, TEX_H, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(texture);
         canvas.drawColor(0, android.graphics.PorterDuff.Mode.CLEAR);
