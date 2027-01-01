@@ -476,6 +476,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         pillDisk = findViewById(R.id.pillDisk);
         pillWifi = findViewById(R.id.pillWifi);
         pillBt = findViewById(R.id.pillBt);
+        capStatsPillSize();
         raceCalendar = cfg.raceCalendar;
         racePanel = findViewById(R.id.racePanel);
         raceKicker = findViewById(R.id.raceKicker);
@@ -1971,6 +1972,17 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         setPillText(pillDisk, d.disk);
         setPillText(pillWifi, getString(wifiNow ? R.string.stats_wifi_on : R.string.stats_wifi_off));
         setPillText(pillBt, d.bt);
+    }
+
+    /**
+     * The stats pills keep 13dp at any system font scale: at 200% the five sp-sized pills are wider
+     * than the row, the last two vanish and "Disk 5.0/8.0 GB" wraps onto a second line.
+     */
+    private void capStatsPillSize() {
+        float px = 13 * getResources().getDisplayMetrics().density;
+        for (TextView p : new TextView[]{pillCpu, pillRam, pillDisk, pillWifi, pillBt}) {
+            if (p != null) p.setTextSize(TypedValue.COMPLEX_UNIT_PX, px);
+        }
     }
 
     private static void setPillText(TextView pill, String text) {
