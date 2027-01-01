@@ -28,6 +28,23 @@ jobs:
           distribution: temurin
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v4
+      # Robolectric downloads its android-all jars from Maven Central on first use; that fetch has
+      # failed the check on runners (PhotosDreamTest, SDK 34). Fetch them here with curl retries
+      # into ~/.m2, where Robolectric looks before the network, and keep them for the next run.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-4.17-android-all-v1
+      - name: Pre-fetch the Robolectric android-all jars
+        run: |
+          set -euo pipefail
+          base=https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented
+          for v in 9-robolectric-4913185-2-i7 14-robolectric-10818077-i7 15-robolectric-13954326-i7; do
+            d="$HOME/.m2/repository/org/robolectric/android-all-instrumented/$v"
+            f="$d/android-all-instrumented-$v.jar"
+            mkdir -p "$d"
+            [ -s "$f" ] || curl -fL --retry 6 --retry-all-errors --retry-delay 5 -C - -o "$f" "$base/$v/android-all-instrumented-$v.jar"
+          done
       - name: Module rules, unit tests, lint and the pin checks
         run: ./gradlew check --console=plain
       # The manage module's goldens are verified here (the other modules' goldens are not re-recorded
