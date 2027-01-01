@@ -277,23 +277,105 @@
 
             <!-- Shown only when show_stats is on. Outside leftBlock, so the top buttons stay level with the clock
                  row; gone, it takes no space. -->
-            <TextView
-                android:id="@+id/stats"
+            <LinearLayout
+                android:id="@+id/statsPills"
                 android:layout_width="0dp"
+                android:layout_height="wrap_content"
                 android:layout_below="@id/leftBlock"
                 android:layout_alignStart="@id/leftBlock"
                 android:layout_alignEnd="@id/leftBlock"
-                android:gravity="left"
-                android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:singleLine="true"
-                android:ellipsize="end"
-                android:textColor="#D9FFFFFF"
-                android:textSize="14sp"
-                android:fontFamily="@font/outfit_medium"
-                android:letterSpacing="0.04"
+                android:orientation="horizontal"
+                android:layoutDirection="locale"
+                android:gravity="start"
                 android:focusable="false"
-                android:visibility="gone" />
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/pillCpu"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/stats_pill_bg"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:paddingTop="3dp"
+                    android:paddingBottom="3dp"
+                    android:textSize="13sp"
+                    android:fontFamily="@font/outfit_medium"
+                    android:textColor="#E6FFFFFF"
+                    android:focusable="false"
+                    android:clickable="false"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/pillRam"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/stats_pill_bg"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:paddingTop="3dp"
+                    android:paddingBottom="3dp"
+                    android:textSize="13sp"
+                    android:fontFamily="@font/outfit_medium"
+                    android:textColor="#E6FFFFFF"
+                    android:focusable="false"
+                    android:clickable="false"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/pillDisk"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/stats_pill_bg"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:paddingTop="3dp"
+                    android:paddingBottom="3dp"
+                    android:textSize="13sp"
+                    android:fontFamily="@font/outfit_medium"
+                    android:textColor="#E6FFFFFF"
+                    android:focusable="false"
+                    android:clickable="false"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/pillWifi"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/stats_pill_bg"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:paddingTop="3dp"
+                    android:paddingBottom="3dp"
+                    android:textSize="13sp"
+                    android:fontFamily="@font/outfit_medium"
+                    android:textColor="#E6FFFFFF"
+                    android:focusable="false"
+                    android:clickable="false"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/pillBt"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/stats_pill_bg"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:paddingTop="3dp"
+                    android:paddingBottom="3dp"
+                    android:textSize="13sp"
+                    android:fontFamily="@font/outfit_medium"
+                    android:textColor="#E6FFFFFF"
+                    android:focusable="false"
+                    android:clickable="false"
+                    android:visibility="gone" />
+            </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/topButtons"

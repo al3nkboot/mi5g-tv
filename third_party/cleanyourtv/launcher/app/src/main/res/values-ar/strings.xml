@@ -22,6 +22,12 @@
     <string name="stats_cpu">CPU %1$d%%</string>
     <string name="stats_memory">الذاكرة %1$d م.ب متاحة</string>
     <string name="stats_storage">التخزين %1$s متاح</string>
+    <string name="stats_ram">الذاكرة %1$s</string>
+    <string name="stats_disk">التخزين %1$s</string>
+    <string name="stats_wifi_on">واي فاي متصل</string>
+    <string name="stats_wifi_off">واي فاي غير متصل</string>
+    <string name="stats_bt_on">البلوتوث مفعّل</string>
+    <string name="stats_bt_off">البلوتوث متوقف</string>
     <string name="dream_name">الساعة</string>
     <string name="vpn">VPN</string>
     <string name="vpn_off">VPN متوقف</string>

@@ -24,6 +24,12 @@
     <string name="stats_cpu">CPU %1$d%%</string>
     <string name="stats_memory">Memory %1$d MB free</string>
     <string name="stats_storage">Storage %1$s free</string>
+    <string name="stats_ram">RAM %1$s</string>
+    <string name="stats_disk">Disk %1$s</string>
+    <string name="stats_wifi_on">Wi-Fi on</string>
+    <string name="stats_wifi_off">Wi-Fi off</string>
+    <string name="stats_bt_on">Bluetooth on</string>
+    <string name="stats_bt_off">Bluetooth off</string>
     <string name="dream_name">Clock</string>
     <string name="vpn">VPN</string>
     <string name="vpn_off">VPN off</string>
