@@ -3,6 +3,8 @@ package com.gathin.tvhome;
 import android.animation.ArgbEvaluator;
 import android.animation.ValueAnimator;
 import android.app.Activity;
+import android.app.ActivityManager;
+import android.bluetooth.BluetoothAdapter;
 import android.app.Dialog;
 import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
@@ -40,6 +42,7 @@ import android.os.Environment;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.Looper;
+import android.os.StatFs;
 import android.os.SystemClock;
 import android.os.UserManager;
 import android.provider.Settings;
@@ -160,7 +163,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private View btnInputs;
     private TextView btnWifi;
     private TextView shamsiDate;
-    private TextView stats;
+    private LinearLayout statsPills;
+    private TextView pillCpu, pillRam, pillDisk, pillWifi, pillBt;
+    /** Whether a Wi-Fi transport is present (and not Ethernet), read by updateWifiLabel. */
+    private volatile boolean wifiNow;
     private List<RaceWeekend.Race> raceCalendar;
     private View racePanel;
     private TextView raceKicker, raceHeadline, raceSessions;
@@ -464,7 +470,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         greetingColor = greeting.getCurrentTextColor();
         btnWifi = findViewById(R.id.btnWifi);
         shamsiDate = findViewById(R.id.shamsiDate);
-        stats = findViewById(R.id.stats);
+        statsPills = findViewById(R.id.statsPills);
+        pillCpu = findViewById(R.id.pillCpu);
+        pillRam = findViewById(R.id.pillRam);
+        pillDisk = findViewById(R.id.pillDisk);
+        pillWifi = findViewById(R.id.pillWifi);
+        pillBt = findViewById(R.id.pillBt);
         raceCalendar = cfg.raceCalendar;
         racePanel = findViewById(R.id.racePanel);
         raceKicker = findViewById(R.id.raceKicker);
@@ -488,7 +499,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             raceCalendar = Collections.emptyList();
             racePanel.setVisibility(View.GONE);
             showStats = false;
-            if (stats != null) stats.setVisibility(View.GONE);
+            if (statsPills != null) statsPills.setVisibility(View.GONE);
             moduleCards = false;
             greeting.setVisibility(View.GONE);
             sky.setVisibility(View.GONE);
@@ -497,7 +508,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // 2.4 M4 (backlog 26): Home widgets hidden in Mi5G settings, and the info lines under the date.
         if (!HomeWidgets.shown(this, HomeWidgets.STATS)) {
             showStats = false;
-            if (stats != null) stats.setVisibility(View.GONE);
+            if (statsPills != null) statsPills.setVisibility(View.GONE);
         }
         if (!HomeWidgets.shown(this, HomeWidgets.RACE)) {
             raceCalendar = Collections.emptyList();
@@ -1868,7 +1879,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     private void startStats() {
         if (statsThread != null) return;
-        stats.setVisibility(View.VISIBLE);
+        if (statsPills == null) return;
+        statsPills.setVisibility(View.VISIBLE);
         cpuTotalPrev = -1;
         idlePrev = -1;
         procStatDead = false;
@@ -1882,9 +1894,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             @Override
             public void run() {
                 if (statsBg != bg) return;
-                String line = readStatsLine();
+                StatsData data = readStatsPills();
                 handler.post(() -> {
-                    if (showStats && stats != null && statsBg == bg) stats.setText(line);
+                    if (showStats && statsPills != null && statsBg == bg) applyStatsPills(data);
                 });
                 if (statsBg == bg) bg.postDelayed(this, STATS_MS);
             }
@@ -1897,35 +1909,79 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         statsThread.quit();
         statsThread = null;
         statsBg = null;
-        stats.setVisibility(View.GONE);
+        if (statsPills != null) statsPills.setVisibility(View.GONE);
     }
 
-    /** One quiet line, e.g. "CPU 8%  ·  Memory 430 MB free  ·  Storage 3.1 GB free". Runs off the main thread. */
-    private static void appendStat(StringBuilder line, String part) {
-        if (line.length() > 0) line.append("  ·  ");
-        line.append(part);
+    private static final class StatsData {
+        String cpu, ram, disk, bt;
     }
 
-    private String readStatsLine() {
-        int cpu = cpuPercent();
-        if (cpu < 0) {
-            try {
-                Thread.sleep(200);             // second sample, so the first line already has a CPU figure
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                return "";
+    /** Background snapshot: system reads only; all view updates happen on the main thread. */
+    private StatsData readStatsPills() {
+        StatsData d = new StatsData();
+        try {
+            int cpu = cpuPercent();
+            if (cpu < 0) {
+                try {
+                    Thread.sleep(200);             // second sample, so the first pills already have a CPU figure
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                if (!Thread.currentThread().isInterrupted()) cpu = cpuPercent();
             }
-            cpu = cpuPercent();
+            if (cpu >= 0) d.cpu = getString(R.string.stats_cpu, cpu);
+        } catch (Exception ignored) {
         }
-        // Android 8 and later hide /proc/stat from apps on many TVs: then the line leaves CPU out rather than
-        // showing a dash that never fills in.
-        StringBuilder line = new StringBuilder();
-        if (cpu >= 0) line.append(getString(R.string.stats_cpu, cpu));
-        long mem = memAvailableMb();
-        if (mem >= 0) appendStat(line, getString(R.string.stats_memory, mem));
-        String free = formatGb(Environment.getDataDirectory().getFreeSpace());
-        if (!free.isEmpty()) appendStat(line, getString(R.string.stats_storage, free));
-        return line.toString();
+        try {
+            ActivityManager am = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
+            if (am != null) {
+                ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
+                am.getMemoryInfo(mi);
+                long mb = 1024L * 1024L;
+                if (mi.totalMem > 0) {
+                    d.ram = getString(R.string.stats_ram,
+                            StatsPillFormat.ram((mi.totalMem - mi.availMem) / mb, mi.totalMem / mb));
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        try {
+            StatFs fs = new StatFs(Environment.getDataDirectory().getAbsolutePath());
+            long total = fs.getTotalBytes();
+            long free = fs.getFreeBytes();
+            if (total > 0) {
+                d.disk = getString(R.string.stats_disk,
+                        StatsPillFormat.pair(Math.max(0, total - free), total));
+            }
+        } catch (Exception ignored) {
+        }
+        try {
+            BluetoothAdapter bt = BluetoothAdapter.getDefaultAdapter();
+            if (bt != null) {
+                d.bt = getString(bt.isEnabled() ? R.string.stats_bt_on : R.string.stats_bt_off);
+            }
+        } catch (SecurityException ignored) {
+        }
+        return d;
+    }
+
+    private void applyStatsPills(StatsData d) {
+        setPillText(pillCpu, d.cpu);
+        setPillText(pillRam, d.ram);
+        setPillText(pillDisk, d.disk);
+        setPillText(pillWifi, getString(wifiNow ? R.string.stats_wifi_on : R.string.stats_wifi_off));
+        setPillText(pillBt, d.bt);
+    }
+
+    private static void setPillText(TextView pill, String text) {
+        if (pill == null) return;
+        if (text == null || text.isEmpty()) {
+            pill.setText("");
+            pill.setVisibility(View.GONE);
+        } else {
+            pill.setText(text);
+            pill.setVisibility(View.VISIBLE);
+        }
     }
 
     // -1: need another sample. -2: this source cannot be read (Android 9 hides /proc/stat from apps).
@@ -2009,24 +2065,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         return Math.max(0, Math.min(100, busy));
     }
 
-    private long memAvailableMb() {
-        try { return MemoryStats.availableMb(new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("/proc/meminfo")), java.nio.charset.StandardCharsets.US_ASCII)); }
-        catch (IOException e) { return -1; }
-    }
-
     private static String readFirstLine(String path) {
         try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader(path))) {
             return r.readLine();
         } catch (IOException e) {
             return null;
         }
-    }
-
-    private static String formatGb(long bytes) {
-        if (bytes <= 0) return "";
-        double gb = bytes / (1024.0 * 1024 * 1024);
-        return gb >= 10 ? String.format(Locale.US, "%.0f GB", gb)
-                : String.format(Locale.US, "%.1f GB", gb);
     }
 
     // ---- navigation ------------------------------------------------------------------------------
@@ -2306,6 +2350,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         try {
             ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
             boolean wifi = false, ethernet = false;
+            wifiNow = false;
             // All networks, not just the active one: with a VPN up the active network is the VPN itself.
             for (Network net : cm != null ? cm.getAllNetworks() : new Network[0]) {
                 NetworkCapabilities caps = cm.getNetworkCapabilities(net);
@@ -2319,6 +2364,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 if (caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)) ethernet = true;
                 if (caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) wifi = true;
             }
+            wifiNow = wifi && !ethernet;
             if (!online) {
                 text = getString(R.string.offline);
                 vpn = false;
