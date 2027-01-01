@@ -19,6 +19,26 @@ final class HeroArt {
     private HeroArt() {
     }
 
+    /** Average RGB of the artwork's top-left half by third, as 0xRRGGBB. */
+    static int backdropColor(Bitmap art) {
+        if (art == null) return 0;
+        int w = Math.max(1, art.getWidth() / 2);
+        int h = Math.max(1, art.getHeight() / 3);
+        long r = 0, g = 0, b = 0;
+        int n = 0;
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                int p = art.getPixel(x, y);
+                r += Color.red(p);
+                g += Color.green(p);
+                b += Color.blue(p);
+                n++;
+            }
+        }
+        if (n == 0) return 0;
+        return (int) ((r / n) << 16 | (g / n) << 8 | (b / n));
+    }
+
     /** The softened artwork, about 5 KB; null when there is nothing to draw. */
     static Bitmap from(Drawable live) {
         if (live == null) return null;
